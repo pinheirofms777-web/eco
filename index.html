@@ -18,6 +18,12 @@
 html,body{position:fixed;inset:0;width:100%;height:var(--H,100%);overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;background:#151618;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 button:active,.tab:active,.cr:active,.opt:active,.sr:active{opacity:.55;transition:opacity 0s}
+#tmOv{position:fixed;left:0;right:0;top:0;height:var(--H,100%);z-index:40;background:var(--bg);display:none;flex-direction:column}
+#tmOv.on{display:flex}
+#tmOv .tmh{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
+#tmOv .tmh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;text-align:center}
+#tmOv .tmh .lnk{flex:0 0 auto;padding:8px 6px;min-width:56px}
+#tmOv iframe{flex:1;border:0;width:100%;background:#fff}
 #app{max-width:430px;height:var(--H,100%);margin:0 auto;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden}
 header{padding:calc(env(safe-area-inset-top) + 18px) 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line)}
 .sub{font-size:12px;line-height:16px;font-weight:500;color:#a4a6ac;letter-spacing:.04em;text-transform:uppercase}
@@ -99,12 +105,13 @@ select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--
 </head>
 <body>
 <div id="app"></div>
+<div id="tmOv"><div class="tmh"><button class="lnk" id="tmBack">Voltar</button><b id="tmTi"></b><button class="lnk" id="tmCards">Cartões</button></div><iframe id="tmFr" title="Mapa do Trama"></iframe></div>
 <input type="file" id="fimp" accept=".json,.txt,.csv,.tsv,text/plain,application/json" hidden>
 <input type="file" id="fbk" accept=".json,application/json" hidden>
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v6',ROLL=4;
+const VER='v7',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -287,6 +294,18 @@ function tmGen(m){const out=[],mn=String(m.name||'Mapa'),tg=normTags('mapa');
     if(nt&&nt.length<=500)out.push({ty:'b',f:pre+at+' — o que diz a nota?',v:nt,tg,k:'trama|'+m.id+'|'+n.id+'|n'});
     kids.forEach(c=>w(c,p))};
   tmRoots(m).forEach(x=>{if(tmT(x))w(x,[])});out.forEach(c=>{c.id='k'+hash(c.k)});return out}
+let TMV=null;
+function tmView(id){const it=S.tm&&S.tm.list.find(x=>x.id===id);if(!it)return;TMV=it;
+  document.getElementById('tmTi').textContent=it.name;document.getElementById('tmOv').classList.add('on');
+  const fr=document.getElementById('tmFr'),u=new URL('../trama/?embed=1',location.href).href;
+  if(fr.dataset.ok&&fr.src===u)tmPost();else{fr.dataset.ok='';fr.src=u}}
+function tmPost(){const fr=document.getElementById('tmFr');if(TMV&&fr.contentWindow)fr.contentWindow.postMessage({t:'trama-map',m:TMV.m},location.origin)}
+function tmClose(){document.getElementById('tmOv').classList.remove('on');TMV=null}
+document.addEventListener('click',e=>{if(e.target.id==='tmBack')tmClose();
+  else if(e.target.id==='tmCards'&&TMV){const id=TMV.id;tmClose();tmImport(id);render()}});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==document.getElementById('tmFr').contentWindow)return;const d=e.data||{};
+  if(d.t==='trama-ready'){document.getElementById('tmFr').dataset.ok='1';tmPost()}
+  else if(d.t==='trama-open'){const it=S.tm&&S.tm.list.find(x=>x.id===d.id);if(it){TMV=it;document.getElementById('tmTi').textContent=it.name;tmPost()}}});
 async function tmLoad(){S.tm={list:[],msg:'',busy:1,done:''};render();
   try{const f=await pull('trama.json',false);if(!f.data){S.tm={list:[],msg:'trama.json não encontrado neste repositório.',busy:0,done:''}}
     else{const rec=f.data.rec||{},a=[];for(const id in rec){const x=rec[id];if(!x||!x.v||typeof x.v!=='object'||!x.v.root)continue;const m=x.v;m.id=m.id||id;a.push({id:m.id,name:String(m.name||'Sem nome'),m,n:tmCount(m.root),k:tmGen(m).length,up:m.up||0})}
@@ -302,8 +321,8 @@ function tmSheet(){const t=S.tm||{list:[],msg:'',busy:0,done:''};let b;
   if(!SY.cfg)b='<div class="note">Conecte a sincronização em Ajustes, no mesmo repositório do Trama, para ler seus mapas. O Eco só lê o trama.json e nunca grava nele.</div>';
   else if(t.busy)b='<div class="note">Baixando os mapas...</div>';
   else b=(t.msg?'<div class="note" style="color:var(--txt)">'+esc(t.msg)+'</div>':'')+(t.done?'<button class="btn" data-a="tmappr">Aprovar cartões desta fonte</button>':'')+
-    '<div class="note">Cada tópico com subtópicos vira um cartão (frente: o caminho do tópico, verso: os subtópicos) e cada nota vira um cartão. Eles entram pendentes. Reimportar atualiza sem duplicar.</div>'+
-    t.list.map(x=>'<div class="sr" data-a="tmimp" data-i="'+esc(x.id)+'"><span>'+esc(x.name)+'<small> · '+x.n+' tópicos</small></span><span>'+x.k+' cartões ›</span></div>').join('');
+    '<div class="note">Toque num mapa para ver. Dentro dele, o botão Cartões gera os cartões: cada tópico com subtópicos vira um cartão (frente: o caminho do tópico, verso: os subtópicos) e cada nota vira um cartão. Eles entram pendentes. Reimportar atualiza sem duplicar.</div>'+
+    t.list.map(x=>'<div class="sr" data-a="tmview" data-i="'+esc(x.id)+'"><span>'+esc(x.name)+'<small> · '+x.n+' tópicos · '+x.k+' cartões possíveis</small></span><span>Ver ›</span></div>').join('');
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Mapas do Trama</b><span style="width:50px"></span></div>'+b+'</div></div>'}
 /* ---------- notas: editor de texto rico ---------- */
 const NT_OK={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s',H1:'h1',H2:'h2',H3:'h3',P:'div',DIV:'div',BR:'br',UL:'ul',OL:'ol',LI:'li',BLOCKQUOTE:'blockquote',SPAN:'span',FONT:'span',MARK:'span',CODE:'span',PRE:'div'};
@@ -383,7 +402,7 @@ function noteList(){const q=(S.nq||'').trim().toLowerCase();let a=Object.values(
 function viewFontes(){const np=cardsArr().filter(c=>c.pd).length;
   return(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+
   '<input type="search" id="nq" placeholder="Buscar nas notas" value="'+esc(S.nq||'')+'" autocapitalize="off"><div id="nlist">'+noteList()+'</div>'+
-  '<button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen">Importar de mapa do Trama</button>'}
+  '<button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen">Mapas do Trama</button>'}
 function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p=n.filter(c=>c.pd).length,raw=f.h!=null?f.h:textToHtml(f.x||'');
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+(f.id?'Nota':'Nova nota')+'</b><button class="lnk" data-a="ssave">Concluir</button></div>'+
   '<input type="text" class="sfi ntt" data-s="t" placeholder="Título da nota" value="'+esc(f.t)+'">'+RTB+
@@ -566,6 +585,7 @@ document.addEventListener('click',e=>{
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
   else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
   else if(a==='tmimp'){tmImport(el.dataset.i)}
+  else if(a==='tmview'){tmView(el.dataset.i);return}
   else if(a==='tmappr'){S.pendSrc=S.tm&&S.tm.done||'';S.sheet={pend:1}}
   else if(a==='papr'){const c=D.cards[el.dataset.i];if(c)putCard(Object.assign({},c,{pd:false}))}
   else if(a==='pdel'){delCard(el.dataset.i)}
