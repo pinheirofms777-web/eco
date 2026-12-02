@@ -54,6 +54,14 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 .fc i{display:block;width:100%;max-width:20px;background:var(--line);border-radius:5px 5px 2px 2px;min-height:3px}
 .fc div.t i{background:var(--ac)}
 .fl{display:flex;gap:6px;font-size:10px;color:var(--mut)}.fl span{flex:1;text-align:center}
+.fcs{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px -4px 0;padding:0 4px 4px}
+.fcs::-webkit-scrollbar{display:none}
+.fcr{display:flex;gap:4px;width:max-content}
+.fd{width:42px;flex:0 0 42px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:112px;font-size:10px;color:var(--mut);cursor:pointer;border-radius:8px;padding:2px 0}
+.fd i{display:block;width:20px;background:var(--line);border-radius:5px 5px 2px 2px;min-height:3px;margin:3px 0 4px}
+.fd.t i{background:var(--ac)}.fd.z{cursor:default;opacity:.7}.fd.we span{opacity:.6}
+.fd b{font-size:12px;font-weight:600;color:var(--txt)}.fd small{font-size:9px;text-transform:uppercase;letter-spacing:.04em;height:11px}
+.fd:active:not(.z){background:var(--sel)}
 input[type=text],input[type=password],input[type=search],textarea{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:16px;padding:12px;border-radius:10px;margin:6px 0 12px;-webkit-user-select:text;user-select:text}
 textarea{min-height:110px;resize:vertical;line-height:1.4}
 .cr{padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -131,7 +139,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v11',ROLL=4;
+const VER='v12',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -250,8 +258,8 @@ function stats(){const g=getST(),t=TODAY(),its=g.items;let young=0,mature=0,nw=0
   const bars=[];for(let i=13;i>=0;i--){const k=addD(t,-i);bars.push([k,byDay[k]||0])}
   const lim=addD(t,-30);let tot=0,ok=0;g.rv.forEach(r=>{if(!r.isNew&&r.day>=lim){tot++;if(r.g>=2)ok++}});
   let sk=0,d=byDay[t]?t:addD(t,-1);while(byDay[d]){sk++;d=addD(d,-1)}
-  const fc=[];for(let i=0;i<7;i++)fc.push(0);
-  cardsArr().forEach(c=>itemsOf(c).forEach(it=>{const s=its[it];if(!s)return;const x=dnum(s.due)-dnum(t);if(x<=0)fc[0]++;else if(x<7)fc[x]++}));
+  const fc=[];for(let i=0;i<30;i++)fc.push(0);
+  cardsArr().forEach(c=>itemsOf(c).forEach(it=>{const s=its[it];if(!s)return;const x=dnum(s.due)-dnum(t);if(x<=0)fc[0]++;else if(x<30)fc[x]++}));
   return{young,mature,nw,bars,ret:tot?Math.round(ok*100/tot):null,retN:tot,streak:sk,today:byDay[t]||0,total:g.rv.length,fc}}
 /* ---------- sincronização (GitHub, repositório privado) ---------- */
 const jstr=JSON.stringify,b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -444,6 +452,15 @@ function pendSheet(){const a=cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.p
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Aprovação</b><span style="width:50px"></span></div><div class="note" style="padding-top:0">'+esc(t)+'. Só cartões aprovados entram na fila de revisão. Toque no texto para editar.</div>'+
   (a.length?'<button class="btn" data-a="paprall">Aprovar todos ('+a.length+')</button><button class="btn d" data-a="pdelall">Excluir todos os pendentes ('+a.length+')</button>':'<div class="empty" style="padding:30px 0">Nenhum cartão pendente.</div>')+(S.lastDel&&S.lastDel.src===(S.pendSrc||'')&&S.lastDel.cards.length?'<button class="btn s" data-a="pundo">Desfazer exclusão ('+S.lastDel.cards.length+')</button>':'')+
   a.slice(0,100).map(c=>'<div class="cr"><div class="ct" style="display:block;-webkit-line-clamp:unset" data-a="cedit" data-i="'+c.id+'">'+esc(plain(c))+(c.ty==='b'?'<br><span style="color:var(--mut)">'+esc(c.v)+'</span>':'')+'</div><div class="tg" style="margin-top:8px"><div class="opt" data-a="papr" data-i="'+c.id+'">Aprovar</div><div class="opt" data-a="pdel" data-i="'+c.id+'">Excluir</div></div></div>').join('')+(a.length>100?'<div class="note">Mostrando 100 de '+a.length+'.</div>':'')+'</div></div>'}
+function dueOnDay(k){const its=getST().items,t=TODAY(),x0=dnum(k)-dnum(t),r=[];
+  cardsArr().forEach(c=>{let n=0;itemsOf(c).forEach(it=>{const s=its[it];if(!s)return;const x=dnum(s.due)-dnum(t);if(x0<=0?x<=0:x===x0)n++});if(n)r.push({c,n})});
+  return r}
+function daySheet(k){const t=TODAY(),r=dueOnDay(k),tot=r.reduce((a,x)=>a+x.n,0),d0=dnum(k)===dnum(t),dd=new Date(dnum(k)*864e5);
+  const ttl=d0?'Hoje e vencidas':WD[dd.getUTCDay()]+', '+dfmt(k);
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+ttl+'</b><span style="width:50px"></span></div>'+
+  '<div class="note" style="padding-top:0">'+tot+(tot===1?' item':' itens')+' em '+r.length+(r.length===1?' cartão':' cartões')+'. Toque num cartão para abrir.</div>'+
+  (r.length?r.slice(0,200).map(x=>'<div class="cr"><div class="ct" data-a="cedit" data-i="'+x.c.id+'">'+esc(plain(x.c))+(x.n>1?' <span style="color:var(--mut)">· '+x.n+' itens</span>':'')+'</div></div>').join('')+(r.length>200?'<div class="note">Mostrando 200 de '+r.length+'.</div>':''):'<div class="empty" style="padding:30px 0">Nada agendado.</div>')+
+  '</div></div>'}
 function viewHoje(){const cs=cardsArr();
   if(!cs.length)return'<div class="empty">Nenhum cartão ainda.<br>Crie um ou importe um arquivo para começar.</div><button class="btn" data-a="cnew">Novo cartão</button><button class="btn s" data-a="impopen">Importar cartões</button>';
   const q=queue(),s=stats(),nd=q.due.length,nn=q.nw.length,tot=nd+nn,t=TODAY();
@@ -454,7 +471,8 @@ function viewHoje(){const cs=cardsArr();
   const np=cs.filter(c=>c.pd).length;if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
   const ndr=cs.filter(isDraft).length;if(ndr)h+='<div class="sr" data-a="cdrgo"><span>Perguntas sem resposta</span><span>'+ndr+' ›</span></div>';
   const mx=Math.max(1,...s.fc);
-  h+='<div class="hd">Próximos 7 dias</div><div class="fc">'+s.fc.map((n,i)=>'<div class="'+(i===0?'t':'')+'">'+(n||'')+'<i style="height:'+Math.round(n*100/mx)+'%"></i></div>').join('')+'</div><div class="fl">'+s.fc.map((n,i)=>'<span>'+(i===0?'hoje':WDS[(new Date((dnum(t)+i)*864e5)).getUTCDay()])+'</span>').join('')+'</div>';
+  h+='<div class="hd">Próximos 30 dias</div><div class="fcs"><div class="fcr">'+s.fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
+    return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="dayopen" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1||i===0?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver os cartões. Arraste para o lado para ver mais dias.</div>';
   return h}
 function allTags(){const m={};cardsArr().forEach(c=>(c.tg||[]).forEach(t=>{m[t]=(m[t]||0)+1}));return Object.keys(m).sort()}
 function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=>(!S.tag||(c.tg||[]).includes(S.tag))&&(!S.srcF||c.src===S.srcF)&&(!S.drF||isDraft(c))&&(!q||(plain(c)+' '+c.v+' '+(c.tg||[]).join(' ')).toLowerCase().includes(q)));
@@ -538,7 +556,7 @@ function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
   S.stale=0}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.tm)return tmSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.tm)return tmSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',vh:'',st:[],fw:false,nx:0,tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vh0=f.vh!=null?sanitize(f.vh):'',vt=(f.vh!=null?htmlToText(vh0):f.v).trim(),vh=vt&&/<(b|i|u|s|span|ul|ol|h\d|blockquote)[ >]/i.test(vh0)?vh0:'';
@@ -634,6 +652,7 @@ document.addEventListener('click',e=>{
   else if(a==='cdrf'){S.drF=!S.drF}
   else if(a==='cdrgo'){S.drF=true;S.tag='';S.srcF='';S.q='';S.tab='cartoes'}
   else if(a==='sdel'){if(!confirm('Excluir esta nota? Os cartões dela continuam, sem a ligação com a nota.'))return;if(S.sf.id){if(S.srcF===S.sf.id)S.srcF='';delSrc(S.sf.id)}S.sf=null;S.sheet=null}
+  else if(a==='dayopen'){S.sheet={day:el.dataset.k}}
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
   else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
   else if(a==='tmimp'){tmImport(el.dataset.i)}
