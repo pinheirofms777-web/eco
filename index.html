@@ -104,7 +104,7 @@ select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v5',ROLL=4;
+const VER='v6',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -413,7 +413,7 @@ function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=
 function viewCartoes(){const tg=allTags();
   return'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist">'+listCards()+'</div>'}
 function viewDados(){return viewDados0()+delSec()}
-function viewDados0(){const s=stats();if(!s.total&&!cardsArr().length)return'<div class="empty">Sem dados ainda.</div>';
+function viewDados0(){const s=stats();
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
   return'<div class="hd">Revisões nos últimos 14 dias</div><div class="fc">'+s.bars.map((b,i)=>'<div class="'+(i===13?'t':'')+'"><i style="height:'+Math.round(b[1]*100/mx)+'%"></i></div>').join('')+'</div>'+
   '<div class="st" style="margin-top:12px"><span>Revisões totais</span><span>'+s.total+'</span></div>'+
