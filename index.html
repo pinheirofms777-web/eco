@@ -77,15 +77,24 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .rvu{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:0 2px 10px}
 .cfi{margin-bottom:12px}
 .tg{display:flex;gap:6px}.tg .opt{flex:1}
+select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:16px;padding:12px;border-radius:10px;margin:6px 0 12px}
+.nx{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--g);border-radius:12px;padding:14px 16px;margin:18px 0 0}
+.nx span{display:block;font-size:11px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.nx b{display:block;font-size:24px;line-height:32px;margin-top:2px}
+.nx p{margin:4px 0 0;font-size:13px;color:#a4a6ac;line-height:1.4}
+.nx .pv{color:var(--txt);font-size:14px;margin-top:10px;word-break:break-word}
+.nx em{font-style:normal;color:var(--mut);font-size:12px}
+.srcl{font-size:12px;color:var(--mut);margin-bottom:12px;letter-spacing:.02em}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <input type="file" id="fimp" accept=".json,.txt,.csv,.tsv,text/plain,application/json" hidden>
 <input type="file" id="fbk" accept=".json,application/json" hidden>
+<input type="file" id="fsrc" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden>
 <script>
 'use strict';
-const VER='v1',ROLL=4;
+const VER='v2',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -116,8 +125,8 @@ function fsrs4(m,t,rt){const o={};for(let g=1;g<=4;g++)o[g]=nextMem(m,t,g);
   a=Math.min(a,h);h=Math.max(h,a+1);n=Math.max(n,h+1);e=Math.max(e,n+1);
   o[1].i=a;o[2].i=h;o[3].i=n;o[4].i=e;return o}
 /* ---------- estado ---------- */
-let D={rec:{},cards:{}},L={},DEV='',SY={cfg:null,run:0,again:0,err:'',msg:'',last:0,t:0,cache:{},shas:{},known:new Set(),dirE:null};
-const S={tab:'hoje',sheet:null,rev:null,q:'',tag:'',cf:null,imp:'',impMsg:'',stale:0};
+let D={rec:{},cards:{},src:{}},L={},DEV='',SY={cfg:null,run:0,again:0,err:'',msg:'',last:0,t:0,cache:{},shas:{},known:new Set(),dirE:null};
+const S={tab:'hoje',sheet:null,rev:null,q:'',tag:'',cf:null,imp:'',impMsg:'',stale:0,sf:null,srcF:'',impSrc:'',impPend:false,pendSrc:''};
 const DEFS={nw:10,rt:0.9};
 const setg=k=>{const r=D.rec['s|'+k];return r&&r.v!=null?r.v:DEFS[k]};
 const hash=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
@@ -129,11 +138,13 @@ const DIRTY={rec:0,log:0};let svT=0;
 const mark=k=>{DIRTY[k]=1;ST=null;if(!svT)svT=setTimeout(flush,300);if(SY.cfg){clearTimeout(SY.t);SY.t=setTimeout(sync,1500)}};
 async function flush(){clearTimeout(svT);svT=0;const w=[];if(DIRTY.rec){DIRTY.rec=0;w.push(DB.set('rec',JSON.parse(JSON.stringify(D.rec))))}if(DIRTY.log){DIRTY.log=0;w.push(DB.set('log',JSON.parse(JSON.stringify(L))))}try{await Promise.all(w)}catch(e){}}
 addEventListener('pagehide',()=>{if(svT)flush()});
-function rebuildCards(){D.cards={};for(const k in D.rec){if(k.startsWith('c|')&&D.rec[k].v)D.cards[k.slice(2)]=D.rec[k].v}}
+function rebuildCards(){D.cards={};D.src={};for(const k in D.rec){if(k.startsWith('c|')&&D.rec[k].v)D.cards[k.slice(2)]=D.rec[k].v;else if(k.startsWith('f|')&&D.rec[k].v)D.src[k.slice(2)]=D.rec[k].v}}
 const cardsArr=()=>Object.values(D.cards);
 function putCard(c){D.rec['c|'+c.id]={v:c,ts:Date.now()};D.cards[c.id]=c;mark('rec')}
 function delCard(id){D.rec['c|'+id]={v:null,ts:Date.now()};delete D.cards[id];mark('rec')}
 function putSet(k,v){D.rec['s|'+k]={v,ts:Date.now()};mark('rec')}
+function putSrc(s){D.rec['f|'+s.id]={v:s,ts:Date.now()};D.src[s.id]=s;mark('rec')}
+function delSrc(id){D.rec['f|'+id]={v:null,ts:Date.now()};delete D.src[id];mark('rec')}
 /* ---------- registro de revisões (só acréscimo) ---------- */
 const mon=ts=>new Date(ts).toISOString().slice(0,7);
 function logAdd(item,g){const ts=Date.now();let rid=ts.toString(36)+DEV;while(L[rid]){rid+='x'}L[rid]=[item,ts,g];mark('log');return rid}
@@ -153,7 +164,7 @@ function fold(){const undone=new Set(),evs={};
 const getST=()=>ST||(ST=fold());
 /* ---------- cartões e itens ---------- */
 function clozeNums(txt){const s=new Set();String(txt).replace(/\{\{c(\d+)::/g,(_,n)=>{s.add(+n);return _});return[...s].sort((a,b)=>a-b)}
-function itemsOf(c){if(c.sp)return[];return c.ty==='c'?clozeNums(c.f).map(n=>c.id+'.'+n):[c.id]}
+function itemsOf(c){if(c.sp||c.pd)return[];return c.ty==='c'?clozeNums(c.f).map(n=>c.id+'.'+n):[c.id]}
 function queue(){const st=getST().items,t=TODAY(),due=[],nw=[];
   cardsArr().forEach(c=>itemsOf(c).forEach(it=>{const s=st[it];if(!s)nw.push([c.cr||0,it]);else if(s.due<=t)due.push([s.due,it])}));
   due.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);nw.sort((a,b)=>a[0]-b[0]);
@@ -161,7 +172,7 @@ function queue(){const st=getST().items,t=TODAY(),due=[],nw=[];
   const lim=Math.max(0,setg('nw')-done);
   return{due:due.map(x=>x[1]),nw:nw.slice(0,lim).map(x=>x[1]),nwAll:nw.length,newDone:done}}
 function cardOfItem(it){return D.cards[it.split('.')[0]]}
-function cstatus(c){const st=getST().items,its=itemsOf(c);if(c.sp)return'suspenso';if(!its.length)return'sem lacuna';const t=TODAY();let mn=null,nw=0;its.forEach(it=>{const s=st[it];if(!s)nw++;else if(mn===null||s.due<mn)mn=s.due});
+function cstatus(c){const st=getST().items,its=itemsOf(c);if(c.sp)return'suspenso';if(c.pd)return'pendente';if(!its.length)return'sem lacuna';const t=TODAY();let mn=null,nw=0;its.forEach(it=>{const s=st[it];if(!s)nw++;else if(mn===null||s.due<mn)mn=s.due});
   if(mn===null)return'novo';const d=dnum(mn)-dnum(t);return d<0?'atrasado '+(-d)+' d':d===0?'vence hoje':'em '+d+' d'}
 /* ---------- texto dos cartões ---------- */
 const fmtTxt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
@@ -185,10 +196,10 @@ function parseImport(txt){txt=String(txt||'').trim();const out=[],err=[];if(!txt
     j.forEach((x,n)=>add(n+1,x.frente!=null?x.frente:x.f,x.verso!=null?x.verso:x.v,x.tags!=null?x.tags:x.tg,x.chave!=null?x.chave:x.k,String(x.tipo||x.ty||'')[0]==='c'?'c':'b'))}
   else txt.split('\n').forEach((ln,n)=>{ln=ln.replace(/\r$/,'');if(!ln.trim()||ln.trim()[0]==='#')return;const p=ln.indexOf('\t')>=0?ln.split('\t'):ln.split(';');add(n+1,p[0],p[1],p[2],p[3],'')});
   const seen={};const u=[];out.forEach(c=>{if(seen[c.id])return;seen[c.id]=1;u.push(c)});return{out:u,err}}
-function applyImport(list){let nw=0,up=0,same=0,base=Date.now();
+function applyImport(list,src,pend){let nw=0,up=0,same=0,base=Date.now();
   list.forEach((c,i)=>{const e=D.cards[c.id];
-    if(!e){const o={id:c.id,ty:c.ty,f:c.f,v:c.v,tg:c.tg,cr:base+i};if(c.k)o.k=c.k;putCard(o);nw++}
-    else if(e.f!==c.f||e.v!==c.v||e.ty!==c.ty||JSON.stringify(e.tg||[])!==JSON.stringify(c.tg)){putCard(Object.assign({},e,{ty:c.ty,f:c.f,v:c.v,tg:c.tg}));up++}
+    if(!e){const o={id:c.id,ty:c.ty,f:c.f,v:c.v,tg:c.tg,cr:base+i};if(c.k)o.k=c.k;if(src)o.src=src;if(pend)o.pd=true;putCard(o);nw++}
+    else if(e.f!==c.f||e.v!==c.v||e.ty!==c.ty||JSON.stringify(e.tg||[])!==JSON.stringify(c.tg)){putCard(Object.assign({},e,{ty:c.ty,f:c.f,v:c.v,tg:c.tg},src&&!e.src?{src}:{}));up++}
     else same++});
   return{nw,up,same}}
 /* ---------- estatísticas ---------- */
@@ -251,23 +262,50 @@ const ICON={hoje:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" st
 cartoes:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="14" height="11" rx="2"/><path d="M7 4h13a1 1 0 011 1v10"/></svg>',
 dados:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="3.6" height="8" rx="1"/><rect x="10.2" y="6" width="3.6" height="14" rx="1"/><rect x="16.4" y="9" width="3.6" height="11" rx="1"/></svg>',
 ajustes:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'};
+ICON.fontes='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1 1 0 01-1 1H6a1 1 0 01-1-1V4.5a1 1 0 011-1z"/><path d="M9 12h6M9 16h6"/></svg>';
+const SRC_MAX=300000;
+function saveSf(){const f=S.sf,t=f.t.trim();if(!t){alert('Dê um título à fonte.');return null}
+  if(f.x.length>SRC_MAX){alert('Texto grande demais. O limite é '+SRC_MAX/1000+' mil caracteres. Divida em partes.');return null}
+  const e=f.id&&D.src[f.id],id=f.id||'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  putSrc({id,t,x:f.x,cr:e?e.cr:Date.now()});f.id=id;return id}
+const srcCards=id=>cardsArr().filter(c=>c.src===id);
+function itemInfo(it){const c=cardOfItem(it);if(!c)return null;let p=(c.ty==='c'?String(c.f).replace(/\{\{c\d+::[\s\S]*?\}\}/g,'[...]'):c.f).replace(/\s+/g,' ').trim();if(p.length>90)p=p.slice(0,90)+'...';const s=c.src&&D.src[c.src];return{p,s:s?s.t:''}}
+function nextBlock(q,t){const tot=q.due.length+q.nw.length;let lab,det,it;
+  if(tot){it=q.due[0]||q.nw[0];lab='Agora';det=tot+(tot>1?' itens':' item')+' ('+q.due.length+' vencido'+(q.due.length===1?'':'s')+', '+q.nw.length+' novo'+(q.nw.length===1?'':'s')+')'}
+  else{const st=getST().items;let nx=null,n=0,first=null;cardsArr().forEach(c=>itemsOf(c).forEach(i=>{const s=st[i];if(!s||s.due<=t)return;if(nx===null||s.due<nx){nx=s.due;n=1;first=i}else if(s.due===nx)n++}));
+    if(nx===null)return'';const d=dnum(nx)-dnum(t);lab=d===1?'Amanhã':'Em '+d+' dias';det=n+(n>1?' itens':' item')+' · '+WD[new Date(dnum(nx)*864e5).getUTCDay()].toLowerCase()+', '+dfmt(nx);it=first}
+  const inf=itemInfo(it);
+  return'<div class="nx"><span>Próxima revisão</span><b>'+lab+'</b><p>'+det+'</p>'+(inf?'<p class="pv">'+esc(inf.p)+(inf.s?'<br><em>'+esc(inf.s)+'</em>':'')+'</p>':'')+'</div>'}
+function viewFontes(){const a=Object.values(D.src).sort((x,y)=>(y.cr||0)-(x.cr||0)),np=cardsArr().filter(c=>c.pd).length;
+  if(!a.length)return'<div class="empty">Nenhuma fonte ainda.<br>Guarde aqui o texto de cada conteúdo que estudar e ligue os cartões a ele.</div><button class="btn" data-a="snew">Nova fonte</button>';
+  return(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+a.map(s=>{const cs=srcCards(s.id),p=cs.filter(c=>c.pd).length;return'<div class="cr" data-a="sedit" data-i="'+s.id+'"><div class="ct">'+esc(s.t)+'</div><div class="cm">'+cs.length+' cartão(ões)'+(p?' · '+p+' pendente(s)':'')+' · '+(s.x?(s.x.length<1000?s.x.length+' caracteres':Math.round(s.x.length/100)/10+' mil caracteres'):'sem texto')+'</div></div>'}).join('')}
+function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p=n.filter(c=>c.pd).length;
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Cancelar</button><b>'+(f.id?'Fonte':'Nova fonte')+'</b><button class="lnk" data-a="ssave">Salvar</button></div>'+
+  '<div class="sub">Título</div><input type="text" class="sfi" data-s="t" placeholder="Ex.: Interpretando Evidências, aula 3" value="'+esc(f.t)+'">'+
+  '<div class="sub">Texto do conteúdo</div><textarea class="sfi" data-s="x" style="min-height:200px" placeholder="Cole a nota, o resumo ou o texto extraído do PDF">'+esc(f.x)+'</textarea>'+
+  '<button class="btn s" style="margin:0 0 4px" data-a="sfile">Carregar arquivo .md ou .txt</button>'+
+  (f.id?'<button class="btn s" data-a="scopy">Copiar texto (para me enviar)</button><button class="btn s" data-a="simp">Importar cartões para esta fonte</button>'+(p?'<button class="btn s" data-a="spend">Aprovar cartões pendentes ('+p+')</button>':'')+(n.length?'<button class="btn s" data-a="sfilter">Ver os '+n.length+' cartões</button>':'')+'<button class="btn d" data-a="sdel">Excluir fonte</button><div class="note">Excluir a fonte não apaga os cartões.</div>':'<div class="note">Salve a fonte para importar cartões ligados a ela.</div>')+'</div></div>'}
+function pendSheet(){const a=cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.pendSrc)).sort((x,y)=>(x.cr||0)-(y.cr||0)),t=S.pendSrc&&D.src[S.pendSrc]?D.src[S.pendSrc].t:'Todas as fontes';
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Aprovação</b><span style="width:50px"></span></div><div class="note" style="padding-top:0">'+esc(t)+'. Só cartões aprovados entram na fila de revisão. Toque no texto para editar.</div>'+
+  (a.length?'<button class="btn" data-a="paprall">Aprovar todos ('+a.length+')</button>':'<div class="empty" style="padding:30px 0">Nenhum cartão pendente.</div>')+
+  a.slice(0,100).map(c=>'<div class="cr"><div class="ct" style="display:block;-webkit-line-clamp:unset" data-a="cedit" data-i="'+c.id+'">'+esc(plain(c))+(c.ty==='b'?'<br><span style="color:var(--mut)">'+esc(c.v)+'</span>':'')+'</div><div class="tg" style="margin-top:8px"><div class="opt" data-a="papr" data-i="'+c.id+'">Aprovar</div><div class="opt" data-a="pdel" data-i="'+c.id+'">Excluir</div></div></div>').join('')+(a.length>100?'<div class="note">Mostrando 100 de '+a.length+'.</div>':'')+'</div></div>'}
 function viewHoje(){const cs=cardsArr();
   if(!cs.length)return'<div class="empty">Nenhum cartão ainda.<br>Crie um ou importe um arquivo para começar.</div><button class="btn" data-a="cnew">Novo cartão</button><button class="btn s" data-a="impopen">Importar cartões</button>';
   const q=queue(),s=stats(),nd=q.due.length,nn=q.nw.length,tot=nd+nn,t=TODAY();
-  let h='<div class="kp"><div><b>'+nd+'</b><span>Vencidas</span></div><div><b>'+nn+'</b><span>Novas</span></div><div><b>'+s.today+'</b><span>Feitas hoje</span></div></div>';
+  let h=nextBlock(q,t)+'<div class="kp"><div><b>'+nd+'</b><span>Vencidas</span></div><div><b>'+nn+'</b><span>Novas</span></div><div><b>'+s.today+'</b><span>Feitas hoje</span></div></div>';
   if(tot)h+='<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' itens':' item')+'</button>';
-  else{let nx=null;const st=getST().items;for(const it in st){if(st[it].due>t&&(nx===null||st[it].due<nx))nx=st[it].due}
-    h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário.':'')+'</div>'+(nx?'<div class="note" style="padding:0">Próxima revisão em '+(dnum(nx)-dnum(t))+' d ('+dfmt(nx)+').</div>':'')}
+  else{h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário.':'')+'</div>'}
   if(s.streak)h+='<div class="note">Sequência: '+s.streak+' dia'+(s.streak>1?'s':'')+' com revisão.</div>';
+  const np=cs.filter(c=>c.pd).length;if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
   const mx=Math.max(1,...s.fc);
   h+='<div class="hd">Próximos 7 dias</div><div class="fc">'+s.fc.map((n,i)=>'<div class="'+(i===0?'t':'')+'">'+(n||'')+'<i style="height:'+Math.round(n*100/mx)+'%"></i></div>').join('')+'</div><div class="fl">'+s.fc.map((n,i)=>'<span>'+(i===0?'hoje':WDS[(new Date((dnum(t)+i)*864e5)).getUTCDay()])+'</span>').join('')+'</div>';
   return h}
 function allTags(){const m={};cardsArr().forEach(c=>(c.tg||[]).forEach(t=>{m[t]=(m[t]||0)+1}));return Object.keys(m).sort()}
-function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=>(!S.tag||(c.tg||[]).includes(S.tag))&&(!q||(plain(c)+' '+c.v+' '+(c.tg||[]).join(' ')).toLowerCase().includes(q)));
+function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=>(!S.tag||(c.tg||[]).includes(S.tag))&&(!S.srcF||c.src===S.srcF)&&(!q||(plain(c)+' '+c.v+' '+(c.tg||[]).join(' ')).toLowerCase().includes(q)));
   a.sort((x,y)=>(y.cr||0)-(x.cr||0));const n=a.length;a=a.slice(0,200);
-  return(a.map(c=>'<div class="cr" data-a="cedit" data-i="'+c.id+'"><div class="ct">'+esc(plain(c))+'</div><div class="cm">'+(c.ty==='c'?'cloze':'básico')+(c.tg&&c.tg.length?' · '+esc(c.tg.join(' ')):'')+' · '+cstatus(c)+'</div></div>').join('')||'<div class="empty" style="padding:30px 0">Nenhum cartão encontrado.</div>')+(n>200?'<div class="note">Mostrando 200 de '+n+'. Refine a busca.</div>':'')}
+  return(a.map(c=>'<div class="cr" data-a="cedit" data-i="'+c.id+'"><div class="ct">'+esc(plain(c))+'</div><div class="cm">'+(c.ty==='c'?'cloze':'básico')+(c.tg&&c.tg.length?' · '+esc(c.tg.join(' ')):'')+' · '+cstatus(c)+(c.src&&D.src[c.src]?' · '+esc(D.src[c.src].t):'')+'</div></div>').join('')||'<div class="empty" style="padding:30px 0">Nenhum cartão encontrado.</div>')+(n>200?'<div class="note">Mostrando 200 de '+n+'. Refine a busca.</div>':'')}
 function viewCartoes(){const tg=allTags();
-  return'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist">'+listCards()+'</div>'}
+  return'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist">'+listCards()+'</div>'}
 function viewDados(){const s=stats();if(!s.total&&!cardsArr().length)return'<div class="empty">Sem dados ainda.</div>';
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
   return'<div class="hd">Revisões nos últimos 14 dias</div><div class="fc">'+s.bars.map((b,i)=>'<div class="'+(i===13?'t':'')+'"><i style="height:'+Math.round(b[1]*100/mx)+'%"></i></div>').join('')+'</div>'+
@@ -289,9 +327,10 @@ function cfSheet(){const f=S.cf;if(!f)return'';const cz=f.ty==='c';
   (cz?'<button class="btn s" style="margin:0 0 14px;padding:11px" data-a="czwrap">Transformar seleção em lacuna</button>':'')+
   '<div class="sub">'+(cz?'Extra (opcional)':'Verso')+'</div><textarea class="cfi" data-f="v" placeholder="'+(cz?'Explicação mostrada junto da resposta':'Resposta')+'">'+esc(f.v)+'</textarea>'+
   '<div class="sub">Tags (separadas por espaço)</div><input type="text" class="cfi" data-f="tg" autocapitalize="off" value="'+esc(f.tg)+'">'+
-  (f.id?'<button class="btn s" data-a="csusp">'+(f.sp?'Reativar cartão':'Suspender cartão')+'</button><button class="btn d" data-a="cdel">Excluir cartão</button>':'<button class="btn s" data-a="csave2">Salvar e adicionar outro</button>')+'</div></div>'}
+  (f.id?(f.pd?'<button class="btn" style="margin-top:10px" data-a="cappr">Aprovar cartão</button>':'')+'<button class="btn s" data-a="csusp">'+(f.sp?'Reativar cartão':'Suspender cartão')+'</button><button class="btn d" data-a="cdel">Excluir cartão</button>':'<button class="btn s" data-a="csave2">Salvar e adicionar outro</button>')+'</div></div>'}
 function impSheet(){return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Importar cartões</b><span style="width:50px"></span></div>'+
   '<div class="note" style="padding-top:0">Cole o texto ou escolha um arquivo. Uma linha por cartão: <b>frente;verso;tags;chave</b> (tags e chave opcionais). Para cloze, use {{c1::resposta}} na frente. Também aceita JSON: [{"frente","verso","tags","chave"}]. Com <b>chave</b>, reimportar atualiza o cartão em vez de duplicar.</div>'+
+  '<div class="sub">Fonte (opcional)</div><select id="impsrc"><option value="">Sem fonte</option>'+Object.values(D.src).map(s=>'<option value="'+s.id+'"'+(S.impSrc===s.id?' selected':'')+'>'+esc(s.t)+'</option>').join('')+'</select><div class="sr" data-a="imppend"><span>Aguardar minha aprovação<small>Os cartões só entram na fila depois de aprovados</small></span><span>'+(S.impPend?'Sim':'Não')+'</span></div>'+
   '<textarea id="impt" style="min-height:170px" placeholder="O que é intervalo de confiança?;Faixa de valores compatível com os dados;estatistica">'+esc(S.imp)+'</textarea>'+
   (S.impMsg?'<div class="note" style="color:var(--txt);font-size:13px">'+S.impMsg+'</div>':'')+
   '<button class="btn" data-a="impgo">Importar</button><button class="btn s" data-a="impfile">Escolher arquivo</button></div></div>'}
@@ -314,7 +353,7 @@ function revHtml(){const R=S.rev;
   else if(cur.rep)foot='<div class="rvu"><span>Repetição (não conta)</span><span></span></div><div class="rt" style="grid-template-columns:1fr 1fr"><button class="g1" data-a="rrep" data-v="0">Errei de novo</button><button data-a="rrep" data-v="1">Lembrei</button></div>';
   else{const s=getST().items[cur.it],t=s?Math.max(0,dnum(TODAY())-dnum(s.last)):0,o=fsrs4(s?{s:s.s,d:s.d}:null,t,setg('rt'));
     foot='<div class="rvu"><span>'+(s?'visto '+s.reps+'x':'novo')+'</span><span>'+(R.hist.length?'<span data-a="rundo" style="cursor:pointer;text-decoration:underline">Desfazer</span>':'')+'</span></div><div class="rt">'+[['Errei',1],['Difícil',2],['Bom',3],['Fácil',4]].map(x=>'<button class="g'+x[1]+'" data-a="rate" data-v="'+x[1]+'">'+x[0]+'<small>'+fmtI(o[x[1]].i)+'</small></button>').join('')+'</div>'}
-  return'<div class="rv"><div class="rvh"><button class="ib" data-a="rclose">×</button><div class="bar"><i style="width:'+Math.round(R.done*100/Math.max(1,tot))+'%"></i></div><small>'+R.done+' / '+tot+'</small></div><div class="face" data-a="'+(R.show?'':'rshow')+'">'+face+'</div><div class="rvf">'+foot+'</div></div>'}
+  return'<div class="rv"><div class="rvh"><button class="ib" data-a="rclose">×</button><div class="bar"><i style="width:'+Math.round(R.done*100/Math.max(1,tot))+'%"></i></div><small>'+R.done+' / '+tot+'</small></div><div class="face" data-a="'+(R.show?'':'rshow')+'">'+(c.src&&D.src[c.src]?'<div class="srcl">'+esc(D.src[c.src].t)+'</div>':'')+face+'</div><div class="rvf">'+foot+'</div></div>'}
 function rate(g){const R=S.rev,cur=revCur();if(!cur||!R.show)return;
   const snap={q:R.q.map(x=>({it:x.it,rep:x.rep})),i:R.i,done:R.done};
   const rid=logAdd(cur.it,g);R.hist.push({rid,snap});R.done++;R.q.splice(R.i,1);
@@ -325,13 +364,13 @@ function repRate(v){const R=S.rev,cur=revCur();if(!cur||!cur.rep||!R.show)return
   if(v===0)R.q.splice(Math.min(R.i+4,R.q.length),0,{it:cur.it,rep:true});R.show=false;if(R.i>=R.q.length)R.fin=true}
 function undo(){const R=S.rev;if(!R||!R.hist.length)return;const h=R.hist.pop();if(h.rid)logUndo(h.rid);R.q=h.snap.q;R.i=h.snap.i;R.done=h.snap.done;R.fin=false;R.show=false}
 /* ---------- render ---------- */
-function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Dados',()=>'Desempenho',viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
+function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],fontes:['Fontes',()=>Object.keys(D.src).length+' no total',viewFontes],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Dados',()=>'Desempenho',viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
   const sc=document.querySelector('main')?document.querySelector('main').scrollTop:0,hs=document.querySelector('.sheet')?document.querySelector('.sheet').scrollTop:0,had=!!document.querySelector('.sheet');
-  document.getElementById('app').innerHTML='<header><div><div class="sub">'+T[1]()+'</div><h1>'+T[0]+'</h1></div>'+(t==='cartoes'?'<button class="ib" data-a="cnew" aria-label="Novo cartão">+</button>':'')+'</header><main>'+T[2]()+'</main><nav class="tabs">'+['hoje','cartoes','dados','ajustes'].map(k=>'<button class="tab '+(t===k?'on':'')+'" data-a="tab" data-v="'+k+'" aria-label="'+k+'">'+ICON[k]+'</button>').join('')+'</nav>'+sheetHtml()+(S.rev?revHtml():'');
+  document.getElementById('app').innerHTML='<header><div><div class="sub">'+T[1]()+'</div><h1>'+T[0]+'</h1></div>'+(t==='cartoes'?'<button class="ib" data-a="cnew" aria-label="Novo cartão">+</button>':t==='fontes'?'<button class="ib" data-a="snew" aria-label="Nova fonte">+</button>':'')+'</header><main>'+T[2]()+'</main><nav class="tabs">'+['hoje','cartoes','fontes','dados','ajustes'].map(k=>'<button class="tab '+(t===k?'on':'')+'" data-a="tab" data-v="'+k+'" aria-label="'+k+'">'+ICON[k]+'</button>').join('')+'</nav>'+sheetHtml()+(S.rev?revHtml():'');
   document.querySelector('main').scrollTop=sc;if(had)document.querySelectorAll('.sheet').forEach(e=>{e.style.animation='none';e.scrollTop=hs});
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   S.stale=0}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vt=f.v.trim();
@@ -349,10 +388,14 @@ document.getElementById('fbk').addEventListener('change',async e=>{const f=e.tar
     mergeRec(j.rec);rebuildCards();let n=0;for(const rid in j.log)if(!L[rid]){L[rid]=j.log[rid];n++}mark('rec');mark('log');render();alert('Backup mesclado: '+n+' revisão(ões) nova(s) incorporada(s).')}
   catch(_){alert('Arquivo inválido. Use um backup exportado pelo Eco.')}});
 document.getElementById('fimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;S.imp=await f.text();S.impMsg='';S.sheet={imp:1};render()});
+document.getElementById('fsrc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const x=await f.text();if(x.length>SRC_MAX){alert('Texto grande demais ('+Math.round(x.length/1000)+' mil caracteres). O limite é '+SRC_MAX/1000+' mil. Divida em partes.');return}
+  if(!S.sf)S.sf={id:'',t:'',x:''};S.sf.x=x;if(!S.sf.t)S.sf.t=f.name.replace(/\.[^.]+$/,'');S.sheet={src:1};render()});
 document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
   else if(i.classList&&i.classList.contains('cfi')&&S.cf)S.cf[i.dataset.f]=i.value;
-  else if(i.id==='impt')S.imp=i.value});
+  else if(i.id==='impt')S.imp=i.value;
+  else if(i.classList&&i.classList.contains('sfi')&&S.sf)S.sf[i.dataset.s]=i.value;
+  else if(i.id==='impsrc'){S.impSrc=i.value;S.impPend=!!i.value;render()}});
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-stop]')&&!e.target.closest('[data-a]'))return;
   const el=e.target.closest('[data-a]');if(!el||!el.dataset.a)return;
@@ -361,16 +404,32 @@ document.addEventListener('click',e=>{
   if(a==='tab'){S.tab=el.dataset.v}
   else if(a==='ctag'){S.tag=el.dataset.v}
   else if(a==='cnew'){S.cf=newCf();S.sheet={cf:1}}
-  else if(a==='cedit'){const c=D.cards[el.dataset.i];if(c){S.cf={id:c.id,ty:c.ty,f:c.f,v:c.v||'',tg:(c.tg||[]).join(' '),sp:!!c.sp};S.sheet={cf:1}}}
+  else if(a==='cedit'){const c=D.cards[el.dataset.i];if(c){S.cf={id:c.id,ty:c.ty,f:c.f,v:c.v||'',tg:(c.tg||[]).join(' '),sp:!!c.sp,pd:!!c.pd};S.sheet={cf:1}}}
   else if(a==='cty'){S.cf.ty=el.dataset.v}
   else if(a==='czwrap'){const t=document.getElementById('cf_f');if(t){const s=t.selectionStart,en=t.selectionEnd;if(s===en){alert('Selecione primeiro o trecho que vira lacuna.');return}const n=Math.max(0,...clozeNums(S.cf.f))+1;S.cf.f=S.cf.f.slice(0,s)+'{{c'+n+'::'+S.cf.f.slice(s,en)+'}}'+S.cf.f.slice(en)}}
   else if(a==='csave'){if(cfSave()){S.cf=null;S.sheet=null}else return}
   else if(a==='csave2'){if(cfSave()){S.cf=Object.assign(newCf(),{ty:S.cf.ty,tg:S.cf.tg})}else return}
   else if(a==='csusp'){const c=D.cards[S.cf.id];if(c){putCard(Object.assign({},c,{sp:!c.sp}));S.cf=null;S.sheet=null}}
   else if(a==='cdel'){if(!confirm('Excluir este cartão? O histórico de revisões dele deixa de aparecer nas estatísticas.'))return;delCard(S.cf.id);S.cf=null;S.sheet=null}
-  else if(a==='impopen'){S.imp='';S.impMsg='';S.sheet={imp:1}}
+  else if(a==='impopen'){S.imp='';S.impMsg='';S.impSrc='';S.impPend=false;S.sheet={imp:1}}
   else if(a==='impfile'){document.getElementById('fimp').click();return}
-  else if(a==='impgo'){const r=parseImport(S.imp);if(!r.out.length){S.impMsg=esc(r.err.slice(0,5).join(' '));}else{const x=applyImport(r.out);S.impMsg=x.nw+' novo(s), '+x.up+' atualizado(s), '+x.same+' sem mudança'+(r.err.length?'. '+r.err.length+' linha(s) ignorada(s): '+esc(r.err.slice(0,3).join(' ')):'')+'.';if(x.nw||x.up)S.imp=''}}
+  else if(a==='impgo'){const r=parseImport(S.imp);if(!r.out.length){S.impMsg=esc(r.err.slice(0,5).join(' '));}else{const x=applyImport(r.out,S.impSrc,S.impPend);S.impMsg=x.nw+' novo(s)'+(S.impPend&&x.nw?' (aguardando aprovação)':'')+', '+x.up+' atualizado(s), '+x.same+' sem mudança'+(r.err.length?'. '+r.err.length+' linha(s) ignorada(s): '+esc(r.err.slice(0,3).join(' ')):'')+'.';if(x.nw||x.up)S.imp=''}}
+  else if(a==='snew'){S.sf={id:'',t:'',x:''};S.sheet={src:1}}
+  else if(a==='sedit'){const s=D.src[el.dataset.i];if(s){S.sf={id:s.id,t:s.t,x:s.x||''};S.sheet={src:1}}}
+  else if(a==='ssave'){if(saveSf()){S.sf=null;S.sheet=null}else return}
+  else if(a==='sfile'){document.getElementById('fsrc').click();return}
+  else if(a==='scopy'){const x=S.sf.t+'\n\n'+S.sf.x;(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>alert('Texto copiado.'),()=>alert('Não foi possível copiar neste aparelho.'));return}
+  else if(a==='simp'){const id=saveSf();if(!id)return;S.impSrc=id;S.impPend=true;S.imp='';S.impMsg='';S.sf=null;S.sheet={imp:1}}
+  else if(a==='spend'){const id=saveSf();if(!id)return;S.pendSrc=id;S.sf=null;S.sheet={pend:1}}
+  else if(a==='sfilter'){const id=saveSf();if(!id)return;S.srcF=id;S.tab='cartoes';S.sf=null;S.sheet=null}
+  else if(a==='sfclear'){S.srcF=''}
+  else if(a==='sdel'){if(!confirm('Excluir esta fonte? Os cartões dela continuam, sem a ligação com a fonte.'))return;if(S.sf.id){if(S.srcF===S.sf.id)S.srcF='';delSrc(S.sf.id)}S.sf=null;S.sheet=null}
+  else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
+  else if(a==='papr'){const c=D.cards[el.dataset.i];if(c)putCard(Object.assign({},c,{pd:false}))}
+  else if(a==='pdel'){delCard(el.dataset.i)}
+  else if(a==='paprall'){cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.pendSrc)).forEach(c=>putCard(Object.assign({},c,{pd:false})));S.sheet=null}
+  else if(a==='cappr'){if(!cfSave())return;const c=D.cards[S.cf.id];if(c)putCard(Object.assign({},c,{pd:false}));S.cf=null;S.sheet=null}
+  else if(a==='imppend'){S.impPend=!S.impPend}
   else if(a==='setnw'){S.sheet={num:'nw'}}
   else if(a==='setrt'){S.sheet={num:'rt'}}
   else if(a==='setv'){const k=el.dataset.k,v=+el.dataset.v;putSet(k,k==='rt'?v/100:v);S.sheet=null}
@@ -380,7 +439,7 @@ document.addEventListener('click',e=>{
   else if(a==='syncoff'){if(confirm('Desconectar este aparelho? Os dados continuam aqui e na nuvem.')){SY.cfg=null;SY.cache={};DB.set('cfg',null).catch(()=>{})}}
   else if(a==='export'){doExport();return}
   else if(a==='import'){document.getElementById('fbk').click();return}
-  else if(a==='close'){if(S.cf&&S.sheet&&S.sheet.cf&&(S.cf.f||S.cf.v)&&!S.cf.id&&!confirm('Descartar este cartão?'))return;S.sheet=null;S.cf=null}
+  else if(a==='close'){if(S.cf&&S.sheet&&S.sheet.cf&&(S.cf.f||S.cf.v)&&!S.cf.id&&!confirm('Descartar este cartão?'))return;S.sheet=null;S.cf=null;S.sf=null}
   else if(a==='rstart'){revStart()}
   else if(a==='rclose'){S.rev=null}
   else if(a==='rshow'){if(S.rev)S.rev.show=true}
