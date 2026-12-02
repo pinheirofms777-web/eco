@@ -91,10 +91,10 @@ select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--
 <div id="app"></div>
 <input type="file" id="fimp" accept=".json,.txt,.csv,.tsv,text/plain,application/json" hidden>
 <input type="file" id="fbk" accept=".json,application/json" hidden>
-<input type="file" id="fsrc" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden>
+<input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v3',ROLL=4;
+const VER='v4',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -315,7 +315,7 @@ function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Cancelar</button><b>'+(f.id?'Fonte':'Nova fonte')+'</b><button class="lnk" data-a="ssave">Salvar</button></div>'+
   '<div class="sub">Título</div><input type="text" class="sfi" data-s="t" placeholder="Ex.: Interpretando Evidências, aula 3" value="'+esc(f.t)+'">'+
   '<div class="sub">Texto do conteúdo</div><textarea class="sfi" data-s="x" style="min-height:200px" placeholder="Cole a nota, o resumo ou o texto extraído do PDF">'+esc(f.x)+'</textarea>'+
-  '<button class="btn s" style="margin:0 0 4px" data-a="sfile">Carregar arquivo .md ou .txt</button>'+
+  '<button class="btn s" style="margin:0 0 4px" data-a="sfile">Carregar arquivo .md, .txt ou .pdf</button>'+
   (f.id?'<button class="btn s" data-a="scopy">Copiar texto (para me enviar)</button><button class="btn s" data-a="simp">Importar cartões para esta fonte</button>'+(p?'<button class="btn s" data-a="spend">Aprovar cartões pendentes ('+p+')</button>':'')+(n.length?'<button class="btn s" data-a="sfilter">Ver os '+n.length+' cartões</button>':'')+'<button class="btn d" data-a="sdel">Excluir fonte</button><div class="note">Excluir a fonte não apaga os cartões.</div>':'<div class="note">Salve a fonte para importar cartões ligados a ela.</div>')+'</div></div>'}
 function pendSheet(){const a=cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.pendSrc)).sort((x,y)=>(x.cr||0)-(y.cr||0)),t=S.pendSrc&&D.src[S.pendSrc]?D.src[S.pendSrc].t:'Todas as fontes';
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Aprovação</b><span style="width:50px"></span></div><div class="note" style="padding-top:0">'+esc(t)+'. Só cartões aprovados entram na fila de revisão. Toque no texto para editar.</div>'+
@@ -420,7 +420,25 @@ document.getElementById('fbk').addEventListener('change',async e=>{const f=e.tar
     mergeRec(j.rec);rebuildCards();let n=0;for(const rid in j.log)if(!L[rid]){L[rid]=j.log[rid];n++}mark('rec');mark('log');render();alert('Backup mesclado: '+n+' revisão(ões) nova(s) incorporada(s).')}
   catch(_){alert('Arquivo inválido. Use um backup exportado pelo Eco.')}});
 document.getElementById('fimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;S.imp=await f.text();S.impMsg='';S.sheet={imp:1};render()});
-document.getElementById('fsrc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const x=await f.text();if(x.length>SRC_MAX){alert('Texto grande demais ('+Math.round(x.length/1000)+' mil caracteres). O limite é '+SRC_MAX/1000+' mil. Divida em partes.');return}
+/* ---------- PDF: extrai o texto no aparelho (pdf.js carregado so quando preciso, precisa de internet) ---------- */
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+let pdfLib=null;
+async function pdfInit(){if(pdfLib)return pdfLib;
+  await new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.appendChild(s)});
+  const w=await fetch(PDFJS+'pdf.worker.min.js');if(!w.ok)throw new Error('net');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await w.text()],{type:'text/javascript'}));
+  return pdfLib=window.pdfjsLib}
+async function pdfText(f,prog){const lib=await pdfInit(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,out=[];let any=false;
+  for(let i=1;i<=doc.numPages;i++){prog(i,doc.numPages);const pg=await doc.getPage(i),tc=await pg.getTextContent();let ln=[],y=null,L=[];
+    for(const it of tc.items){if(typeof it.str!=='string')continue;const yy=it.transform?Math.round(it.transform[5]):0;if(y!==null&&Math.abs(yy-y)>3){L.push(ln.join(' '));ln=[]}y=yy;if(it.str.trim())ln.push(it.str.trim())}
+    L.push(ln.join(' '));const t=L.map(a=>a.trim()).filter(Boolean).join('\n');if(t)any=true;out.push('## Página '+i+'\n'+t)}
+  return any?out.join('\n\n'):''}
+async function loadFile(f){if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const b=document.querySelector('[data-a=sfile]');
+    try{const x=await pdfText(f,(i,n)=>{if(b)b.textContent='Lendo PDF '+i+'/'+n+'...'});
+      if(!x){alert('Este PDF não tem texto selecionável (provavelmente é escaneado ou só imagens). O Eco não faz OCR: envie o PDF para o Claude no chat.');return null}return x}
+    catch(err){alert(err&&err.message==='net'?'Não consegui baixar o leitor de PDF. Precisa de internet.':'Não consegui ler este PDF.');return null}}
+  return f.text()}
+document.getElementById('fsrc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let x=await loadFile(f);if(x===null){render();return}if(x.length>SRC_MAX){alert('Texto grande demais ('+Math.round(x.length/1000)+' mil caracteres). O limite é '+SRC_MAX/1000+' mil. Divida em partes.');return}
   if(!S.sf)S.sf={id:'',t:'',x:''};S.sf.x=x;if(!S.sf.t)S.sf.t=f.name.replace(/\.[^.]+$/,'');S.sheet={src:1};render()});
 document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
