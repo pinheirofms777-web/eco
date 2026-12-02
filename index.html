@@ -15,9 +15,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <script>try{var _t=localStorage.getItem("eco.th");if(_t)document.documentElement.setAttribute("data-th",_t)}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
-<script>try{var _t=localStorage.getItem("eco.th");if(_t)document.documentElement.setAttribute("data-th",_t)}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#0D0F12;--panel:#14171C;--line:#232830;--txt:#E8EAEE;--mut:#8B919C;--m2:#AAB0BB;--ac:#8AA4FF;--onac:#0B1020;--g:#34C77B;--r:#FF6B62;--sel:#232830;--grab:#3A404A;color-scheme:dark}
@@ -103,7 +100,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .ed blockquote{margin:8px 0;padding-left:12px;border-left:3px solid var(--line);color:var(--m2)}
 .ed ul,.ed ol{padding-left:24px;margin:6px 0;white-space:normal}.ed li{white-space:pre-wrap}
 .sheet input[type=text],.sheet input[type=password],.sheet input[type=search],.sheet textarea,.sheet select,.rtb button,.rtb select{background:var(--bg)}
-.sheet input[type=text],.sheet input[type=password],.sheet input[type=search],.sheet textarea,.sheet select,.rtb button,.rtb select{background:var(--bg)}
 .tg{display:flex;gap:6px}.tg .opt{flex:1}
 select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:16px;padding:12px;border-radius:10px;margin:6px 0 12px}
 .nx{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:18px 0 0}
@@ -123,7 +119,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v9',ROLL=4;
+const VER='v10',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -456,12 +452,9 @@ function viewDados0(){const s=stats();
   '<div class="note">Retenção = revisões de itens já vistos em que você não marcou Errei. A meta do algoritmo é '+Math.round(setg('rt')*100)+'%.</div>'}
 function thGet(){try{return localStorage.getItem('eco.th')||''}catch(e){return''}}
 function thSet(v){try{if(v)localStorage.setItem('eco.th',v);else localStorage.removeItem('eco.th')}catch(e){}if(v)document.documentElement.setAttribute('data-th',v);else document.documentElement.removeAttribute('data-th')}
-function thGet(){try{return localStorage.getItem('eco.th')||''}catch(e){return''}}
-function thSet(v){try{if(v)localStorage.setItem('eco.th',v);else localStorage.removeItem('eco.th')}catch(e){}if(v)document.documentElement.setAttribute('data-th',v);else document.documentElement.removeAttribute('data-th')}
 function viewAjustes(){return'<div class="hd">Revisão</div>'+
   '<div class="sr" data-a="setnw"><span>Novos por dia<small>Limite de itens novos introduzidos a cada dia</small></span><span>'+setg('nw')+' ›</span></div>'+
   '<div class="sr" data-a="setrt"><span>Retenção desejada<small>Maior = revisões mais frequentes</small></span><span>'+Math.round(setg('rt')*100)+'% ›</span></div>'+
-  '<div class="hd">Aparência</div><div class="sr" data-a="setth"><span>Tema<small>Segue o ajuste do iPhone, ou fixe claro ou escuro</small></span><span>'+({l:'Claro',d:'Escuro'}[thGet()]||'Sistema')+' ›</span></div>'+
   '<div class="hd">Aparência</div><div class="sr" data-a="setth"><span>Tema<small>Segue o ajuste do iPhone, ou fixe claro ou escuro</small></span><span>'+({l:'Claro',d:'Escuro'}[thGet()]||'Sistema')+' ›</span></div>'+
   '<div class="hd">Cartões</div><div class="sr" data-a="impopen"><span>Importar cartões</span><span>›</span></div><div class="sr" data-a="cnew"><span>Novo cartão</span><span>›</span></div>'+
   '<div class="hd">Dados</div><div class="sr" data-a="syncset"><span>Sincronização</span><span>'+(SY.cfg?(SY.err?'erro':'ligada'):'desligada')+' ›</span></div><div class="sr" data-a="export"><span>Exportar backup</span><span>›</span></div><div class="sr" data-a="import"><span>Importar backup (mescla)</span><span>›</span></div>'+
@@ -607,7 +600,6 @@ document.addEventListener('click',e=>{
   else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
   else if(a==='tmimp'){tmImport(el.dataset.i)}
   else if(a==='tmview'){tmView(el.dataset.i);return}
-  else if(a==='setth'){const c=thGet();thSet(c===''?'l':c==='l'?'d':'')}
   else if(a==='setth'){const c=thGet();thSet(c===''?'l':c==='l'?'d':'')}
   else if(a==='tmundo'){const u=S.tm&&S.tm.undo;if(!u)return;let n=0;u.ids.forEach(id=>{const c=D.cards[id];if(c&&c.pd){delCard(id);n++}});
     if(u.prev)putSrc(u.prev);else if(D.src[u.sid])delSrc(u.sid);
