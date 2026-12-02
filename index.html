@@ -94,7 +94,7 @@ select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden>
 <script>
 'use strict';
-const VER='v2',ROLL=4;
+const VER='v3',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -126,7 +126,7 @@ function fsrs4(m,t,rt){const o={};for(let g=1;g<=4;g++)o[g]=nextMem(m,t,g);
   o[1].i=a;o[2].i=h;o[3].i=n;o[4].i=e;return o}
 /* ---------- estado ---------- */
 let D={rec:{},cards:{},src:{}},L={},DEV='',SY={cfg:null,run:0,again:0,err:'',msg:'',last:0,t:0,cache:{},shas:{},known:new Set(),dirE:null};
-const S={tab:'hoje',sheet:null,rev:null,q:'',tag:'',cf:null,imp:'',impMsg:'',stale:0,sf:null,srcF:'',impSrc:'',impPend:false,pendSrc:''};
+const S={tab:'hoje',sheet:null,rev:null,q:'',tag:'',cf:null,imp:'',impMsg:'',stale:0,sf:null,srcF:'',impSrc:'',impPend:false,pendSrc:'',tm:null};
 const DEFS={nw:10,rt:0.9};
 const setg=k=>{const r=D.rec['s|'+k];return r&&r.v!=null?r.v:DEFS[k]};
 const hash=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
@@ -264,6 +264,37 @@ dados:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect
 ajustes:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'};
 ICON.fontes='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a1 1 0 01-1 1H6a1 1 0 01-1-1V4.5a1 1 0 011-1z"/><path d="M9 12h6M9 16h6"/></svg>';
 const SRC_MAX=300000;
+/* ---------- mapas do Trama (somente leitura de trama.json) ---------- */
+const tmT=n=>String(n&&n.t||'').replace(/\s+/g,' ').trim();
+const tmKids=n=>Array.isArray(n&&n.c)?n.c.filter(x=>x&&typeof x==='object'&&tmT(x)):[];
+const tmRoots=m=>[m.root].concat(Array.isArray(m.fl)?m.fl:[]).filter(x=>x&&typeof x==='object');
+function tmCount(n){let k=1;tmKids(n).forEach(c=>k+=tmCount(c));return k}
+function tmOutline(m){const L=[],w=(n,d)=>{L.push('  '.repeat(d)+(d?'- ':'')+tmT(n));const nt=String(n.n||'').replace(/\s+/g,' ').trim();if(nt)L.push('  '.repeat(d+1)+'> '+nt);tmKids(n).forEach(c=>w(c,d+1))};tmRoots(m).forEach(x=>{if(tmT(x))w(x,0)});return L.join('\n')}
+function tmGen(m){const out=[],mn=String(m.name||'Mapa'),tg=normTags('mapa');
+  const w=(n,path)=>{const t=tmT(n),p=path.concat(t),kids=tmKids(n),at=p.join(' › '),pre='Mapa «'+mn+'»: ';
+    if(kids.length&&kids.length<=12)out.push({ty:'b',f:pre+(path.length?at+' — quais os subtópicos?':'quais os ramos de «'+t+'»?'),v:kids.map(tmT).join('; '),tg,k:'trama|'+m.id+'|'+n.id+'|k'});
+    const nt=String(n.n||'').replace(/\s+/g,' ').trim();
+    if(nt&&nt.length<=500)out.push({ty:'b',f:pre+at+' — o que diz a nota?',v:nt,tg,k:'trama|'+m.id+'|'+n.id+'|n'});
+    kids.forEach(c=>w(c,p))};
+  tmRoots(m).forEach(x=>{if(tmT(x))w(x,[])});out.forEach(c=>{c.id='k'+hash(c.k)});return out}
+async function tmLoad(){S.tm={list:[],msg:'',busy:1,done:''};render();
+  try{const f=await pull('trama.json',false);if(!f.data){S.tm={list:[],msg:'trama.json não encontrado neste repositório.',busy:0,done:''}}
+    else{const rec=f.data.rec||{},a=[];for(const id in rec){const x=rec[id];if(!x||!x.v||typeof x.v!=='object'||!x.v.root)continue;const m=x.v;m.id=m.id||id;a.push({id:m.id,name:String(m.name||'Sem nome'),m,n:tmCount(m.root),k:tmGen(m).length,up:m.up||0})}
+      a.sort((x,y)=>y.up-x.up);S.tm={list:a,msg:a.length?'':'Nenhum mapa encontrado no trama.json.',busy:0,done:''}}}
+  catch(e){S.tm={list:[],msg:typeof e==='number'?errTxt(e):'Sem conexão com o GitHub.',busy:0,done:''}}
+  render()}
+function tmImport(mid){const it=S.tm&&S.tm.list.find(x=>x.id===mid);if(!it)return;
+  let x=tmOutline(it.m),cut=false;if(x.length>SRC_MAX){x=x.slice(0,SRC_MAX);cut=true}
+  const sid='tm'+hash('trama|'+mid),e=D.src[sid];putSrc({id:sid,t:'Mapa: '+it.name,x,cr:e?e.cr:Date.now()});
+  const list=tmGen(it.m).slice(0,400),r=applyImport(list,sid,true);
+  S.tm.msg=r.nw+' novo(s) aguardando aprovação, '+r.up+' atualizado(s), '+r.same+' igual(is).'+(cut?' Texto da fonte cortado no limite.':'');S.tm.done=sid}
+function tmSheet(){const t=S.tm||{list:[],msg:'',busy:0,done:''};let b;
+  if(!SY.cfg)b='<div class="note">Conecte a sincronização em Ajustes, no mesmo repositório do Trama, para ler seus mapas. O Eco só lê o trama.json e nunca grava nele.</div>';
+  else if(t.busy)b='<div class="note">Baixando os mapas...</div>';
+  else b=(t.msg?'<div class="note" style="color:var(--txt)">'+esc(t.msg)+'</div>':'')+(t.done?'<button class="btn" data-a="tmappr">Aprovar cartões desta fonte</button>':'')+
+    '<div class="note">Cada tópico com subtópicos vira um cartão (frente: o caminho do tópico, verso: os subtópicos) e cada nota vira um cartão. Eles entram pendentes. Reimportar atualiza sem duplicar.</div>'+
+    t.list.map(x=>'<div class="sr" data-a="tmimp" data-i="'+esc(x.id)+'"><span>'+esc(x.name)+'<small> · '+x.n+' tópicos</small></span><span>'+x.k+' cartões ›</span></div>').join('');
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Mapas do Trama</b><span style="width:50px"></span></div>'+b+'</div></div>'}
 function saveSf(){const f=S.sf,t=f.t.trim();if(!t){alert('Dê um título à fonte.');return null}
   if(f.x.length>SRC_MAX){alert('Texto grande demais. O limite é '+SRC_MAX/1000+' mil caracteres. Divida em partes.');return null}
   const e=f.id&&D.src[f.id],id=f.id||'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -276,7 +307,8 @@ function nextBlock(q,t){const tot=q.due.length+q.nw.length;let lab,det,it;
     if(nx===null)return'';const d=dnum(nx)-dnum(t);lab=d===1?'Amanhã':'Em '+d+' dias';det=n+(n>1?' itens':' item')+' · '+WD[new Date(dnum(nx)*864e5).getUTCDay()].toLowerCase()+', '+dfmt(nx);it=first}
   const inf=itemInfo(it);
   return'<div class="nx"><span>Próxima revisão</span><b>'+lab+'</b><p>'+det+'</p>'+(inf?'<p class="pv">'+esc(inf.p)+(inf.s?'<br><em>'+esc(inf.s)+'</em>':'')+'</p>':'')+'</div>'}
-function viewFontes(){const a=Object.values(D.src).sort((x,y)=>(y.cr||0)-(x.cr||0)),np=cardsArr().filter(c=>c.pd).length;
+function viewFontes(){return viewFontes0()+'<button class="btn s" data-a="tmopen">Importar de mapa do Trama</button>'}
+function viewFontes0(){const a=Object.values(D.src).sort((x,y)=>(y.cr||0)-(x.cr||0)),np=cardsArr().filter(c=>c.pd).length;
   if(!a.length)return'<div class="empty">Nenhuma fonte ainda.<br>Guarde aqui o texto de cada conteúdo que estudar e ligue os cartões a ele.</div><button class="btn" data-a="snew">Nova fonte</button>';
   return(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+a.map(s=>{const cs=srcCards(s.id),p=cs.filter(c=>c.pd).length;return'<div class="cr" data-a="sedit" data-i="'+s.id+'"><div class="ct">'+esc(s.t)+'</div><div class="cm">'+cs.length+' cartão(ões)'+(p?' · '+p+' pendente(s)':'')+' · '+(s.x?(s.x.length<1000?s.x.length+' caracteres':Math.round(s.x.length/100)/10+' mil caracteres'):'sem texto')+'</div></div>'}).join('')}
 function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p=n.filter(c=>c.pd).length;
@@ -370,7 +402,7 @@ function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()
   document.querySelector('main').scrollTop=sc;if(had)document.querySelectorAll('.sheet').forEach(e=>{e.style.animation='none';e.scrollTop=hs});
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   S.stale=0}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.tm)return tmSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vt=f.v.trim();
@@ -425,6 +457,9 @@ document.addEventListener('click',e=>{
   else if(a==='sfclear'){S.srcF=''}
   else if(a==='sdel'){if(!confirm('Excluir esta fonte? Os cartões dela continuam, sem a ligação com a fonte.'))return;if(S.sf.id){if(S.srcF===S.sf.id)S.srcF='';delSrc(S.sf.id)}S.sf=null;S.sheet=null}
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
+  else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
+  else if(a==='tmimp'){tmImport(el.dataset.i)}
+  else if(a==='tmappr'){S.pendSrc=S.tm&&S.tm.done||'';S.sheet={pend:1}}
   else if(a==='papr'){const c=D.cards[el.dataset.i];if(c)putCard(Object.assign({},c,{pd:false}))}
   else if(a==='pdel'){delCard(el.dataset.i)}
   else if(a==='paprall'){cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.pendSrc)).forEach(c=>putCard(Object.assign({},c,{pd:false})));S.sheet=null}
