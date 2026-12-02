@@ -76,6 +76,16 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .rt .g1{color:#ff6b62}.rt .g4{color:var(--g)}
 .rvu{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:0 2px 10px}
 .cfi{margin-bottom:12px}
+.rtb{display:flex;gap:6px;overflow-x:auto;padding:8px 0;position:sticky;top:0;background:var(--panel);z-index:2;-webkit-overflow-scrolling:touch}
+.rtb button,.rtb select{flex:0 0 auto;width:auto;margin:0;padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:14px}
+.rtb button.on{background:var(--txt);color:#111}.rtb button.cd{background:var(--txt);color:#111;font-weight:700}
+.rtb i{flex:0 0 1px;background:var(--line);margin:0 2px}
+.ntt{font-size:22px;font-weight:700;margin:6px 0 4px}
+.ed{min-height:320px;outline:none;font-size:16px;line-height:1.55;padding:10px 2px;word-break:break-word;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+.ed:empty::before{content:attr(data-ph);color:var(--mut)}
+.ed h1{font-size:26px;line-height:1.25;margin:14px 0 6px}.ed h2{font-size:20px;line-height:1.3;margin:12px 0 4px}.ed h3{font-size:17px;margin:10px 0 4px}
+.ed blockquote{margin:8px 0;padding-left:12px;border-left:3px solid var(--line);color:#c9cbd1}
+.ed ul,.ed ol{padding-left:24px;margin:6px 0;white-space:normal}.ed li{white-space:pre-wrap}
 .tg{display:flex;gap:6px}.tg .opt{flex:1}
 select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:16px;padding:12px;border-radius:10px;margin:6px 0 12px}
 .nx{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--g);border-radius:12px;padding:14px 16px;margin:18px 0 0}
@@ -94,7 +104,7 @@ select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v4',ROLL=4;
+const VER='v5',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -295,10 +305,68 @@ function tmSheet(){const t=S.tm||{list:[],msg:'',busy:0,done:''};let b;
     '<div class="note">Cada tópico com subtópicos vira um cartão (frente: o caminho do tópico, verso: os subtópicos) e cada nota vira um cartão. Eles entram pendentes. Reimportar atualiza sem duplicar.</div>'+
     t.list.map(x=>'<div class="sr" data-a="tmimp" data-i="'+esc(x.id)+'"><span>'+esc(x.name)+'<small> · '+x.n+' tópicos</small></span><span>'+x.k+' cartões ›</span></div>').join('');
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Mapas do Trama</b><span style="width:50px"></span></div>'+b+'</div></div>'}
-function saveSf(){const f=S.sf,t=f.t.trim();if(!t){alert('Dê um título à fonte.');return null}
-  if(f.x.length>SRC_MAX){alert('Texto grande demais. O limite é '+SRC_MAX/1000+' mil caracteres. Divida em partes.');return null}
+/* ---------- notas: editor de texto rico ---------- */
+const NT_OK={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s',H1:'h1',H2:'h2',H3:'h3',P:'div',DIV:'div',BR:'br',UL:'ul',OL:'ol',LI:'li',BLOCKQUOTE:'blockquote',SPAN:'span',FONT:'span',MARK:'span',CODE:'span',PRE:'div'};
+const NT_SZ={'1':'x-small','2':'small','4':'large','5':'x-large','6':'xx-large','7':'xxx-large'};
+function cleanStyle(st,paste){const o=[];String(st||'').split(';').forEach(d=>{const i=d.indexOf(':');if(i<0)return;const k=d.slice(0,i).trim().toLowerCase(),v=d.slice(i+1).trim();
+  if(paste&&k!=='font-weight'&&k!=='font-style'&&k!=='text-decoration'&&k!=='text-decoration-line')return;
+  if(k==='background-color'){if(/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i.test(v)&&!/,\s*0(\.0+)?\)$/.test(v))o.push(k+':'+v)}
+  else if(k==='font-family'){if(/^[\w\s,'"\-]+$/.test(v)&&v.length<120)o.push(k+':'+v.replace(/"/g,"'"))}
+  else if(k==='font-size'){if(/^(x-small|small|large|x-large|xx-large|xxx-large)$/.test(v))o.push(k+':'+v)}
+  else if(k==='font-weight'){if(/^(bold|[6-9]00)$/.test(v))o.push('font-weight:bold')}
+  else if(k==='font-style'){if(v==='italic')o.push('font-style:italic')}
+  else if(k==='text-decoration'||k==='text-decoration-line'){const u=/underline/.test(v),s=/line-through/.test(v);if(u||s)o.push('text-decoration:'+(u?'underline':'')+(u&&s?' ':'')+(s?'line-through':''))}});
+  return o.join(';')}
+function sanitize(html,paste){const doc=new DOMParser().parseFromString('<body>'+String(html||''),'text/html'),box=document.createElement('div');
+  const walk=(n,out)=>{n.childNodes.forEach(c=>{if(c.nodeType===3){out.appendChild(document.createTextNode(c.nodeValue))}
+    else if(c.nodeType===1){const tg=c.tagName;if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT|SVG|MATH|HEAD|META|LINK|TITLE|IMG|VIDEO|AUDIO|CANVAS|FORM|INPUT|BUTTON|TEXTAREA|SELECT)$/.test(tg))return;
+      const m=NT_OK[tg];if(!m){walk(c,out);return}
+      const e=document.createElement(m);if(m==='br'){out.appendChild(e);return}
+      let st=cleanStyle(c.getAttribute('style'),paste);
+      if(tg==='FONT'&&!paste){const sz=NT_SZ[c.getAttribute('size')],ff=c.getAttribute('face');if(sz)st+=(st?';':'')+'font-size:'+sz;if(ff&&/^[\w\s,'"\-]+$/.test(ff)&&ff.length<120)st+=(st?';':'')+'font-family:'+ff.replace(/"/g,"'")}
+      if(tg==='MARK')st+=(st?';':'')+'background-color:rgba(250,204,21,.38)';
+      if(tg==='CODE'||tg==='PRE')st+=(st?';':'')+"font-family:ui-monospace,Menlo,monospace";
+      if(st)e.setAttribute('style',st);walk(c,e);out.appendChild(e)}})};
+  walk(doc.body,box);return box.innerHTML}
+function htmlToText(h){const box=document.createElement('div');box.innerHTML=sanitize(h);let out='';const B=/^(DIV|H1|H2|H3|LI|BLOCKQUOTE|UL|OL)$/;
+  const w=n=>n.childNodes.forEach(c=>{if(c.nodeType===3)out+=c.nodeValue;else if(c.nodeType===1){if(c.tagName==='BR'){out+='\n';return}if(c.tagName==='LI')out+='- ';const b=B.test(c.tagName);if(b&&out&&!out.endsWith('\n'))out+='\n';w(c);if(b&&!out.endsWith('\n'))out+='\n'}});
+  w(box);return out.replace(/\n{3,}/g,'\n\n').trim()}
+const textToHtml=x=>esc(x).split('\n').map(l=>l.trim()===''?'<div><br></div>':'<div>'+l+'</div>').join('');
+const mdInl=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>');
+function mdToHtml(t){const out=[];let ul=false;String(t).split('\n').forEach(l=>{const m=/^(#{1,3})\s+(.*)$/.exec(l),b=/^\s*[-*]\s+(.*)$/.exec(l);
+  if(b){if(!ul){out.push('<ul>');ul=true}out.push('<li>'+mdInl(b[1])+'</li>');return}
+  if(ul){out.push('</ul>');ul=false}
+  if(m)out.push('<h'+m[1].length+'>'+mdInl(m[2])+'</h'+m[1].length+'>');else if(!l.trim())out.push('<div><br></div>');else out.push('<div>'+mdInl(l)+'</div>')});
+  if(ul)out.push('</ul>');return out.join('')}
+const HL=['rgba(250,204,21,.38)','rgba(74,222,128,.32)','rgba(96,165,250,.35)','rgba(244,114,182,.35)'];
+const RTB='<div class="rtb" id="rtb"><button data-cmd="blk" data-v="h1">Título</button><button data-cmd="blk" data-v="h2">Subtítulo</button><button data-cmd="blk" data-v="div">Texto</button><i></i>'+
+  '<button data-cmd="bold"><b>N</b></button><button data-cmd="italic"><i style="font-style:italic">I</i></button><button data-cmd="underline"><u>S</u></button><button data-cmd="hlmenu">Marca-texto</button><i></i>'+
+  '<select id="rtsz"><option value="">Tamanho</option><option value="2">Pequeno</option><option value="3">Normal</option><option value="5">Grande</option><option value="6">Enorme</option></select>'+
+  '<select id="rtft"><option value="">Fonte</option><option value="system-ui, sans-serif">Padrão</option><option value="Georgia, serif">Serifada</option><option value="ui-monospace, Menlo, monospace">Monoespaçada</option><option value="Bradley Hand, Segoe Script, cursive">Manuscrita</option></select><i></i>'+
+  '<button data-cmd="ul">Lista</button><button data-cmd="ol">1. Lista</button><button data-cmd="blk" data-v="blockquote">Citação</button><i></i>'+
+  '<button data-cmd="undo">Desfazer</button><button data-cmd="redo">Refazer</button><i></i><button data-a="ncard" class="cd">Cartão</button></div>'+
+  '<div class="rtb" id="hlrow" style="display:none">'+HL.map(c=>'<button data-cmd="hl" data-v="'+c+'" style="background:'+c+';min-width:44px">&nbsp;</button>').join('')+'<button data-cmd="hl" data-v="none">Sem marca</button></div>';
+function saveSf(q){const f=S.sf;if(f.id&&!f.dirty)return f.id;
+  const h=sanitize(f.h!=null?f.h:textToHtml(f.x||'')),x=htmlToText(h);let t=(f.t||'').trim();
+  if(!f.id&&!t&&!x)return'';
+  if(!t)t=(x.split('\n').find(l=>l.trim())||'').trim().slice(0,60)||'Sem título';
+  if(x.length>SRC_MAX||h.length>SRC_MAX*2){if(!q)alert('Texto grande demais. O limite é '+SRC_MAX/1000+' mil caracteres. Divida em notas.');return null}
   const e=f.id&&D.src[f.id],id=f.id||'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  putSrc({id,t,x:f.x,cr:e?e.cr:Date.now()});f.id=id;return id}
+  putSrc({id,t,x,h,cr:e?e.cr:Date.now(),ed:Date.now()});f.id=id;f.x=x;f.dirty=0;return id}
+function autosave(){clearTimeout(S.ast);S.ast=setTimeout(()=>{if(!S.sf||!S.sheet||!S.sheet.src)return;const id=saveSf(true),st=document.getElementById('nst');if(st)st.textContent=id===null?'Não salvo: texto grande demais.':id?'Salvo':''},1200)}
+function focusEd(){const ed=document.getElementById('ed');if(!ed)return null;if(document.activeElement!==ed){ed.focus();if(S.rng){const s=getSelection();s.removeAllRanges();s.addRange(S.rng)}}return ed}
+function ex(cmd,val,css){const ed=focusEd();if(!ed||!S.sf)return;
+  try{document.execCommand('styleWithCSS',false,!!css);document.execCommand(cmd,false,val==null?null:val)}catch(_){}
+  if(ed.innerHTML==='<br>')ed.innerHTML='';S.sf.h=ed.innerHTML;S.sf.dirty=1;autosave();actState()}
+function actState(){['bold','italic','underline'].forEach(c=>{const b=document.querySelector('.rtb [data-cmd='+c+']');if(b){let on=false;try{on=document.queryCommandState(c)}catch(_){}b.classList.toggle('on',on)}})}
+function afterCf(){S.cf=null;S.sheet=null;if(S.cfBack){const s=D.src[S.cfBack];S.cfBack='';if(s){S.sf={id:s.id,t:s.t,x:s.x||'',h:s.h};S.sheet={src:1}}}}
+/* ---------- apagar revisoes ---------- */
+function liveRevs(f){const und=new Set();for(const r in L){if(L[r][0]==='-')und.add(L[r][3])}const o=[];for(const r in L){const e=L[r];if(e[0]==='-'||und.has(r))continue;if(!f||f(e))o.push(r)}return o}
+const revScope=v=>{const t=dnum(TODAY());return v==='hoje'?e=>dkey(e[1])===TODAY():v==='7'?e=>dnum(dkey(e[1]))>=t-6:null};
+const cardRevN=id=>liveRevs(e=>String(e[0]).split('.')[0]===id).length;
+function delSec(){const a=liveRevs(null).length;if(!a)return'';const h=liveRevs(revScope('hoje')).length,s=liveRevs(revScope('7')).length;
+  return'<div class="hd">Apagar revisões</div><div class="sr" data-a="rdel" data-v="hoje"><span>Revisões de hoje</span><span>'+h+' ›</span></div><div class="sr" data-a="rdel" data-v="7"><span>Últimos 7 dias</span><span>'+s+' ›</span></div><div class="sr" data-a="rdel" data-v="tudo"><span>Todas as revisões</span><span>'+a+' ›</span></div>'+
+  '<div class="note">Apagar remove as revisões das estatísticas e devolve os cartões ao estado de antes delas (cartões sem outras revisões voltam a ser novos). Para apagar só um cartão, abra-o na aba Cartões.</div>'}
 const srcCards=id=>cardsArr().filter(c=>c.src===id);
 function itemInfo(it){const c=cardOfItem(it);if(!c)return null;let p=(c.ty==='c'?String(c.f).replace(/\{\{c\d+::[\s\S]*?\}\}/g,'[...]'):c.f).replace(/\s+/g,' ').trim();if(p.length>90)p=p.slice(0,90)+'...';const s=c.src&&D.src[c.src];return{p,s:s?s.t:''}}
 function nextBlock(q,t){const tot=q.due.length+q.nw.length;let lab,det,it;
@@ -307,17 +375,23 @@ function nextBlock(q,t){const tot=q.due.length+q.nw.length;let lab,det,it;
     if(nx===null)return'';const d=dnum(nx)-dnum(t);lab=d===1?'Amanhã':'Em '+d+' dias';det=n+(n>1?' itens':' item')+' · '+WD[new Date(dnum(nx)*864e5).getUTCDay()].toLowerCase()+', '+dfmt(nx);it=first}
   const inf=itemInfo(it);
   return'<div class="nx"><span>Próxima revisão</span><b>'+lab+'</b><p>'+det+'</p>'+(inf?'<p class="pv">'+esc(inf.p)+(inf.s?'<br><em>'+esc(inf.s)+'</em>':'')+'</p>':'')+'</div>'}
-function viewFontes(){return viewFontes0()+'<button class="btn s" data-a="tmopen">Importar de mapa do Trama</button>'}
-function viewFontes0(){const a=Object.values(D.src).sort((x,y)=>(y.cr||0)-(x.cr||0)),np=cardsArr().filter(c=>c.pd).length;
-  if(!a.length)return'<div class="empty">Nenhuma fonte ainda.<br>Guarde aqui o texto de cada conteúdo que estudar e ligue os cartões a ele.</div><button class="btn" data-a="snew">Nova fonte</button>';
-  return(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+a.map(s=>{const cs=srcCards(s.id),p=cs.filter(c=>c.pd).length;return'<div class="cr" data-a="sedit" data-i="'+s.id+'"><div class="ct">'+esc(s.t)+'</div><div class="cm">'+cs.length+' cartão(ões)'+(p?' · '+p+' pendente(s)':'')+' · '+(s.x?(s.x.length<1000?s.x.length+' caracteres':Math.round(s.x.length/100)/10+' mil caracteres'):'sem texto')+'</div></div>'}).join('')}
-function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p=n.filter(c=>c.pd).length;
-  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Cancelar</button><b>'+(f.id?'Fonte':'Nova fonte')+'</b><button class="lnk" data-a="ssave">Salvar</button></div>'+
-  '<div class="sub">Título</div><input type="text" class="sfi" data-s="t" placeholder="Ex.: Interpretando Evidências, aula 3" value="'+esc(f.t)+'">'+
-  '<div class="sub">Texto do conteúdo</div><textarea class="sfi" data-s="x" style="min-height:200px" placeholder="Cole a nota, o resumo ou o texto extraído do PDF">'+esc(f.x)+'</textarea>'+
-  '<button class="btn s" style="margin:0 0 4px" data-a="sfile">Carregar arquivo .md, .txt ou .pdf</button>'+
-  (f.id?'<button class="btn s" data-a="scopy">Copiar texto (para me enviar)</button><button class="btn s" data-a="simp">Importar cartões para esta fonte</button>'+(p?'<button class="btn s" data-a="spend">Aprovar cartões pendentes ('+p+')</button>':'')+(n.length?'<button class="btn s" data-a="sfilter">Ver os '+n.length+' cartões</button>':'')+'<button class="btn d" data-a="sdel">Excluir fonte</button><div class="note">Excluir a fonte não apaga os cartões.</div>':'<div class="note">Salve a fonte para importar cartões ligados a ela.</div>')+'</div></div>'}
-function pendSheet(){const a=cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.pendSrc)).sort((x,y)=>(x.cr||0)-(y.cr||0)),t=S.pendSrc&&D.src[S.pendSrc]?D.src[S.pendSrc].t:'Todas as fontes';
+function noteList(){const q=(S.nq||'').trim().toLowerCase();let a=Object.values(D.src).sort((x,y)=>(y.ed||y.cr||0)-(x.ed||x.cr||0));
+  if(q)a=a.filter(s=>(s.t+' '+(s.x||'')).toLowerCase().includes(q));
+  if(!a.length)return'<div class="empty" style="padding:30px 0">'+(q?'Nenhuma nota encontrada.':'Nenhuma nota ainda.<br>Escreva aqui o conteúdo que estudar e crie os cartões a partir dele.')+'</div>';
+  return a.map(s=>{const cs=srcCards(s.id),p=cs.filter(c=>c.pd).length,pv=(s.x||'').replace(/\s+/g,' ').slice(0,110);
+    return'<div class="cr" data-a="sedit" data-i="'+s.id+'"><div class="ct">'+esc(s.t)+'</div>'+(pv?'<div class="cm">'+esc(pv)+'</div>':'')+'<div class="cm">'+cs.length+' cartão(ões)'+(p?' · '+p+' pendente(s)':'')+'</div></div>'}).join('')}
+function viewFontes(){const np=cardsArr().filter(c=>c.pd).length;
+  return(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+
+  '<input type="search" id="nq" placeholder="Buscar nas notas" value="'+esc(S.nq||'')+'" autocapitalize="off"><div id="nlist">'+noteList()+'</div>'+
+  '<button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen">Importar de mapa do Trama</button>'}
+function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p=n.filter(c=>c.pd).length,raw=f.h!=null?f.h:textToHtml(f.x||'');
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+(f.id?'Nota':'Nova nota')+'</b><button class="lnk" data-a="ssave">Concluir</button></div>'+
+  '<input type="text" class="sfi ntt" data-s="t" placeholder="Título da nota" value="'+esc(f.t)+'">'+RTB+
+  '<div id="ed" class="ed" contenteditable="true" data-ph="Escreva ou cole o conteúdo aqui">'+sanitize(raw)+'</div><div class="note" id="nst" style="padding:2px 0 10px">'+(f.id?'Salvo':'')+'</div>'+
+  '<div class="note" style="padding-top:0">Para criar um cartão: selecione um trecho e toque em Cartão. A nota é salva sozinha.</div>'+
+  '<button class="btn s" data-a="sfile">Adicionar arquivo .md, .txt ou .pdf</button>'+
+  (f.id?'<button class="btn s" data-a="scopy">Copiar texto (para me enviar)</button><button class="btn s" data-a="simp">Importar cartões para esta nota</button>'+(p?'<button class="btn s" data-a="spend">Aprovar cartões pendentes ('+p+')</button>':'')+(n.length?'<button class="btn s" data-a="sfilter">Ver os '+n.length+' cartões</button>':'')+'<button class="btn d" data-a="sdel">Excluir nota</button><div class="note">Excluir a nota não apaga os cartões.</div>':'<div class="note">Depois que você escrever algo, aparecem aqui as opções de cartões da nota.</div>')+'</div></div>'}
+function pendSheet(){const a=cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.pendSrc)).sort((x,y)=>(x.cr||0)-(y.cr||0)),t=S.pendSrc&&D.src[S.pendSrc]?D.src[S.pendSrc].t:'Todas as notas';
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Aprovação</b><span style="width:50px"></span></div><div class="note" style="padding-top:0">'+esc(t)+'. Só cartões aprovados entram na fila de revisão. Toque no texto para editar.</div>'+
   (a.length?'<button class="btn" data-a="paprall">Aprovar todos ('+a.length+')</button>':'<div class="empty" style="padding:30px 0">Nenhum cartão pendente.</div>')+
   a.slice(0,100).map(c=>'<div class="cr"><div class="ct" style="display:block;-webkit-line-clamp:unset" data-a="cedit" data-i="'+c.id+'">'+esc(plain(c))+(c.ty==='b'?'<br><span style="color:var(--mut)">'+esc(c.v)+'</span>':'')+'</div><div class="tg" style="margin-top:8px"><div class="opt" data-a="papr" data-i="'+c.id+'">Aprovar</div><div class="opt" data-a="pdel" data-i="'+c.id+'">Excluir</div></div></div>').join('')+(a.length>100?'<div class="note">Mostrando 100 de '+a.length+'.</div>':'')+'</div></div>'}
@@ -338,7 +412,8 @@ function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=
   return(a.map(c=>'<div class="cr" data-a="cedit" data-i="'+c.id+'"><div class="ct">'+esc(plain(c))+'</div><div class="cm">'+(c.ty==='c'?'cloze':'básico')+(c.tg&&c.tg.length?' · '+esc(c.tg.join(' ')):'')+' · '+cstatus(c)+(c.src&&D.src[c.src]?' · '+esc(D.src[c.src].t):'')+'</div></div>').join('')||'<div class="empty" style="padding:30px 0">Nenhum cartão encontrado.</div>')+(n>200?'<div class="note">Mostrando 200 de '+n+'. Refine a busca.</div>':'')}
 function viewCartoes(){const tg=allTags();
   return'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist">'+listCards()+'</div>'}
-function viewDados(){const s=stats();if(!s.total&&!cardsArr().length)return'<div class="empty">Sem dados ainda.</div>';
+function viewDados(){return viewDados0()+delSec()}
+function viewDados0(){const s=stats();if(!s.total&&!cardsArr().length)return'<div class="empty">Sem dados ainda.</div>';
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
   return'<div class="hd">Revisões nos últimos 14 dias</div><div class="fc">'+s.bars.map((b,i)=>'<div class="'+(i===13?'t':'')+'"><i style="height:'+Math.round(b[1]*100/mx)+'%"></i></div>').join('')+'</div>'+
   '<div class="st" style="margin-top:12px"><span>Revisões totais</span><span>'+s.total+'</span></div>'+
@@ -358,11 +433,11 @@ function cfSheet(){const f=S.cf;if(!f)return'';const cz=f.ty==='c';
   '<div class="sub" style="margin-top:14px">'+(cz?'Texto com lacunas':'Frente')+'</div><textarea id="cf_f" class="cfi" data-f="f" placeholder="'+(cz?'A {{c1::insulina}} é secretada pelas células beta.':'Pergunta')+'">'+esc(f.f)+'</textarea>'+
   (cz?'<button class="btn s" style="margin:0 0 14px;padding:11px" data-a="czwrap">Transformar seleção em lacuna</button>':'')+
   '<div class="sub">'+(cz?'Extra (opcional)':'Verso')+'</div><textarea class="cfi" data-f="v" placeholder="'+(cz?'Explicação mostrada junto da resposta':'Resposta')+'">'+esc(f.v)+'</textarea>'+
-  '<div class="sub">Tags (separadas por espaço)</div><input type="text" class="cfi" data-f="tg" autocapitalize="off" value="'+esc(f.tg)+'">'+
-  (f.id?(f.pd?'<button class="btn" style="margin-top:10px" data-a="cappr">Aprovar cartão</button>':'')+'<button class="btn s" data-a="csusp">'+(f.sp?'Reativar cartão':'Suspender cartão')+'</button><button class="btn d" data-a="cdel">Excluir cartão</button>':'<button class="btn s" data-a="csave2">Salvar e adicionar outro</button>')+'</div></div>'}
+  '<div class="sub">Tags (separadas por espaço)</div><input type="text" class="cfi" data-f="tg" autocapitalize="off" value="'+esc(f.tg)+'">'+(f.src&&D.src[f.src]?'<div class="note" style="padding:0 0 8px">Ligado à nota «'+esc(D.src[f.src].t)+'».</div>':'')+
+  (f.id?(f.pd?'<button class="btn" style="margin-top:10px" data-a="cappr">Aprovar cartão</button>':'')+(cardRevN(f.id)?'<button class="btn s" data-a="crdel">Apagar as '+cardRevN(f.id)+' revisões deste cartão</button>':'')+'<button class="btn s" data-a="csusp">'+(f.sp?'Reativar cartão':'Suspender cartão')+'</button><button class="btn d" data-a="cdel">Excluir cartão</button>':'<button class="btn s" data-a="csave2">Salvar e adicionar outro</button>')+'</div></div>'}
 function impSheet(){return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Importar cartões</b><span style="width:50px"></span></div>'+
   '<div class="note" style="padding-top:0">Cole o texto ou escolha um arquivo. Uma linha por cartão: <b>frente;verso;tags;chave</b> (tags e chave opcionais). Para cloze, use {{c1::resposta}} na frente. Também aceita JSON: [{"frente","verso","tags","chave"}]. Com <b>chave</b>, reimportar atualiza o cartão em vez de duplicar.</div>'+
-  '<div class="sub">Fonte (opcional)</div><select id="impsrc"><option value="">Sem fonte</option>'+Object.values(D.src).map(s=>'<option value="'+s.id+'"'+(S.impSrc===s.id?' selected':'')+'>'+esc(s.t)+'</option>').join('')+'</select><div class="sr" data-a="imppend"><span>Aguardar minha aprovação<small>Os cartões só entram na fila depois de aprovados</small></span><span>'+(S.impPend?'Sim':'Não')+'</span></div>'+
+  '<div class="sub">Nota (opcional)</div><select id="impsrc"><option value="">Sem nota</option>'+Object.values(D.src).map(s=>'<option value="'+s.id+'"'+(S.impSrc===s.id?' selected':'')+'>'+esc(s.t)+'</option>').join('')+'</select><div class="sr" data-a="imppend"><span>Aguardar minha aprovação<small>Os cartões só entram na fila depois de aprovados</small></span><span>'+(S.impPend?'Sim':'Não')+'</span></div>'+
   '<textarea id="impt" style="min-height:170px" placeholder="O que é intervalo de confiança?;Faixa de valores compatível com os dados;estatistica">'+esc(S.imp)+'</textarea>'+
   (S.impMsg?'<div class="note" style="color:var(--txt);font-size:13px">'+S.impMsg+'</div>':'')+
   '<button class="btn" data-a="impgo">Importar</button><button class="btn s" data-a="impfile">Escolher arquivo</button></div></div>'}
@@ -396,9 +471,9 @@ function repRate(v){const R=S.rev,cur=revCur();if(!cur||!cur.rep||!R.show)return
   if(v===0)R.q.splice(Math.min(R.i+4,R.q.length),0,{it:cur.it,rep:true});R.show=false;if(R.i>=R.q.length)R.fin=true}
 function undo(){const R=S.rev;if(!R||!R.hist.length)return;const h=R.hist.pop();if(h.rid)logUndo(h.rid);R.q=h.snap.q;R.i=h.snap.i;R.done=h.snap.done;R.fin=false;R.show=false}
 /* ---------- render ---------- */
-function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],fontes:['Fontes',()=>Object.keys(D.src).length+' no total',viewFontes],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Dados',()=>'Desempenho',viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
+function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],fontes:['Notas',()=>Object.keys(D.src).length+' no total',viewFontes],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Dados',()=>'Desempenho',viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
   const sc=document.querySelector('main')?document.querySelector('main').scrollTop:0,hs=document.querySelector('.sheet')?document.querySelector('.sheet').scrollTop:0,had=!!document.querySelector('.sheet');
-  document.getElementById('app').innerHTML='<header><div><div class="sub">'+T[1]()+'</div><h1>'+T[0]+'</h1></div>'+(t==='cartoes'?'<button class="ib" data-a="cnew" aria-label="Novo cartão">+</button>':t==='fontes'?'<button class="ib" data-a="snew" aria-label="Nova fonte">+</button>':'')+'</header><main>'+T[2]()+'</main><nav class="tabs">'+['hoje','cartoes','fontes','dados','ajustes'].map(k=>'<button class="tab '+(t===k?'on':'')+'" data-a="tab" data-v="'+k+'" aria-label="'+k+'">'+ICON[k]+'</button>').join('')+'</nav>'+sheetHtml()+(S.rev?revHtml():'');
+  document.getElementById('app').innerHTML='<header><div><div class="sub">'+T[1]()+'</div><h1>'+T[0]+'</h1></div>'+(t==='cartoes'?'<button class="ib" data-a="cnew" aria-label="Novo cartão">+</button>':t==='fontes'?'<button class="ib" data-a="snew" aria-label="Nova nota">+</button>':'')+'</header><main>'+T[2]()+'</main><nav class="tabs">'+['hoje','cartoes','fontes','dados','ajustes'].map(k=>'<button class="tab '+(t===k?'on':'')+'" data-a="tab" data-v="'+k+'" aria-label="'+k+'">'+ICON[k]+'</button>').join('')+'</nav>'+sheetHtml()+(S.rev?revHtml():'');
   document.querySelector('main').scrollTop=sc;if(had)document.querySelectorAll('.sheet').forEach(e=>{e.style.animation='none';e.scrollTop=hs});
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   S.stale=0}
@@ -411,7 +486,7 @@ function cfSave(){const f=S.cf,ft=f.f.trim(),vt=f.v.trim();
   if(f.ty==='c'&&!/\{\{c\d+::/.test(ft)){alert('Cloze precisa de ao menos uma lacuna, ex.: {{c1::resposta}}.');return false}
   const tg=normTags(f.tg);
   if(f.id){const e=D.cards[f.id];putCard(Object.assign({},e,{ty:f.ty,f:ft,v:vt,tg}))}
-  else putCard({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ty:f.ty,f:ft,v:vt,tg,cr:Date.now()});
+  else putCard({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ty:f.ty,f:ft,v:vt,tg,cr:Date.now(),...(f.src?{src:f.src}:{})});
   return true}
 function doExport(){const blob=new Blob([jstr({app:'eco',v:1,rec:D.rec,log:L})],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=u;a.download='eco-backup-'+TODAY()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -439,13 +514,27 @@ async function loadFile(f){if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'
     catch(err){alert(err&&err.message==='net'?'Não consegui baixar o leitor de PDF. Precisa de internet.':'Não consegui ler este PDF.');return null}}
   return f.text()}
 document.getElementById('fsrc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let x=await loadFile(f);if(x===null){render();return}if(x.length>SRC_MAX){alert('Texto grande demais ('+Math.round(x.length/1000)+' mil caracteres). O limite é '+SRC_MAX/1000+' mil. Divida em partes.');return}
-  if(!S.sf)S.sf={id:'',t:'',x:''};S.sf.x=x;if(!S.sf.t)S.sf.t=f.name.replace(/\.[^.]+$/,'');S.sheet={src:1};render()});
+  if(!S.sf)S.sf={id:'',t:'',x:'',h:''};{const nh=/\.(md|markdown)$/i.test(f.name)||/^## P/.test(x)?mdToHtml(x):textToHtml(x),cur=S.sf.h!=null?sanitize(S.sf.h):textToHtml(S.sf.x||'');S.sf.h=(htmlToText(cur)?cur:'')+nh;S.sf.dirty=1}if(!S.sf.t)S.sf.t=f.name.replace(/\.[^.]+$/,'');S.sheet={src:1};render()});
 document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
   else if(i.classList&&i.classList.contains('cfi')&&S.cf)S.cf[i.dataset.f]=i.value;
   else if(i.id==='impt')S.imp=i.value;
-  else if(i.classList&&i.classList.contains('sfi')&&S.sf)S.sf[i.dataset.s]=i.value;
+  else if(i.id==='ed'&&S.sf){if(i.innerHTML==='<br>')i.innerHTML='';S.sf.h=i.innerHTML;S.sf.dirty=1;autosave()}
+  else if(i.id==='nq'){S.nq=i.value;const l=document.getElementById('nlist');if(l)l.innerHTML=noteList()}
+  else if(i.classList&&i.classList.contains('sfi')&&S.sf){S.sf[i.dataset.s]=i.value;S.sf.dirty=1;autosave()}
   else if(i.id==='impsrc'){S.impSrc=i.value;S.impPend=!!i.value;render()}});
+document.addEventListener('mousedown',e=>{if(e.target.closest('.rtb button'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('.rtb [data-cmd]');if(!b)return;const c=b.dataset.cmd,v=b.dataset.v;
+  if(c==='blk'){focusEd();const cur=(document.queryCommandValue('formatBlock')||'').toLowerCase().replace(/[<>]/g,'');ex('formatBlock','<'+(cur===v?'div':v)+'>')}
+  else if(c==='hlmenu'){const r=document.getElementById('hlrow');if(r)r.style.display=r.style.display==='flex'?'none':'flex'}
+  else if(c==='hl')ex('hiliteColor',v==='none'?'rgba(0,0,0,0)':v,1);
+  else if(c==='ul')ex('insertUnorderedList');else if(c==='ol')ex('insertOrderedList');
+  else ex(c)});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='rtsz'&&t.value){ex('fontSize',t.value,1);t.value=''}else if(t.id==='rtft'&&t.value){ex('fontName',t.value,1);t.value=''}});
+document.addEventListener('selectionchange',()=>{const ed=document.getElementById('ed');if(!ed)return;const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);if(!ed.contains(r.commonAncestorContainer))return;
+  S.rng=r.cloneRange();const tx=s.toString();clearTimeout(S.selClr);if(tx.trim())S.selTxt=tx;else S.selClr=setTimeout(()=>{S.selTxt=''},800);actState()});
+document.addEventListener('paste',e=>{const ed=e.target.closest&&e.target.closest('#ed');if(!ed)return;e.preventDefault();const d=e.clipboardData,h=d&&d.getData('text/html'),t=d&&d.getData('text/plain')||'';
+  document.execCommand('insertHTML',false,h?sanitize(h,true):textToHtml(t));if(ed.innerHTML==='<br>')ed.innerHTML='';if(S.sf){S.sf.h=ed.innerHTML;S.sf.dirty=1;autosave()}});
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-stop]')&&!e.target.closest('[data-a]'))return;
   const el=e.target.closest('[data-a]');if(!el||!el.dataset.a)return;
@@ -457,23 +546,23 @@ document.addEventListener('click',e=>{
   else if(a==='cedit'){const c=D.cards[el.dataset.i];if(c){S.cf={id:c.id,ty:c.ty,f:c.f,v:c.v||'',tg:(c.tg||[]).join(' '),sp:!!c.sp,pd:!!c.pd};S.sheet={cf:1}}}
   else if(a==='cty'){S.cf.ty=el.dataset.v}
   else if(a==='czwrap'){const t=document.getElementById('cf_f');if(t){const s=t.selectionStart,en=t.selectionEnd;if(s===en){alert('Selecione primeiro o trecho que vira lacuna.');return}const n=Math.max(0,...clozeNums(S.cf.f))+1;S.cf.f=S.cf.f.slice(0,s)+'{{c'+n+'::'+S.cf.f.slice(s,en)+'}}'+S.cf.f.slice(en)}}
-  else if(a==='csave'){if(cfSave()){S.cf=null;S.sheet=null}else return}
-  else if(a==='csave2'){if(cfSave()){S.cf=Object.assign(newCf(),{ty:S.cf.ty,tg:S.cf.tg})}else return}
+  else if(a==='csave'){if(cfSave()){afterCf()}else return}
+  else if(a==='csave2'){if(cfSave()){S.cf=Object.assign(newCf(),{ty:S.cf.ty,tg:S.cf.tg,src:S.cf.src})}else return}
   else if(a==='csusp'){const c=D.cards[S.cf.id];if(c){putCard(Object.assign({},c,{sp:!c.sp}));S.cf=null;S.sheet=null}}
   else if(a==='cdel'){if(!confirm('Excluir este cartão? O histórico de revisões dele deixa de aparecer nas estatísticas.'))return;delCard(S.cf.id);S.cf=null;S.sheet=null}
   else if(a==='impopen'){S.imp='';S.impMsg='';S.impSrc='';S.impPend=false;S.sheet={imp:1}}
   else if(a==='impfile'){document.getElementById('fimp').click();return}
   else if(a==='impgo'){const r=parseImport(S.imp);if(!r.out.length){S.impMsg=esc(r.err.slice(0,5).join(' '));}else{const x=applyImport(r.out,S.impSrc,S.impPend);S.impMsg=x.nw+' novo(s)'+(S.impPend&&x.nw?' (aguardando aprovação)':'')+', '+x.up+' atualizado(s), '+x.same+' sem mudança'+(r.err.length?'. '+r.err.length+' linha(s) ignorada(s): '+esc(r.err.slice(0,3).join(' ')):'')+'.';if(x.nw||x.up)S.imp=''}}
-  else if(a==='snew'){S.sf={id:'',t:'',x:''};S.sheet={src:1}}
-  else if(a==='sedit'){const s=D.src[el.dataset.i];if(s){S.sf={id:s.id,t:s.t,x:s.x||''};S.sheet={src:1}}}
-  else if(a==='ssave'){if(saveSf()){S.sf=null;S.sheet=null}else return}
+  else if(a==='snew'){S.sf={id:'',t:'',x:'',h:''};S.sheet={src:1}}
+  else if(a==='sedit'){const s=D.src[el.dataset.i];if(s){S.sf={id:s.id,t:s.t,x:s.x||'',h:s.h};S.sheet={src:1}}}
+  else if(a==='ssave'){clearTimeout(S.ast);const id=saveSf();if(id===null)return;S.sf=null;S.sheet=null}
   else if(a==='sfile'){document.getElementById('fsrc').click();return}
-  else if(a==='scopy'){const x=S.sf.t+'\n\n'+S.sf.x;(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>alert('Texto copiado.'),()=>alert('Não foi possível copiar neste aparelho.'));return}
+  else if(a==='scopy'){const x=S.sf.t+'\n\n'+(S.sf.h!=null?htmlToText(S.sf.h):S.sf.x);(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>alert('Texto copiado.'),()=>alert('Não foi possível copiar neste aparelho.'));return}
   else if(a==='simp'){const id=saveSf();if(!id)return;S.impSrc=id;S.impPend=true;S.imp='';S.impMsg='';S.sf=null;S.sheet={imp:1}}
   else if(a==='spend'){const id=saveSf();if(!id)return;S.pendSrc=id;S.sf=null;S.sheet={pend:1}}
   else if(a==='sfilter'){const id=saveSf();if(!id)return;S.srcF=id;S.tab='cartoes';S.sf=null;S.sheet=null}
   else if(a==='sfclear'){S.srcF=''}
-  else if(a==='sdel'){if(!confirm('Excluir esta fonte? Os cartões dela continuam, sem a ligação com a fonte.'))return;if(S.sf.id){if(S.srcF===S.sf.id)S.srcF='';delSrc(S.sf.id)}S.sf=null;S.sheet=null}
+  else if(a==='sdel'){if(!confirm('Excluir esta nota? Os cartões dela continuam, sem a ligação com a nota.'))return;if(S.sf.id){if(S.srcF===S.sf.id)S.srcF='';delSrc(S.sf.id)}S.sf=null;S.sheet=null}
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
   else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
   else if(a==='tmimp'){tmImport(el.dataset.i)}
@@ -492,13 +581,16 @@ document.addEventListener('click',e=>{
   else if(a==='syncoff'){if(confirm('Desconectar este aparelho? Os dados continuam aqui e na nuvem.')){SY.cfg=null;SY.cache={};DB.set('cfg',null).catch(()=>{})}}
   else if(a==='export'){doExport();return}
   else if(a==='import'){document.getElementById('fbk').click();return}
-  else if(a==='close'){if(S.cf&&S.sheet&&S.sheet.cf&&(S.cf.f||S.cf.v)&&!S.cf.id&&!confirm('Descartar este cartão?'))return;S.sheet=null;S.cf=null;S.sf=null}
+  else if(a==='close'){if(S.sf&&S.sheet&&S.sheet.src){clearTimeout(S.ast);saveSf(true)}if(S.cf&&S.sheet&&S.sheet.cf&&(S.cf.f||S.cf.v)&&!S.cf.id&&!confirm('Descartar este cartão?'))return;if(S.sheet&&S.sheet.cf&&S.cfBack){afterCf();render();return}S.sheet=null;S.cf=null;S.sf=null}
   else if(a==='rstart'){revStart()}
   else if(a==='rclose'){S.rev=null}
   else if(a==='rshow'){if(S.rev)S.rev.show=true}
   else if(a==='rate'){rate(+el.dataset.v)}
   else if(a==='rrep'){repRate(+el.dataset.v)}
   else if(a==='rundo'){undo()}
+  else if(a==='ncard'){clearTimeout(S.ast);const id=saveSf();if(id===null)return;if(!id){alert('Escreva algo na nota antes de criar um cartão.');return}const t=String(S.selTxt||'').replace(/\s+/g,' ').trim(),w=t.split(' ').filter(Boolean).length;S.cf=Object.assign(newCf(),{src:id,f:t,ty:w>=4?'c':'b'});S.cfBack=id;S.sf=null;S.sheet={cf:1}}
+  else if(a==='rdel'){const v=el.dataset.v,ids=liveRevs(revScope(v)),nm={hoje:'de hoje','7':'dos últimos 7 dias',tudo:'registradas'}[v];if(!ids.length){alert('Nenhuma revisão nesse período.');return}if(!confirm('Apagar '+ids.length+' revisão(ões) '+nm+'? Os cartões voltam ao estado de antes delas. Isso não pode ser desfeito.'))return;ids.forEach(logUndo)}
+  else if(a==='crdel'){const id=S.cf&&S.cf.id,ids=id?liveRevs(e=>String(e[0]).split('.')[0]===id):[];if(!ids.length)return;if(!confirm('Apagar as '+ids.length+' revisões deste cartão? Ele volta a ser novo. Isso não pode ser desfeito.'))return;ids.forEach(logUndo)}
   render()});
 document.addEventListener('keydown',e=>{const R=S.rev;if(!R||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))return;
   if(R.fin){if(e.key==='Enter'||e.key==='Escape'){S.rev=null;render()}return}
