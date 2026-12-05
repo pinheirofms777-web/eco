@@ -62,6 +62,8 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 .fd.t i{background:var(--ac)}.fd.z{cursor:default;opacity:.7}.fd.we span{opacity:.6}
 .fd b{font-size:12px;font-weight:600;color:var(--txt)}.fd small{font-size:9px;text-transform:uppercase;letter-spacing:.04em;height:11px}
 .fd:active:not(.z){background:var(--sel)}
+.pb{display:inline-block;min-width:20px;text-align:center;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:8px;background:var(--line);color:var(--txt)}
+.pb.A{background:var(--ac);color:var(--onac)}
 input[type=text],input[type=password],input[type=search],textarea{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:16px;padding:12px;border-radius:10px;margin:6px 0 12px;-webkit-user-select:text;user-select:text}
 textarea{min-height:110px;resize:vertical;line-height:1.4}
 .cr{padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -139,7 +141,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v12',ROLL=4;
+const VER='v13',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -185,11 +187,43 @@ async function flush(){clearTimeout(svT);svT=0;const w=[];if(DIRTY.rec){DIRTY.re
 addEventListener('pagehide',()=>{if(svT)flush()});
 function rebuildCards(){D.cards={};D.src={};for(const k in D.rec){if(k.startsWith('c|')&&D.rec[k].v)D.cards[k.slice(2)]=D.rec[k].v;else if(k.startsWith('f|')&&D.rec[k].v)D.src[k.slice(2)]=D.rec[k].v}}
 const cardsArr=()=>Object.values(D.cards);
-function putCard(c){D.rec['c|'+c.id]={v:c,ts:Date.now()};D.cards[c.id]=c;mark('rec')}
+function putCard(c){D.rec['c|'+c.id]={v:c,ts:Date.now()};D.cards[c.id]=c;mark('rec');if(c.src&&!c.pd)acAuto(c.src)}
 function delCard(id){D.rec['c|'+id]={v:null,ts:Date.now()};delete D.cards[id];mark('rec')}
 function putSet(k,v){D.rec['s|'+k]={v,ts:Date.now()};mark('rec')}
 function putSrc(s){D.rec['f|'+s.id]={v:s,ts:Date.now()};D.src[s.id]=s;mark('rec')}
 function delSrc(id){D.rec['f|'+id]={v:null,ts:Date.now()};delete D.src[id];mark('rec')}
+/* ---------- acervo (inventário do que estudar) ---------- */
+const AE={n:'Não processado',c:'Cartões criados',r:'Em revisão',x:'Deixado de fora'},AP={A:'Consultório',B:'Importante',C:'Curiosidade'};
+const acArr=()=>Object.keys(D.rec).filter(k=>k.startsWith('a|')&&D.rec[k].v).map(k=>D.rec[k].v);
+function putAc(a){D.rec['a|'+a.id]={v:a,ts:Date.now()};mark('rec')}
+function delAc(id){D.rec['a|'+id]={v:null,ts:Date.now()};mark('rec')}
+function acAuto(src){acArr().forEach(a=>{if(a.sid===src&&a.e==='n')putAc(Object.assign({},a,{e:'c',pd:TODAY()}))})}
+const acSort=(x,y)=>x.p<y.p?-1:x.p>y.p?1:(x.e==='n'?0:1)-(y.e==='n'?0:1)||(x.g||'').localeCompare(y.g||'','pt-BR',{numeric:true})||(x.cr||0)-(y.cr||0);
+const acNext=()=>acArr().filter(a=>a.e==='n').sort(acSort)[0];
+function acSum(){const a=acArr(),lim=addD(TODAY(),-14);let h='';
+  ['A','B','C'].forEach(p=>{const x=a.filter(i=>i.p===p);if(x.length)h+='<div class="cm" style="font-size:13px;color:var(--txt)"><span class="pb '+p+'">'+p+'</span>'+AP[p]+': '+x.filter(i=>i.e!=='n').length+' de '+x.length+' processados</div>'});
+  const rec=a.filter(i=>i.pd&&i.pd>=lim).length,rest=a.filter(i=>i.p==='A'&&i.e==='n').length;
+  if(rec&&rest)h+='<div class="cm" style="margin-top:6px">Ritmo: '+rec+' item(ns) processado(s) em 14 dias. No ritmo atual, o que falta da prioridade A leva cerca de '+Math.max(1,Math.ceil(rest/(rec/2)))+' semana(s).</div>';
+  return h}
+function aclSheet(){const f=S.acF||'',a=acArr().filter(i=>!f||(f==='n'?i.e==='n':i.p===f)).sort(acSort);
+  const chips=[['','Todos'],['A','A'],['B','B'],['C','C'],['n','Pendentes']].map(([v,l])=>'<div class="opt '+(f===v?'on':'')+'" data-a="acf" data-v="'+v+'">'+l+'</div>').join('');
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Acervo</b><button class="lnk" data-a="acaddo">Adicionar</button></div>'+acSum()+'<div class="tg" style="margin:12px 0 4px">'+chips+'</div>'+
+  (a.length?a.slice(0,300).map(i=>'<div class="cr" data-a="acedit" data-i="'+i.id+'"><div class="ct"><span class="pb '+i.p+'">'+i.p+'</span>'+esc(i.t)+'</div><div class="cm">'+(i.g?esc(i.g)+' · ':'')+AE[i.e||'n']+(i.sid&&D.src[i.sid]?' · nota: '+esc(D.src[i.sid].t):'')+'</div></div>').join(''):'<div class="empty" style="padding:30px 0">'+(acArr().length?'Nada neste filtro.':'Acervo vazio.<br>Toque em Adicionar e liste o que você precisa estudar.')+'</div>')+'</div></div>'}
+function aceSheet(){const f=S.ae;if(!f)return'';const gs=[...new Set(acArr().map(i=>i.g).filter(Boolean))];
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="acback">Cancelar</button><b>Item do acervo</b><button class="lnk" data-a="acsave">Salvar</button></div>'+
+  '<div class="sub">Título</div><input type="text" class="cfi aef" data-f="t" value="'+esc(f.t)+'">'+
+  '<div class="sub">Grupo (módulo, disciplina)</div><input type="text" class="cfi aef" data-f="g" list="acgl" value="'+esc(f.g||'')+'"><datalist id="acgl">'+gs.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist>'+
+  '<div class="sub">Prioridade</div><div class="tg">'+['A','B','C'].map(p=>'<div class="opt '+(f.p===p?'on':'')+'" data-a="aep" data-v="'+p+'">'+p+' · '+AP[p]+'</div>').join('')+'</div>'+
+  '<div class="sub" style="margin-top:14px">Estado</div><div class="tg" style="flex-wrap:wrap">'+Object.keys(AE).map(k=>'<div class="opt '+((f.e||'n')===k?'on':'')+'" data-a="aes" data-v="'+k+'" style="flex:1 1 45%">'+AE[k]+'</div>').join('')+'</div>'+
+  '<div class="sub" style="margin-top:14px">Nota ligada (opcional)</div><select id="aesid"><option value="">Nenhuma</option>'+Object.values(D.src).sort((x,y)=>(x.t||'').localeCompare(y.t||'','pt-BR')).map(s=>'<option value="'+s.id+'"'+(f.sid===s.id?' selected':'')+'>'+esc(s.t||'(sem título)')+'</option>').join('')+'</select><div class="note" style="padding:0 0 8px">Com nota ligada, o item passa sozinho para "Cartões criados" quando você aprova ou cria um cartão dessa nota.</div>'+
+  '<div class="sub">Observação</div><textarea class="cfi aef" data-f="o">'+esc(f.o||'')+'</textarea>'+
+  (f.sid&&D.src[f.sid]?'<button class="btn s" data-a="acnote">Abrir a nota</button>':'')+'<button class="btn d" data-a="acdel">Excluir item</button></div></div>'}
+function acaddSheet(){const p=S.acAddP||'B';
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="acback">Voltar</button><b>Adicionar ao acervo</b><span style="width:50px"></span></div>'+
+  '<div class="note" style="padding-top:0">Uma linha por item: <b>título;grupo;prioridade</b>. Grupo e prioridade são opcionais (prioridade A, B ou C). Sem ela, vale a padrão escolhida abaixo.</div>'+
+  '<div class="sub">Prioridade padrão</div><div class="tg">'+['A','B','C'].map(x=>'<div class="opt '+(p===x?'on':'')+'" data-a="acap" data-v="'+x+'">'+x+' · '+AP[x]+'</div>').join('')+'</div>'+
+  '<textarea id="acat" style="min-height:200px;margin-top:12px" placeholder="Aula 1 - Fisiopatologia da obesidade;Módulo 1;A&#10;Artigo sobre jejum intermitente;Leituras;C">'+esc(S.acAdd||'')+'</textarea>'+(S.acMsg?'<div class="note" style="color:var(--txt);font-size:13px">'+esc(S.acMsg)+'</div>':'')+
+  '<button class="btn" data-a="acaddgo">Adicionar</button></div></div>'}
 /* ---------- registro de revisões (só acréscimo) ---------- */
 const mon=ts=>new Date(ts).toISOString().slice(0,7);
 function logAdd(item,g){const ts=Date.now();let rid=ts.toString(36)+DEV;while(L[rid]){rid+='x'}L[rid]=[item,ts,g];mark('log');return rid}
@@ -437,8 +471,8 @@ function noteList(){const q=(S.nq||'').trim().toLowerCase();let a=Object.values(
   if(!a.length)return'<div class="empty" style="padding:30px 0">'+(q?'Nenhuma nota encontrada.':'Nenhuma nota ainda.<br>Escreva aqui o conteúdo que estudar e crie os cartões a partir dele.')+'</div>';
   return a.map(s=>{const cs=srcCards(s.id),p=cs.filter(c=>c.pd).length,pv=(s.x||'').replace(/\s+/g,' ').slice(0,110);
     return'<div class="cr" data-a="sedit" data-i="'+s.id+'"><div class="ct">'+esc(s.t)+'</div>'+(pv?'<div class="cm">'+esc(pv)+'</div>':'')+'<div class="cm">'+cs.length+' cartão(ões)'+(p?' · '+p+' pendente(s)':'')+'</div></div>'}).join('')}
-function viewFontes(){const np=cardsArr().filter(c=>c.pd).length;
-  return(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+
+function viewFontes(){const np=cardsArr().filter(c=>c.pd).length,na=acArr();
+  return'<div class="sr" data-a="acopen" style="margin-top:6px"><span>Acervo<small>'+(na.length?na.filter(i=>i.e==='n').length+' de '+na.length+' ainda não processados':'Inventário do que você precisa estudar')+'</small></span><span>›</span></div>'+(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+
   '<input type="search" id="nq" placeholder="Buscar nas notas" value="'+esc(S.nq||'')+'" autocapitalize="off"><div id="nlist">'+noteList()+'</div>'+
   '<button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen">Mapas do Trama</button>'}
 function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p=n.filter(c=>c.pd).length,raw=f.h!=null?f.h:textToHtml(f.x||'');
@@ -468,6 +502,7 @@ function viewHoje(){const cs=cardsArr();
   if(tot)h+='<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' itens':' item')+'</button>';
   else{h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário.':'')+'</div>'}
   if(s.streak)h+='<div class="note">Sequência: '+s.streak+' dia'+(s.streak>1?'s':'')+' com revisão.</div>';
+  const nxa=acNext();if(nxa)h+='<div class="sr" data-a="acopen"><span>Próximo do acervo<small>'+esc(nxa.p+' · '+nxa.t)+'</small></span><span>›</span></div>';
   const np=cs.filter(c=>c.pd).length;if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
   const ndr=cs.filter(isDraft).length;if(ndr)h+='<div class="sr" data-a="cdrgo"><span>Perguntas sem resposta</span><span>'+ndr+' ›</span></div>';
   const mx=Math.max(1,...s.fc);
@@ -556,7 +591,7 @@ function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
   S.stale=0}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.tm)return tmSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',vh:'',st:[],fw:false,nx:0,tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vh0=f.vh!=null?sanitize(f.vh):'',vt=(f.vh!=null?htmlToText(vh0):f.v).trim(),vh=vt&&/<(b|i|u|s|span|ul|ol|h\d|blockquote)[ >]/i.test(vh0)?vh0:'';
@@ -595,6 +630,9 @@ async function loadFile(f){if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'
 document.getElementById('fsrc').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let x=await loadFile(f);if(x===null){render();return}if(x.length>SRC_MAX){alert('Texto grande demais ('+Math.round(x.length/1000)+' mil caracteres). O limite é '+SRC_MAX/1000+' mil. Divida em partes.');return}
   if(!S.sf)S.sf={id:'',t:'',x:'',h:''};{const nh=/\.(md|markdown)$/i.test(f.name)||/^## P/.test(x)?mdToHtml(x):textToHtml(x),cur=S.sf.h!=null?sanitize(S.sf.h):textToHtml(S.sf.x||'');S.sf.h=(htmlToText(cur)?cur:'')+nh;S.sf.dirty=1}if(!S.sf.t)S.sf.t=f.name.replace(/\.[^.]+$/,'');S.sheet={src:1};render()});
 document.addEventListener('input',e=>{const i=e.target;
+  if(i.classList&&i.classList.contains('aef')&&S.ae){S.ae[i.dataset.f]=i.value;return}
+  if(i.id==='aesid'&&S.ae){S.ae.sid=i.value;render();return}
+  if(i.id==='acat'){S.acAdd=i.value;return}
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
   else if(i.classList&&i.classList.contains('cfi')&&S.cf)S.cf[i.dataset.f]=i.value;
   else if(i.id==='cf_vh'&&S.cf)cfSync(i);
@@ -652,6 +690,23 @@ document.addEventListener('click',e=>{
   else if(a==='cdrf'){S.drF=!S.drF}
   else if(a==='cdrgo'){S.drF=true;S.tag='';S.srcF='';S.q='';S.tab='cartoes'}
   else if(a==='sdel'){if(!confirm('Excluir esta nota? Os cartões dela continuam, sem a ligação com a nota.'))return;if(S.sf.id){if(S.srcF===S.sf.id)S.srcF='';delSrc(S.sf.id)}S.sf=null;S.sheet=null}
+  else if(a==='acopen'){S.acF='';S.sheet={acl:1}}
+  else if(a==='acf'){S.acF=el.dataset.v}
+  else if(a==='acaddo'){S.acMsg='';S.sheet={acadd:1}}
+  else if(a==='acback'){S.ae=null;S.sheet={acl:1}}
+  else if(a==='acap'){S.acAddP=el.dataset.v}
+  else if(a==='acaddgo'){const P0=S.acAddP||'B',ex=new Set(acArr().map(i=>(i.t+'|'+(i.g||'')).toLowerCase()));let n=0,d=0,b=Date.now();
+    String(S.acAdd||'').split('\n').forEach((ln,k)=>{ln=ln.trim();if(!ln||ln[0]==='#')return;const p=ln.split(';').map(x=>x.trim()),t=p[0],g=p[1]||'',pr=/^[abc]$/i.test(p[2]||'')?p[2].toUpperCase():P0,key=(t+'|'+g).toLowerCase();
+      if(!t)return;if(ex.has(key)){d++;return}ex.add(key);putAc({id:'a'+b.toString(36)+k+Math.random().toString(36).slice(2,5),t,g,p:pr,e:'n',sid:'',o:'',cr:b+k});n++});
+    S.acMsg=n+' item(ns) adicionado(s)'+(d?'; '+d+' repetido(s) ignorado(s)':'')+'.';if(n)S.acAdd=''}
+  else if(a==='acedit'){const i=acArr().find(x=>x.id===el.dataset.i);if(i){S.ae=Object.assign({},i);S.sheet={ace:1}}}
+  else if(a==='aep'){S.ae.p=el.dataset.v}
+  else if(a==='aes'){S.ae.e=el.dataset.v}
+  else if(a==='acsave'){const f=S.ae;f.t=(f.t||'').trim();if(!f.t){alert('Dê um título ao item.');return}
+    const old=D.rec['a|'+f.id]&&D.rec['a|'+f.id].v,o={id:f.id,t:f.t,g:(f.g||'').trim(),p:f.p||'B',e:f.e||'n',sid:f.sid||'',o:(f.o||'').trim(),cr:f.cr||Date.now()};
+    if(o.e!=='n')o.pd=(old&&old.e!=='n'&&old.pd)?old.pd:TODAY();putAc(o);S.ae=null;S.sheet={acl:1}}
+  else if(a==='acdel'){if(!confirm('Excluir este item do acervo?'))return;delAc(S.ae.id);S.ae=null;S.sheet={acl:1}}
+  else if(a==='acnote'){const s=D.src[S.ae.sid];if(s){S.ae=null;S.sf={id:s.id,t:s.t,x:s.x||'',h:s.h};S.sheet={src:1}}}
   else if(a==='dayopen'){S.sheet={day:el.dataset.k}}
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
   else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
