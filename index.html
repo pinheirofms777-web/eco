@@ -142,7 +142,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v14',ROLL=4;
+const VER='v15',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -175,7 +175,7 @@ function fsrs4(m,t,rt){const o={};for(let g=1;g<=4;g++)o[g]=nextMem(m,t,g);
 /* ---------- estado ---------- */
 let D={rec:{},cards:{},src:{}},L={},DEV='',SY={cfg:null,run:0,again:0,err:'',msg:'',last:0,t:0,cache:{},shas:{},known:new Set(),dirE:null};
 const S={tab:'hoje',sheet:null,rev:null,q:'',tag:'',cf:null,imp:'',impMsg:'',stale:0,sf:null,srcF:'',impSrc:'',impPend:false,pendSrc:'',tm:null};
-const DEFS={nw:10,rt:0.9};
+const DEFS={nw:10,rt:0.9,bm:0};
 const setg=k=>{const r=D.rec['s|'+k];return r&&r.v!=null?r.v:DEFS[k]};
 const hash=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
 /* ---------- armazenamento (IndexedDB) ---------- */
@@ -241,6 +241,16 @@ function rdAct(k){clearTimeout(S.ast);const id=S.sf.id;if(id)saveSf(true);const 
   else if(k==='tm')putRd(Object.assign({},r,{due:addD(t,1),l:t}));
   else putRd(Object.assign({},r,{n:r.n+1,x:1,l:t}));
   S.sf=null;S.sheet=null}
+/* ---------- orçamento diário em minutos ---------- */
+const tmGet=()=>{let m={};try{m=JSON.parse(localStorage.getItem('eco.tm')||'{}')||{}}catch(e){}return{r:m.r>0?m.r:20,n:m.n>0?m.n:45}};
+function tmNote(it){const R=S.rev;if(!R)return;const now=Date.now(),dt=R.t0?(now-R.t0)/1000:0;R.t0=now;if(dt<2)return;const k=getST().items[it]?'r':'n',m=tmGet();m[k]=Math.round((m[k]*0.9+Math.min(150,dt)*0.1)*10)/10;try{localStorage.setItem('eco.tm',JSON.stringify(m))}catch(e){}}
+const rdMin=r=>{const n=D.src[r.id];return n?Math.min(10,Math.max(1,Math.ceil((n.x||'').split(/\s+/).filter(Boolean).length/250))):1};
+function budget(nDue){const bm=setg('bm');if(!(bm>0))return null;const tm=tmGet(),t=TODAY();let sp=0;
+  getST().rv.forEach(r=>{if(r.day===t)sp+=(r.isNew?tm.n:tm.r)/60});
+  Object.keys(D.rec).forEach(k=>{if(k.startsWith('r|')){const r=D.rec[k].v;if(r&&r.l===t&&D.src[r.id])sp+=rdMin(r)}});
+  const dueMin=nDue*tm.r/60,rem=bm-sp-dueMin,rd=[];let rdMn=0;
+  rdDue().forEach(r=>{const m=rdMin(r),ok=rem-rdMn>0;rd.push({r,m,ok});if(ok)rdMn+=m});
+  return{bm,sp,dueMin,rd,rdMn,nn:Math.max(0,Math.floor((rem-rdMn)*60/tm.n)),over:rem<=0}}
 /* ---------- registro de revisões (só acréscimo) ---------- */
 const mon=ts=>new Date(ts).toISOString().slice(0,7);
 function logAdd(item,g){const ts=Date.now();let rid=ts.toString(36)+DEV;while(L[rid]){rid+='x'}L[rid]=[item,ts,g];mark('log');return rid}
@@ -268,8 +278,8 @@ function queue(){const st=getST().items,t=TODAY(),due=[],nw=[];
   cardsArr().forEach(c=>itemsOf(c).forEach(it=>{const s=st[it];if(!s)nw.push([c.cr||0,it]);else if(s.due<=t)due.push([s.due,it])}));
   due.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);nw.sort((a,b)=>a[0]-b[0]);
   let done=0;for(const it in st)if(st[it].first===t)done++;
-  const lim=Math.max(0,setg('nw')-done);
-  return{due:due.map(x=>x[1]),nw:nw.slice(0,lim).map(x=>x[1]),nwAll:nw.length,newDone:done}}
+  let lim=Math.max(0,setg('nw')-done);const bud=budget(due.length);if(bud)lim=Math.min(lim,bud.nn);
+  return{due:due.map(x=>x[1]),nw:nw.slice(0,lim).map(x=>x[1]),nwAll:nw.length,newDone:done,bud}}
 function cardOfItem(it){return D.cards[it.split('.')[0]]}
 function cstatus(c){const st=getST().items,its=itemsOf(c);if(c.sp)return'suspenso';if(c.pd)return'pendente';if(isDraft(c))return'sem resposta';if(!its.length)return'sem lacuna';const t=TODAY();let mn=null,nw=0;its.forEach(it=>{const s=st[it];if(!s)nw++;else if(mn===null||s.due<mn)mn=s.due});
   if(mn===null)return'novo';const d=dnum(mn)-dnum(t);return d<0?'atrasado '+(-d)+' d':d===0?'vence hoje':'em '+d+' d'}
@@ -517,12 +527,13 @@ function viewHoje(){const cs=cardsArr();
   const q=queue(),s=stats(),nd=q.due.length,nn=q.nw.length,tot=nd+nn,t=TODAY();
   let h=nextBlock(q,t)+'<div class="kp"><div><b>'+nd+'</b><span>Vencidas</span></div><div><b>'+nn+'</b><span>Novas</span></div><div><b>'+s.today+'</b><span>Feitas hoje</span></div></div>';
   if(tot)h+='<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' itens':' item')+'</button>';
-  else{h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário.':'')+'</div>'}
+  else{h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário ou do orçamento.':'')+'</div>'}
   if(s.streak)h+='<div class="note">Sequência: '+s.streak+' dia'+(s.streak>1?'s':'')+' com revisão.</div>';
   const nxa=acNext();if(nxa)h+='<div class="sr" data-a="acopen"><span>Próximo do acervo<small>'+esc(nxa.p+' · '+nxa.t)+'</small></span><span>›</span></div>';
   const np=cs.filter(c=>c.pd).length;if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
   const ndr=cs.filter(isDraft).length;if(ndr)h+='<div class="sr" data-a="cdrgo"><span>Perguntas sem resposta</span><span>'+ndr+' ›</span></div>';
-  const rd=rdDue();if(rd.length)h+='<div class="hd">Leituras de hoje</div>'+rd.map(r=>{const n=D.src[r.id],ov=dnum(TODAY())-dnum(r.due);return'<div class="sr" data-a="rdopen" data-i="'+r.id+'"><span>'+esc(n.t||'(sem título)')+'<small>'+(r.n?r.n+' leitura(s)':'Primeira leitura')+(ov>0?' · atrasada '+ov+' d':'')+'</small></span><span>›</span></div>'}).join('');
+  if(q.bud){const b=q.bud,tm=tmGet(),r1=n=>Math.max(0,Math.round(n));h+='<div class="rdp"><div class="cm" style="font-size:13px;color:var(--txt);margin:0 0 4px">Orçamento de hoje: '+b.bm+' min · já gastos ~'+r1(b.sp)+' min</div><div class="cm">Vencidas ~'+r1(b.dueMin)+' min · leituras ~'+r1(b.rdMn)+' min · novos '+q.nw.length+' (~'+r1(q.nw.length*tm.n/60)+' min)</div>'+(b.over?'<div class="cm" style="color:var(--txt);margin-top:4px">As revisões vencidas já passam do orçamento: novos e leituras ficam para outro dia.</div>':'')+'</div>'}
+  const rd=rdDue();if(rd.length)h+='<div class="hd">Leituras de hoje</div>'+rd.map(r=>{const n=D.src[r.id],ov=dnum(TODAY())-dnum(r.due);return'<div class="sr" data-a="rdopen" data-i="'+r.id+'"><span>'+esc(n.t||'(sem título)')+'<small>'+(r.n?r.n+' leitura(s)':'Primeira leitura')+' · ~'+rdMin(r)+' min'+(ov>0?' · atrasada '+ov+' d':'')+(q.bud&&q.bud.rd.some(x=>x.r.id===r.id&&!x.ok)?' · fora do orçamento de hoje':'')+'</small></span><span>›</span></div>'}).join('');
   const mx=Math.max(1,...s.fc);
   h+='<div class="hd">Próximos 30 dias</div><div class="fcs"><div class="fcr">'+s.fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
     return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="dayopen" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1||i===0?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver os cartões. Arraste para o lado para ver mais dias.</div>';
@@ -547,6 +558,7 @@ function thSet(v){try{if(v)localStorage.setItem('eco.th',v);else localStorage.re
 function viewAjustes(){return'<div class="hd">Revisão</div>'+
   '<div class="sr" data-a="setnw"><span>Novos por dia<small>Limite de itens novos introduzidos a cada dia</small></span><span>'+setg('nw')+' ›</span></div>'+
   '<div class="sr" data-a="setrt"><span>Retenção desejada<small>Maior = revisões mais frequentes</small></span><span>'+Math.round(setg('rt')*100)+'% ›</span></div>'+
+  '<div class="sr" data-a="setbm"><span>Orçamento diário<small>Minutos por dia para estudar; limita itens novos e leituras</small></span><span>'+(setg('bm')>0?setg('bm')+' min':'Sem limite')+' ›</span></div>'+
   '<div class="hd">Aparência</div><div class="sr" data-a="setth"><span>Tema<small>Segue o ajuste do iPhone, ou fixe claro ou escuro</small></span><span>'+({l:'Claro',d:'Escuro'}[thGet()]||'Sistema')+' ›</span></div>'+
   '<div class="hd">Cartões</div><div class="sr" data-a="impopen"><span>Importar cartões</span><span>›</span></div><div class="sr" data-a="cnew"><span>Novo cartão</span><span>›</span></div>'+
   '<div class="hd">Dados</div><div class="sr" data-a="syncset"><span>Sincronização</span><span>'+(SY.cfg?(SY.err?'erro':'ligada'):'desligada')+' ›</span></div><div class="sr" data-a="export"><span>Exportar backup</span><span>›</span></div><div class="sr" data-a="import"><span>Importar backup (mescla)</span><span>›</span></div>'+
@@ -570,10 +582,10 @@ function syncSheet(){const c=SY.cfg,fx=t=>'<div class="note" style="padding:0 0 
   return'<div class="shade" data-a="close"><div class="sheet" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Sincronização</b><span style="width:50px"></span></div>'+
   (c?fx('Conectado a <b>'+esc(c.repo)+'</b> · app '+VER+'.<br>'+(SY.run?'Sincronizando…':SY.last?'Última sincronização: '+new Date(SY.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizou neste acesso.'))+(SY.err?'<div class="note" style="color:var(--r);padding:0 0 10px">'+SY.err+'</div>':'')+'<div class="sr" data-a="syncnow"><span>Sincronizar agora</span><span>↻</span></div><div class="sr" data-a="syncoff"><span style="color:var(--r)">Desconectar este aparelho</span><span>›</span></div>'
   :fx('Repositório privado do GitHub (dono/nome). O Eco guarda os dados na pasta eco/ dele.')+'<input type="text" id="sr_repo" value="'+esc(SY.vr||'pinheirofms777-web/rastro-dados')+'" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="note" style="padding:0 0 4px">Token de acesso (fica só neste aparelho)</div><input type="password" id="sr_tok" value="'+esc(SY.vt||'')+'" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false">'+(SY.msg?'<div class="note">'+SY.msg+'</div>':'')+'<button class="btn" data-a="syncon">Conectar e sincronizar</button>')+'<div class="note">app '+VER+'</div></div></div>'}
-function numSheet(k){const nw=k==='nw',vals=nw?[0,5,10,15,20,30,50]:[80,85,90,95];const cur=nw?setg('nw'):Math.round(setg('rt')*100);
-  return'<div class="shade" data-a="close"><div class="sheet" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+(nw?'Novos por dia':'Retenção desejada')+'</b><span style="width:50px"></span></div><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">'+vals.map(v=>'<span class="chip '+(v===cur?'on':'')+'" data-a="setv" data-k="'+k+'" data-v="'+v+'">'+v+(nw?'':'%')+'</span>').join('')+'</div><div class="note">'+(nw?'0 pausa a introdução de itens novos. As vencidas continuam aparecendo.':'Retenção maior encurta os intervalos e aumenta o número de revisões. 90% é o padrão do algoritmo. Mudar recalcula as próximas datas de todos os itens.')+'</div></div></div>'}
+function numSheet(k){const nw=k==='nw',bm=k==='bm',vals=bm?[0,10,15,20,30,45,60,90]:nw?[0,5,10,15,20,30,50]:[80,85,90,95];const cur=bm?setg('bm'):nw?setg('nw'):Math.round(setg('rt')*100);
+  return'<div class="shade" data-a="close"><div class="sheet" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+(bm?'Orçamento diário':nw?'Novos por dia':'Retenção desejada')+'</b><span style="width:50px"></span></div><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">'+vals.map(v=>'<span class="chip '+(v===cur?'on':'')+'" data-a="setv" data-k="'+k+'" data-v="'+v+'">'+(bm&&!v?'Sem limite':v)+(nw||bm?(bm&&v?' min':''):'%')+'</span>').join('')+'</div><div class="note">'+(bm?'Tempo total que você quer gastar por dia. Vencidas têm prioridade; depois vêm as leituras; o que sobrar vira itens novos. O tempo por item é medido neste aparelho (revisões) e estimado pelo tamanho do texto (leituras). 0 desliga o orçamento.':nw?'0 pausa a introdução de itens novos. As vencidas continuam aparecendo.':'Retenção maior encurta os intervalos e aumenta o número de revisões. 90% é o padrão do algoritmo. Mudar recalcula as próximas datas de todos os itens.')+'</div></div></div>'}
 /* ---------- revisão ---------- */
-function revStart(){const q=queue(),a=q.due.concat(q.nw);if(!a.length)return;S.rev={q:a.map(it=>({it,rep:false})),i:0,hist:[],done:0,show:false,fin:false}}
+function revStart(){const q=queue(),a=q.due.concat(q.nw);if(!a.length)return;S.rev={q:a.map(it=>({it,rep:false})),i:0,hist:[],done:0,show:false,fin:false,t0:Date.now()}}
 function revCur(){const R=S.rev;while(R.i<R.q.length&&!cardOfItem(R.q[R.i].it))R.q.splice(R.i,1);return R.q[R.i]}
 function chainHtml(c,n,show){const st=c.st||[],ti=st.findIndex(s=>String(s.n)===String(n));
   return fmtTxt(c.f)+'<div class="kch">'+st.map((s,i)=>{let cl='kst',tx;
@@ -592,12 +604,12 @@ function revHtml(){const R=S.rev;
   else{const s=getST().items[cur.it],t=s?Math.max(0,dnum(TODAY())-dnum(s.last)):0,o=fsrs4(s?{s:s.s,d:s.d}:null,t,setg('rt'));
     foot='<div class="rvu"><span>'+(s?'visto '+s.reps+'x':'novo')+'</span><span>'+(R.hist.length?'<span data-a="rundo" style="cursor:pointer;text-decoration:underline">Desfazer</span>':'')+'</span></div><div class="rt">'+[['Errei',1],['Difícil',2],['Bom',3],['Fácil',4]].map(x=>'<button class="g'+x[1]+'" data-a="rate" data-v="'+x[1]+'">'+x[0]+'<small>'+fmtI(o[x[1]].i)+'</small></button>').join('')+'</div>'}
   return'<div class="rv"><div class="rvh"><button class="ib" data-a="rclose">×</button><div class="bar"><i style="width:'+Math.round(R.done*100/Math.max(1,tot))+'%"></i></div><small>'+R.done+' / '+tot+'</small></div><div class="face" data-a="'+(R.show?'':'rshow')+'">'+(c.src&&D.src[c.src]?'<div class="srcl">'+esc(D.src[c.src].t)+'</div>':'')+face+'</div><div class="rvf">'+foot+'</div></div>'}
-function rate(g){const R=S.rev,cur=revCur();if(!cur||!R.show)return;
+function rate(g){const R=S.rev,cur=revCur();if(!cur||!R.show)return;tmNote(cur.it);
   const snap={q:R.q.map(x=>({it:x.it,rep:x.rep})),i:R.i,done:R.done};
   const rid=logAdd(cur.it,g);R.hist.push({rid,snap});R.done++;R.q.splice(R.i,1);
   if(g===1)R.q.splice(Math.min(R.i+4,R.q.length),0,{it:cur.it,rep:true});
   R.show=false;if(R.i>=R.q.length)R.fin=true}
-function repRate(v){const R=S.rev,cur=revCur();if(!cur||!cur.rep||!R.show)return;
+function repRate(v){const R=S.rev,cur=revCur();if(!cur||!cur.rep||!R.show)return;R.t0=Date.now();
   R.hist.push({rid:null,snap:{q:R.q.map(x=>({it:x.it,rep:x.rep})),i:R.i,done:R.done}});R.q.splice(R.i,1);
   if(v===0)R.q.splice(Math.min(R.i+4,R.q.length),0,{it:cur.it,rep:true});R.show=false;if(R.i>=R.q.length)R.fin=true}
 function undo(){const R=S.rev;if(!R||!R.hist.length)return;const h=R.hist.pop();if(h.rid)logUndo(h.rid);R.q=h.snap.q;R.i=h.snap.i;R.done=h.snap.done;R.fin=false;R.show=false}
@@ -747,6 +759,7 @@ document.addEventListener('click',e=>{
   else if(a==='imppend'){S.impPend=!S.impPend}
   else if(a==='setnw'){S.sheet={num:'nw'}}
   else if(a==='setrt'){S.sheet={num:'rt'}}
+  else if(a==='setbm'){S.sheet={num:'bm'}}
   else if(a==='setv'){const k=el.dataset.k,v=+el.dataset.v;putSet(k,k==='rt'?v/100:v);S.sheet=null}
   else if(a==='syncset'){S.sheet={sync:1};SY.msg=''}
   else if(a==='syncnow'){sync().then(()=>render())}
