@@ -142,7 +142,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v15',ROLL=4;
+const VER='v16',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -236,6 +236,18 @@ function rdPanel(f){if(!f.id)return'';const r=rdGet(f.id),t=TODAY();
   if(!r||r.x)return'<div class="sr" data-a="rdon"><span>Leitura incremental<small>'+(r?'Encerrada. Toque para reagendar a releitura.':'Releia esta nota em intervalos crescentes e crie cartões só do que importar')+'</small></span><span>Agendar ›</span></div>';
   const d=RI[Math.min(r.n,RI.length-1)];
   return'<div class="rdp"><div class="cm" style="font-size:13px;color:var(--txt);margin:0 0 8px">Leitura incremental · '+r.n+' leitura(s) · '+(r.due<=t?'para ler hoje':'próxima em '+dfmt(r.due))+'</div><div class="tg"><div class="opt" data-a="rdok">Li · reler em '+d+' d</div><div class="opt" data-a="rdtm">Amanhã</div><div class="opt" data-a="rdend">Basta</div></div><div class="note" style="padding:6px 0 0">Selecione um trecho e toque em Cartão para criar cartões. "Amanhã" repete a leitura sem avançar o intervalo; "Basta" encerra.</div></div>'}
+const rdOnDay=k=>{const t=TODAY(),x0=dnum(k)-dnum(t);return rdArr().filter(r=>{const x=dnum(r.due)-dnum(t);return x0<=0?x<=0:x===x0}).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0)};
+function rdStrip(t){const all=rdArr();if(!all.length)return'';const fc=[];for(let i=0;i<30;i++)fc.push(0);
+  all.forEach(r=>{const x=Math.max(0,dnum(r.due)-dnum(t));if(x<30)fc[x]++});
+  const mx=Math.max(1,...fc),tn=fc[0],w7=fc.slice(1,7).reduce((a,b)=>a+b,0),mn=rdOnDay(t).reduce((a,r)=>a+rdMin(r),0),out=all.filter(r=>dnum(r.due)-dnum(t)>=30).length;
+  return'<div class="hd">Leituras · próximos 30 dias</div><div class="cm" style="padding:0 0 2px">Hoje '+tn+(tn?' (~'+mn+' min)':'')+' · próximos 6 dias '+w7+' · '+all.length+' nota(s) em leitura'+(out?' · '+out+' depois de 30 dias':'')+'</div><div class="fcs"><div class="fcr">'+fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
+    return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="rdday" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver as notas. Cada nota aparece só na próxima releitura agendada.</div>'}
+function rdDaySheet(k){const t=TODAY(),r=rdOnDay(k),d0=dnum(k)<=dnum(t),dd=new Date(dnum(k)*864e5),mn=r.reduce((a,x)=>a+rdMin(x),0);
+  const ttl=d0?'Leituras de hoje':WD[dd.getUTCDay()]+', '+dfmt(k);
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+ttl+'</b><span style="width:50px"></span></div>'+
+  '<div class="note" style="padding-top:0">'+r.length+(r.length===1?' nota':' notas')+' · ~'+mn+' min de leitura. Toque numa nota para abrir.</div>'+
+  (r.length?r.slice(0,200).map(x=>{const n=D.src[x.id],ov=dnum(t)-dnum(x.due);return'<div class="sr" data-a="rdopen" data-i="'+x.id+'"><span>'+esc(n.t||'(sem título)')+'<small>'+(x.n?x.n+' leitura(s)':'Primeira leitura')+' · ~'+rdMin(x)+' min'+(ov>0?' · atrasada '+ov+' d':'')+'</small></span><span>›</span></div>'}).join(''):'<div class="empty" style="padding:30px 0">Nada agendado.</div>')+
+  '</div></div>'}
 function rdAct(k){clearTimeout(S.ast);const id=S.sf.id;if(id)saveSf(true);const r=D.rec['r|'+id]&&D.rec['r|'+id].v,t=TODAY();if(!r)return;
   if(k==='ok')putRd(Object.assign({},r,{n:r.n+1,due:addD(t,RI[Math.min(r.n,RI.length-1)]),l:t}));
   else if(k==='tm')putRd(Object.assign({},r,{due:addD(t,1),l:t}));
@@ -536,7 +548,7 @@ function viewHoje(){const cs=cardsArr();
   const rd=rdDue();if(rd.length)h+='<div class="hd">Leituras de hoje</div>'+rd.map(r=>{const n=D.src[r.id],ov=dnum(TODAY())-dnum(r.due);return'<div class="sr" data-a="rdopen" data-i="'+r.id+'"><span>'+esc(n.t||'(sem título)')+'<small>'+(r.n?r.n+' leitura(s)':'Primeira leitura')+' · ~'+rdMin(r)+' min'+(ov>0?' · atrasada '+ov+' d':'')+(q.bud&&q.bud.rd.some(x=>x.r.id===r.id&&!x.ok)?' · fora do orçamento de hoje':'')+'</small></span><span>›</span></div>'}).join('');
   const mx=Math.max(1,...s.fc);
   h+='<div class="hd">Próximos 30 dias</div><div class="fcs"><div class="fcr">'+s.fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
-    return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="dayopen" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1||i===0?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver os cartões. Arraste para o lado para ver mais dias.</div>';
+    return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="dayopen" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1||i===0?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver os cartões. Arraste para o lado para ver mais dias.</div>'+rdStrip(t);
   return h}
 function allTags(){const m={};cardsArr().forEach(c=>(c.tg||[]).forEach(t=>{m[t]=(m[t]||0)+1}));return Object.keys(m).sort()}
 function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=>(!S.tag||(c.tg||[]).includes(S.tag))&&(!S.srcF||c.src===S.srcF)&&(!S.drF||isDraft(c))&&(!q||(plain(c)+' '+c.v+' '+(c.tg||[]).join(' ')).toLowerCase().includes(q)));
@@ -621,7 +633,7 @@ function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
   S.stale=0}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',vh:'',st:[],fw:false,nx:0,tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vh0=f.vh!=null?sanitize(f.vh):'',vt=(f.vh!=null?htmlToText(vh0):f.v).trim(),vh=vt&&/<(b|i|u|s|span|ul|ol|h\d|blockquote)[ >]/i.test(vh0)?vh0:'';
@@ -741,6 +753,7 @@ document.addEventListener('click',e=>{
   else if(a==='rdon'){const id=S.sf.id,o=D.rec['r|'+id]&&D.rec['r|'+id].v;putRd({id,n:o?o.n:0,due:TODAY(),l:o?o.l:'',x:0})}
   else if(a==='rdok'||a==='rdtm'||a==='rdend'){rdAct(a.slice(2))}
   else if(a==='dayopen'){S.sheet={day:el.dataset.k}}
+  else if(a==='rdday'){S.sheet={rday:el.dataset.k}}
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
   else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
   else if(a==='tmimp'){tmImport(el.dataset.i)}
