@@ -142,7 +142,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v16',ROLL=4;
+const VER='v17',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -226,7 +226,7 @@ function acaddSheet(){const p=S.acAddP||'B';
   '<textarea id="acat" style="min-height:200px;margin-top:12px" placeholder="Aula 1 - Fisiopatologia da obesidade;Módulo 1;A&#10;Artigo sobre jejum intermitente;Leituras;C">'+esc(S.acAdd||'')+'</textarea>'+(S.acMsg?'<div class="note" style="color:var(--txt);font-size:13px">'+esc(S.acMsg)+'</div>':'')+
   '<button class="btn" data-a="acaddgo">Adicionar</button></div></div>'}
 /* ---------- leitura incremental de notas ---------- */
-const RI=[2,5,10,21,45,90,180];
+const RI=[2,5,10,21,45,90,180],RO=[1,2,3,5,7,10,14,21,30,45,60,90,120,180,365];
 const rdGet=id=>{const r=D.rec['r|'+id];return r&&r.v&&D.src[id]?r.v:null};
 function putRd(r){D.rec['r|'+r.id]={v:r,ts:Date.now()};mark('rec')}
 const rdArr=()=>Object.keys(D.rec).filter(k=>k.startsWith('r|')&&D.rec[k].v&&!D.rec[k].v.x&&D.src[k.slice(2)]).map(k=>D.rec[k].v);
@@ -235,7 +235,7 @@ const rdTag=id=>{const r=rdGet(id);return r&&!r.x?' · leitura '+(r.due<=TODAY()
 function rdPanel(f){if(!f.id)return'';const r=rdGet(f.id),t=TODAY();
   if(!r||r.x)return'<div class="sr" data-a="rdon"><span>Leitura incremental<small>'+(r?'Encerrada. Toque para reagendar a releitura.':'Releia esta nota em intervalos crescentes e crie cartões só do que importar')+'</small></span><span>Agendar ›</span></div>';
   const d=RI[Math.min(r.n,RI.length-1)];
-  return'<div class="rdp"><div class="cm" style="font-size:13px;color:var(--txt);margin:0 0 8px">Leitura incremental · '+r.n+' leitura(s) · '+(r.due<=t?'para ler hoje':'próxima em '+dfmt(r.due))+'</div><div class="tg"><div class="opt" data-a="rdok">Li · reler em '+d+' d</div><div class="opt" data-a="rdtm">Amanhã</div><div class="opt" data-a="rdend">Basta</div></div><div class="note" style="padding:6px 0 0">Selecione um trecho e toque em Cartão para criar cartões. "Amanhã" repete a leitura sem avançar o intervalo; "Basta" encerra.</div></div>'}
+  return'<div class="rdp"><div class="cm" style="font-size:13px;color:var(--txt);margin:0 0 8px">Leitura incremental · '+r.n+' leitura(s) · '+(r.due<=t?'para ler hoje':'próxima em '+dfmt(r.due))+'</div><div class="tg"><div class="opt" data-a="rdok">Li · reler em '+d+' d</div><div class="opt" data-a="rdtm">Amanhã</div><div class="opt" data-a="rdend">Basta</div></div><div class="sub" style="margin-top:10px">Ou reler em</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+RO.map(x=>'<div class="chip'+(x===d?' on':'')+'" data-a="rdin" data-v="'+x+'">'+x+' d</div>').join('')+'</div><div class="tg" style="margin-top:8px"><input type="text" inputmode="numeric" pattern="[0-9]*" id="rdcd" placeholder="Outro nº de dias" value="'+esc(S.rdc||'')+'"><div class="opt" data-a="rdcu" style="flex:none;padding:12px 16px">Reler</div></div>'+(S.rdm?'<div class="note" style="padding:4px 0 0;color:var(--txt)">'+esc(S.rdm)+'</div>':'')+'<div class="note" style="padding:6px 0 0">Selecione um trecho e toque em Cartão para criar cartões. Os botões marcam a nota como lida e agendam a próxima leitura. "Amanhã" repete sem avançar o intervalo; "Basta" encerra.</div></div>'}
 const rdOnDay=k=>{const t=TODAY(),x0=dnum(k)-dnum(t);return rdArr().filter(r=>{const x=dnum(r.due)-dnum(t);return x0<=0?x<=0:x===x0}).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0)};
 function rdStrip(t){const all=rdArr();if(!all.length)return'';const fc=[];for(let i=0;i<30;i++)fc.push(0);
   all.forEach(r=>{const x=Math.max(0,dnum(r.due)-dnum(t));if(x<30)fc[x]++});
@@ -248,8 +248,8 @@ function rdDaySheet(k){const t=TODAY(),r=rdOnDay(k),d0=dnum(k)<=dnum(t),dd=new D
   '<div class="note" style="padding-top:0">'+r.length+(r.length===1?' nota':' notas')+' · ~'+mn+' min de leitura. Toque numa nota para abrir.</div>'+
   (r.length?r.slice(0,200).map(x=>{const n=D.src[x.id],ov=dnum(t)-dnum(x.due);return'<div class="sr" data-a="rdopen" data-i="'+x.id+'"><span>'+esc(n.t||'(sem título)')+'<small>'+(x.n?x.n+' leitura(s)':'Primeira leitura')+' · ~'+rdMin(x)+' min'+(ov>0?' · atrasada '+ov+' d':'')+'</small></span><span>›</span></div>'}).join(''):'<div class="empty" style="padding:30px 0">Nada agendado.</div>')+
   '</div></div>'}
-function rdAct(k){clearTimeout(S.ast);const id=S.sf.id;if(id)saveSf(true);const r=D.rec['r|'+id]&&D.rec['r|'+id].v,t=TODAY();if(!r)return;
-  if(k==='ok')putRd(Object.assign({},r,{n:r.n+1,due:addD(t,RI[Math.min(r.n,RI.length-1)]),l:t}));
+function rdAct(k,dd){S.rdc='';S.rdm='';clearTimeout(S.ast);const id=S.sf.id;if(id)saveSf(true);const r=D.rec['r|'+id]&&D.rec['r|'+id].v,t=TODAY();if(!r)return;
+  if(k==='ok')putRd(Object.assign({},r,{n:r.n+1,due:addD(t,dd>0?dd:RI[Math.min(r.n,RI.length-1)]),l:t}));
   else if(k==='tm')putRd(Object.assign({},r,{due:addD(t,1),l:t}));
   else putRd(Object.assign({},r,{n:r.n+1,x:1,l:t}));
   S.sf=null;S.sheet=null}
@@ -675,6 +675,7 @@ document.addEventListener('input',e=>{const i=e.target;
   if(i.classList&&i.classList.contains('aef')&&S.ae){S.ae[i.dataset.f]=i.value;return}
   if(i.id==='aesid'&&S.ae){S.ae.sid=i.value;render();return}
   if(i.id==='acat'){S.acAdd=i.value;return}
+  if(i.id==='rdcd'){S.rdc=i.value;return}
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
   else if(i.classList&&i.classList.contains('cfi')&&S.cf)S.cf[i.dataset.f]=i.value;
   else if(i.id==='cf_vh'&&S.cf)cfSync(i);
@@ -752,6 +753,8 @@ document.addEventListener('click',e=>{
   else if(a==='rdopen'){const n=D.src[el.dataset.i];if(n){S.sf={id:n.id,t:n.t,x:n.x||'',h:n.h};S.sheet={src:1}}}
   else if(a==='rdon'){const id=S.sf.id,o=D.rec['r|'+id]&&D.rec['r|'+id].v;putRd({id,n:o?o.n:0,due:TODAY(),l:o?o.l:'',x:0})}
   else if(a==='rdok'||a==='rdtm'||a==='rdend'){rdAct(a.slice(2))}
+  else if(a==='rdin'){rdAct('ok',+el.dataset.v)}
+  else if(a==='rdcu'){const v=String(S.rdc||'').trim(),d=/^\d+$/.test(v)?+v:0;if(d>=1&&d<=3650)rdAct('ok',d);else{S.rdm='Informe um número inteiro de 1 a 3650 dias.';render()}}
   else if(a==='dayopen'){S.sheet={day:el.dataset.k}}
   else if(a==='rdday'){S.sheet={rday:el.dataset.k}}
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
