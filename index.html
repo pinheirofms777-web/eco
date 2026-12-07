@@ -151,7 +151,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .cbd .kch{margin:4px 0 0}.cbd .kst{font-family:'Inter',sans-serif;font-size:15px;font-weight:500;padding:9px 12px}.cbd .kar{height:10px;margin:4px 0 8px}
 .cbd .kst.hid{border:1.5px dashed var(--ac);color:var(--ac);text-align:center}
 .bk .cbd .kst{background:rgba(0,0,0,.07);border-color:rgba(0,0,0,.22);color:var(--onac)}.bk .cbd .kst.hit{background:var(--onac);color:var(--ac);border-color:var(--onac);font-weight:600}
-.bk .cbd .kar,.bk .cbd .kar::after{background:rgba(0,0,0,.25);border-color:rgba(0,0,0,.25)}
+.bk .cbd .kar{background:rgba(0,0,0,.28)}.bk .cbd .kar::after{background:none;border-color:rgba(0,0,0,.28)}
 .rflip{width:100%;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--ac);color:var(--txt);font-weight:600;font-size:16px}
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
 .seg .opt{flex:1;border:0;border-radius:9px;padding:9px;color:var(--m2);font-weight:600}
@@ -198,7 +198,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v20',ROLL=4;
+const VER='v21',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
