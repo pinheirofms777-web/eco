@@ -153,6 +153,15 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .bk .cbd .kst{background:rgba(0,0,0,.07);border-color:rgba(0,0,0,.22);color:var(--onac)}.bk .cbd .kst.hit{background:var(--onac);color:var(--ac);border-color:var(--onac);font-weight:600}
 .bk .cbd .kar,.bk .cbd .kar::after{background:rgba(0,0,0,.25);border-color:rgba(0,0,0,.25)}
 .rflip{width:100%;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--ac);color:var(--txt);font-weight:600;font-size:16px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg .opt{flex:1;border:0;border-radius:9px;padding:9px;color:var(--m2);font-weight:600}
+.seg .opt.on{background:var(--ac);color:var(--onac)}
+.pvw{position:relative;height:220px;perspective:1000px;margin:14px 0 4px;cursor:pointer}
+.pvw .cfa{padding:14px 16px;box-shadow:0 10px 24px rgba(0,0,0,.25)}.pvw .cbd{font-size:17px;margin:8px 0}.pvw .cbd.sm{font-size:14px}
+.pvw .cbd .kst{font-size:13px;padding:6px 10px}.pvw .cbd .kar{height:6px;margin:3px 0 5px}
+.stn{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:12px;color:var(--m2);display:flex;align-items:center;justify-content:center}
+.cfst{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:var(--mut);margin:14px 0 4px}
+.two2{display:flex;gap:8px}.two2 .btn{margin-top:10px}
 /* v18: tela larga (Mac e iPad). Só vale com largura >= 768 px e altura >= 560 px; iPhone (retrato ou paisagem) não entra. */
 @media (min-width:768px) and (min-height:560px){
 #app{max-width:1360px;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -189,7 +198,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v19',ROLL=4;
+const VER='v20',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -622,15 +631,24 @@ function viewAjustes(){return'<div class="hd">Revisão</div>'+
   '<div class="hd">Cartões</div><div class="sr" data-a="impopen"><span>Importar cartões</span><span>›</span></div><div class="sr" data-a="cnew"><span>Novo cartão</span><span>›</span></div>'+
   '<div class="hd">Dados</div><div class="sr" data-a="syncset"><span>Sincronização</span><span>'+(SY.cfg?(SY.err?'erro':'ligada'):'desligada')+' ›</span></div><div class="sr" data-a="export"><span>Exportar backup</span><span>›</span></div><div class="sr" data-a="import"><span>Importar backup (mescla)</span><span>›</span></div>'+
   '<div class="note">Eco '+VER+'. O dia de estudo vira às 4h da manhã.</div>'}
+function pvInner(){const f=S.cf;if(!f)return'';const c={ty:f.ty,f:f.f||'',v:f.v||'',vh:f.vh||'',vx:f.v||'',st:f.st||[],fw:f.fw,src:f.src,tg:normTags(f.tg)};
+  if(!c.f.trim())c.f=f.ty==='k'?'Enunciado da cadeia':f.ty==='c'?'Escreva o texto e oculte um trecho':'Pergunta';
+  const n=f.ty==='c'?(clozeNums(c.f)[0]||1):f.ty==='k'?((c.st.find(x=>String(x.t).trim())||c.st[0]||{n:1}).n):0,s=f.id?getST().items[f.ty==='b'?f.id:f.id+'.'+n]:null;
+  if(c.ty==='b'&&!c.v.trim()&&!c.vh)c.v='(sem resposta ainda)';
+  return'<div class="cfn" style="transform:rotateY('+(f._pv?180:0)+'deg)"><div class="cfa fr">'+cardFaceC(c,n,s,false,false)+'</div><div class="cfa bk">'+cardFaceC(c,n,s,false,true)+'</div></div>'}
+function pvUpd(){const e=document.getElementById('cfpv');if(e&&S.cf)e.innerHTML=pvInner()}
+function cfStats(f){if(!f.id||!D.cards[f.id])return'';const st=getST().items,its=itemsOf(D.cards[f.id]);let r=0,l=0;its.forEach(it=>{const x=st[it];if(x){r+=x.reps;l+=x.lapses}});
+  return'<div class="cfst"><span>Visto '+r+'x</span><span>'+esc(cstatus(D.cards[f.id]))+'</span><span>Errou '+l+'x</span></div>'}
 function cfSheet(){const f=S.cf;if(!f)return'';const cz=f.ty==='c',ck=f.ty==='k';
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Cancelar</button><b>'+(f.id?'Editar cartão':'Novo cartão')+'</b><button class="lnk" data-a="csave">Salvar</button></div>'+
-  '<div class="tg"><div class="opt '+(f.ty==='b'?'on':'')+'" data-a="cty" data-v="b">Básico</div><div class="opt '+(cz?'on':'')+'" data-a="cty" data-v="c">Cloze</div><div class="opt '+(ck?'on':'')+'" data-a="cty" data-v="k">Cadeia</div></div>'+
+  '<div class="seg"><div class="opt '+(f.ty==='b'?'on':'')+'" data-a="cty" data-v="b">Básico</div><div class="opt '+(cz?'on':'')+'" data-a="cty" data-v="c">Cloze</div><div class="opt '+(ck?'on':'')+'" data-a="cty" data-v="k">Cadeia</div></div>'+
+  '<div class="pvw" id="cfpv" data-a="cfpv">'+pvInner()+'</div><div class="note" style="text-align:center;padding:2px 0 6px">Prévia. Toque para ver o outro lado.</div>'+
   '<div class="sub" style="margin-top:14px">'+(cz?'Texto com lacunas':'Frente')+'</div><textarea id="cf_f" class="cfi" data-f="f" placeholder="'+(cz?'A {{c1::insulina}} é secretada pelas células beta.':'Pergunta')+'">'+esc(f.f)+'</textarea>'+
-  (cz?'<button class="btn s" style="margin:0 0 14px;padding:11px" data-a="czwrap">Transformar seleção em lacuna</button>':'')+
-  (ck?'<div class="sub">Passos, em ordem</div>'+(f.st||[]).map((s,i)=>'<div class="strow"><input type="text" class="stp" data-n="'+s.n+'" placeholder="Passo '+(i+1)+'" value="'+esc(s.t)+'"><button class="stb" data-a="stup" data-n="'+s.n+'" aria-label="Subir">↑</button><button class="stb" data-a="stdn" data-n="'+s.n+'" aria-label="Descer">↓</button><button class="stb" data-a="stdel" data-n="'+s.n+'" aria-label="Remover">×</button></div>').join('')+'<button class="btn s" style="margin:0 0 12px;padding:11px" data-a="stadd">Adicionar passo</button><div class="sr" data-a="stfw"><span>Esconder também os passos seguintes<small>Mais difícil: você lembra a sequência inteira, não só o elo</small></span><span>'+(f.fw?'Sim':'Não')+'</span></div>':'')+
+  (cz?'<button class="btn s" style="margin:0 0 14px;padding:11px" data-a="czwrap">Ocultar seleção (nova lacuna)</button>':'')+
+  (ck?'<div class="sub">Passos, em ordem</div>'+(f.st||[]).map((s,i)=>'<div class="strow"><span class="stn">'+(i+1)+'</span><input type="text" class="stp" data-n="'+s.n+'" placeholder="Passo '+(i+1)+'" value="'+esc(s.t)+'"><button class="stb" data-a="stup" data-n="'+s.n+'" aria-label="Subir">↑</button><button class="stb" data-a="stdn" data-n="'+s.n+'" aria-label="Descer">↓</button><button class="stb" data-a="stdel" data-n="'+s.n+'" aria-label="Remover">×</button></div>').join('')+'<button class="btn s" style="margin:0 0 12px;padding:11px" data-a="stadd">Adicionar passo</button><div class="sr" data-a="stfw"><span>Esconder também os passos seguintes<small>Mais difícil: você lembra a sequência inteira, não só o elo</small></span><span>'+(f.fw?'Sim':'Não')+'</span></div>':'')+
   '<div class="sub">'+(cz||ck?'Extra (opcional)':'Verso')+'</div>'+CRTB+'<div id="cf_vh" class="ed cfe" contenteditable="true" data-ph="'+(cz||ck?'Explicação mostrada junto da resposta':'Resposta (pode ficar em branco e ser completada depois)')+'">'+sanitize(f.vh!=null?f.vh:(f.v?textToHtml(f.v):''))+'</div>'+
   '<div class="sub">Tags (separadas por espaço)</div><input type="text" class="cfi" data-f="tg" autocapitalize="off" value="'+esc(f.tg)+'">'+(!cz&&!ck&&!f.v.trim()?'<div class="note" style="padding:0 0 8px">Sem resposta: o cartão fica guardado, mas só entra na revisão depois que você preencher o verso.</div>':'')+(f.src&&D.src[f.src]?'<div class="note" style="padding:0 0 8px">Ligado à nota «'+esc(D.src[f.src].t)+'».</div>':'')+
-  (f.id?(f.pd?'<button class="btn" style="margin-top:10px" data-a="cappr">Aprovar cartão</button>':'')+(cardRevN(f.id)?'<button class="btn s" data-a="crdel">Apagar as '+cardRevN(f.id)+' revisões deste cartão</button>':'')+'<button class="btn s" data-a="csusp">'+(f.sp?'Reativar cartão':'Suspender cartão')+'</button><button class="btn d" data-a="cdel">Excluir cartão</button>':'<button class="btn s" data-a="csave2">Salvar e adicionar outro</button>')+'</div></div>'}
+  (f.id?cfStats(f)+(f.pd?'<button class="btn" style="margin-top:10px" data-a="cappr">Aprovar cartão</button>':'')+(cardRevN(f.id)?'<button class="btn s" data-a="crdel">Apagar as '+cardRevN(f.id)+' revisões deste cartão</button>':'')+'<div class="two2"><button class="btn s" data-a="csusp">'+(f.sp?'Reativar':'Suspender')+'</button><button class="btn d" data-a="cdel">Excluir</button></div>':'<button class="btn s" data-a="csave2">Salvar e adicionar outro</button>')+'</div></div>'}
 function impSheet(){return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Importar cartões</b><span style="width:50px"></span></div>'+
   '<div class="note" style="padding-top:0">Cole o texto ou escolha um arquivo. Uma linha por cartão: <b>frente;verso;tags;chave</b> (tags e chave opcionais). Para cloze, use {{c1::resposta}} na frente. Também aceita JSON: [{"frente","verso","tags","chave"}]. Com <b>chave</b>, reimportar atualiza o cartão em vez de duplicar.</div>'+
   '<div class="sub">Nota (opcional)</div><select id="impsrc"><option value="">Sem nota</option>'+Object.values(D.src).map(s=>'<option value="'+s.id+'"'+(S.impSrc===s.id?' selected':'')+'>'+esc(s.t)+'</option>').join('')+'</select><div class="sr" data-a="imppend"><span>Aguardar minha aprovação<small>Os cartões só entram na fila depois de aprovados</small></span><span>'+(S.impPend?'Sim':'Não')+'</span></div>'+
@@ -654,7 +672,8 @@ function chainHtml(c,n,show){const st=c.st||[],ti=st.findIndex(s=>String(s.n)===
     return(i?'<div class="kar"></div>':'')+'<div class="'+cl+'">'+tx+'</div>'}).join('')+'</div>'+(show&&c.v?'<div class="ex">'+vHtml(c)+'</div>':'')}
 function slotT(e){const a=Math.abs(e);return'translateX(-50%) translateX('+(e*78)+'%) rotateY('+(-e*38)+'deg) scale('+(a?0.84:1)+')'}
 const slotO=e=>{const a=Math.abs(e);return a>1.5?0:a?0.55:1};
-function cardFace(it,rep,back){const c=cardOfItem(it);if(!c)return'';const n=it.indexOf('.')>=0?+it.split('.')[1]:0,s=getST().items[it];
+function cardFace(it,rep,back){const c=cardOfItem(it);if(!c)return'';return cardFaceC(c,it.indexOf('.')>=0?+it.split('.')[1]:0,getST().items[it],rep,back)}
+function cardFaceC(c,n,s,rep,back){
   let ty={b:'Básico',c:'Cloze',k:'Cadeia'}[c.ty]||'Básico';if(c.ty==='k'){const st=c.st||[],i=st.findIndex(x=>String(x.n)===String(n));ty+=' · passo '+(i+1)+' de '+st.length}
   const meta=rep?'repetição':s?'visto '+s.reps+'x':'novo',src=c.src&&D.src[c.src]?esc(D.src[c.src].t):(c.tg&&c.tg.length?esc(c.tg.join(' ')):'');
   let body;if(c.ty==='k')body='<div class="ct0">'+fmtTxt(c.f)+'</div>'+chainHtml(Object.assign({},c,{f:'',v:''}),n,back)+(back&&c.v?'<div class="ex">'+vHtml(c)+'</div>':'');
@@ -745,9 +764,9 @@ document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='acat'){S.acAdd=i.value;return}
   if(i.id==='rdcd'){S.rdc=i.value;return}
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
-  else if(i.classList&&i.classList.contains('cfi')&&S.cf)S.cf[i.dataset.f]=i.value;
-  else if(i.id==='cf_vh'&&S.cf)cfSync(i);
-  else if(i.classList&&i.classList.contains('stp')&&S.cf){const s=(S.cf.st||[]).find(x=>x.n===+i.dataset.n);if(s)s.t=i.value}
+  else if(i.classList&&i.classList.contains('cfi')&&S.cf){S.cf[i.dataset.f]=i.value;pvUpd()}
+  else if(i.id==='cf_vh'&&S.cf){cfSync(i);pvUpd()}
+  else if(i.classList&&i.classList.contains('stp')&&S.cf){const s=(S.cf.st||[]).find(x=>x.n===+i.dataset.n);if(s)s.t=i.value;pvUpd()}
   else if(i.id==='impt')S.imp=i.value;
   else if(i.id==='ed'&&S.sf){if(i.innerHTML==='<br>')i.innerHTML='';S.sf.h=i.innerHTML;S.sf.dirty=1;autosave()}
   else if(i.id==='nq'){S.nq=i.value;const l=document.getElementById('nlist');if(l)l.innerHTML=noteList()}
@@ -855,6 +874,7 @@ document.addEventListener('click',e=>{
   else if(a==='rstart'){revStart()}
   else if(a==='rclose'){S.rev=null}
   else if(a==='rshow'){if(S.rev&&!S.rev.show){S.rev.show=true;S.rev.an='fl'}}
+  else if(a==='cfpv'){if(!S.cf)return;S.cf._pv=!S.cf._pv;const e=document.querySelector('#cfpv .cfn');if(e)e.style.transform='rotateY('+(S.cf._pv?180:0)+'deg)';return}
   else if(a==='rflip'){if(S.rev){S.rev.show=!S.rev.show;S.rev.an='fl'}}
   else if(a==='rate'){rate(+el.dataset.v)}
   else if(a==='rrep'){repRate(+el.dataset.v)}
