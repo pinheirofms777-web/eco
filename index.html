@@ -162,6 +162,19 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .stn{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:12px;color:var(--m2);display:flex;align-items:center;justify-content:center}
 .cfst{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:var(--mut);margin:14px 0 4px}
 .two2{display:flex;gap:8px}.two2 .btn{margin-top:10px}
+.dk{position:relative;isolation:isolate;margin:18px 0 6px;cursor:pointer}
+.dk::before,.dk::after{content:'';position:absolute;border-radius:18px;background:var(--panel);border:1px solid var(--line);z-index:-1}
+.dk::before{left:16px;right:16px;top:-12px;height:40px;opacity:.45}.dk::after{left:8px;right:8px;top:-6px;height:40px;opacity:.75}
+.dki{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.dkh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.dkh b{font-family:'Inter Tight','Inter',sans-serif;font-size:17px;font-weight:600;line-height:1.25;word-break:break-word}
+.dkb{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--line);color:var(--txt)}.dkb.on{background:var(--ac);color:var(--onac)}
+.dkp{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;display:flex;margin-top:18px}.dkp i{display:block;height:100%}
+.mcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:6px}
+.mcg .cr{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px;min-height:150px;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.mcg .ct{flex:1;font-size:14px;font-weight:500;margin:8px 0;-webkit-line-clamp:5}
+.mcg .empty,.mcg .note{grid-column:1/-1}
+.mty{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac)}.mty i{width:8px;height:8px;border-radius:50%}
+.mcg .cm{font-size:11px;line-height:1.35}
 /* v18: tela larga (Mac e iPad). Só vale com largura >= 768 px e altura >= 560 px; iPhone (retrato ou paisagem) não entra. */
 @media (min-width:768px) and (min-height:560px){
 #app{max-width:1360px;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -183,7 +196,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .rvf{padding-bottom:28px}
 .rt button{padding:16px 4px;font-size:15px}
 .ed{font-size:17px}
-.csl{width:440px}.cbd{font-size:26px}.cbd.sm{font-size:19px}
+.csl{width:440px}#clist.mcg{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));column-gap:12px}.cbd{font-size:26px}.cbd.sm{font-size:19px}
 }
 @media (min-width:768px) and (min-height:560px) and (hover:hover) and (pointer:fine){
 .sr:hover,.cr:hover{background:var(--sel)}.tab:hover:not(.on){color:var(--txt)}.opt:hover:not(.on),.chip:hover:not(.on){border-color:var(--mut)}.rt button:hover{border-color:var(--mut)}
@@ -198,7 +211,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v21',ROLL=4;
+const VER='v22',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -606,12 +619,30 @@ function viewHoje(){const cs=cardsArr();
   h+='<div class="hd">Próximos 30 dias</div><div class="fcs"><div class="fcr">'+s.fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
     return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="dayopen" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1||i===0?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver os cartões. Arraste para o lado para ver mais dias.</div>'+rdStrip(t);
   return h}
+const grpOf=c=>c.src&&D.src[c.src]?'s:'+c.src:(c.tg&&c.tg.length?'t:'+c.tg[0]:'x');
+const grpName=k=>k[0]==='s'?(D.src[k.slice(2)]?D.src[k.slice(2)].t||'(nota sem título)':'Nota'):k[0]==='t'?'#'+k.slice(2):'Sem nota nem etiqueta';
+function grpQueue(k){const q=queue();return q.due.concat(q.nw).filter(it=>{const c=cardOfItem(it);return c&&grpOf(c)===k})}
+function decks(){const st=getST().items,t=TODAY(),m={};
+  cardsArr().forEach(c=>{const k=grpOf(c),g=m[k]||(m[k]={k,n:0,due:0,nw:0,pd:0,mat:0,lrn:0,tot:0,nx:null});g.n++;if(c.pd)g.pd++;
+    itemsOf(c).forEach(it=>{const s=st[it];g.tot++;if(!s){g.nw++;return}if(s.due<=t)g.due++;else if(!g.nx||s.due<g.nx)g.nx=s.due;if(s.ivl>=21)g.mat++;else g.lrn++})});
+  return Object.values(m).sort((a,b)=>b.due-a.due||b.nw-a.nw||grpName(a.k).localeCompare(grpName(b.k),'pt-BR'))}
+function deckHtml(g){const t=TODAY(),nd=g.nx?dnum(g.nx)-dnum(t):null;
+  const badge=g.due?'<span class="dkb on">'+g.due+' hoje</span>':g.nw?'<span class="dkb">'+g.nw+(g.nw>1?' novos':' novo')+'</span>':nd!=null?'<span class="dkb">'+(nd===1?'amanhã':'em '+nd+' d')+'</span>':g.pd?'<span class="dkb">'+g.pd+' pendente'+(g.pd>1?'s':'')+'</span>':'';
+  const pm=g.tot?Math.round(g.mat*100/g.tot):0,pl=g.tot?Math.round(g.lrn*100/g.tot):0;
+  const meta=g.n+(g.n>1?' cartões':' cartão')+(g.tot!==g.n&&g.tot?' ('+g.tot+' itens)':'')+(g.pd?' · '+g.pd+' aguardando aprovação':'')+(g.mat?' · '+g.mat+' maduro'+(g.mat>1?'s':''):'')+(!g.due&&nd!=null?' · próxima '+(nd===1?'amanhã':'em '+nd+' d'):'');
+  return'<div class="dk" data-a="gopen" data-v="'+esc(g.k)+'"><div class="dki"><div class="dkh"><b>'+esc(grpName(g.k))+'</b>'+badge+'</div><div class="dkp"><i style="width:'+pm+'%;background:var(--g)"></i><i style="width:'+pl+'%;background:var(--ac)"></i></div><div class="cm" style="margin-top:8px">'+meta+'</div></div></div>'}
+function cdot(c){if(c.sp||c.pd||isDraft(c))return'var(--r)';const st=getST().items,its=itemsOf(c),t=TODAY();if(!its.length)return'var(--mut)';let nw=0,due=0,mat=0;its.forEach(it=>{const s=st[it];if(!s)nw++;else{if(s.due<=t)due++;if(s.ivl>=21)mat++}});
+  return due?'var(--ac)':nw===its.length?'var(--mut)':mat===its.length?'var(--g)':'var(--m2)'}
 function allTags(){const m={};cardsArr().forEach(c=>(c.tg||[]).forEach(t=>{m[t]=(m[t]||0)+1}));return Object.keys(m).sort()}
-function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=>(!S.tag||(c.tg||[]).includes(S.tag))&&(!S.srcF||c.src===S.srcF)&&(!S.drF||isDraft(c))&&(!q||(plain(c)+' '+c.v+' '+(c.tg||[]).join(' ')).toLowerCase().includes(q)));
+function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=>(!S.gF||grpOf(c)===S.gF)&&(!S.tag||(c.tg||[]).includes(S.tag))&&(!S.srcF||c.src===S.srcF)&&(!S.drF||isDraft(c))&&(!q||(plain(c)+' '+c.v+' '+(c.tg||[]).join(' ')).toLowerCase().includes(q)));
   a.sort((x,y)=>(y.cr||0)-(x.cr||0));const n=a.length;a=a.slice(0,200);
-  return(a.map(c=>'<div class="cr" data-a="cedit" data-i="'+c.id+'"><div class="ct">'+esc(plain(c))+'</div><div class="cm">'+({c:'cloze',k:'cadeia'}[c.ty]||'básico')+(c.tg&&c.tg.length?' · '+esc(c.tg.join(' ')):'')+' · '+cstatus(c)+(c.src&&D.src[c.src]?' · '+esc(D.src[c.src].t):'')+'</div></div>').join('')||'<div class="empty" style="padding:30px 0">Nenhum cartão encontrado.</div>')+(n>200?'<div class="note">Mostrando 200 de '+n+'. Refine a busca.</div>':'')}
+  return(a.map(c=>'<div class="cr" data-a="cedit" data-i="'+c.id+'"><div class="mty"><span>'+({c:'cloze',k:'cadeia'}[c.ty]||'básico')+'</span><i style="background:'+cdot(c)+'"></i></div><div class="ct">'+esc(plain(c))+'</div><div class="cm">'+cstatus(c)+(c.tg&&c.tg.length?' · '+esc(c.tg.join(' ')):'')+(c.src&&D.src[c.src]?' · '+esc(D.src[c.src].t):'')+'</div></div>').join('')||'<div class="empty" style="padding:30px 0">Nenhum cartão encontrado.</div>')+(n>200?'<div class="note">Mostrando 200 de '+n+'. Refine a busca.</div>':'')}
 function viewCartoes(){const tg=allTags(),nDr=cardsArr().filter(isDraft).length;if(!nDr)S.drF=false;
-  return'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist">'+listCards()+'</div>'}
+  let cv='d';try{cv=localStorage.getItem('eco.cv')||'d'}catch(e){}if(S.gF||S.srcF||S.drF||S.q||S.tag)cv='a';
+  const seg='<div class="seg" style="margin-top:14px"><div class="opt '+(cv==='d'?'on':'')+'" data-a="cview" data-v="d">Baralhos</div><div class="opt '+(cv==='a'?'on':'')+'" data-a="cview" data-v="a">Todos</div></div>';
+  if(cv==='d'){const ds=cardsArr().length?decks():[];return seg+(ds.length?ds.map(deckHtml).join('')+'<div class="note" style="padding-top:14px">Cada nota vira um baralho (sem nota, a primeira etiqueta). Verde: maduros (intervalo de 21 dias ou mais); azul: em aprendizado. Toque para ver os cartões e revisar só aquele baralho.</div>':'<div class="empty" style="padding:30px 0">Nenhum cartão ainda.</div>')}
+  const gq=S.gF?grpQueue(S.gF).length:0;
+  return seg+(S.gF?'<div class="chips" style="margin-top:12px"><span class="chip on" data-a="gfclear">baralho: '+esc(grpName(S.gF))+' ×</span></div>'+(gq?'<button class="btn" style="margin:4px 0 6px" data-a="grev">Revisar este baralho ('+gq+')</button>':''):'')+'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist" class="mcg">'+listCards()+'</div>'}
 function viewDados(){return viewDados0()+delSec()}
 function viewDados0(){const s=stats();
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
@@ -793,6 +824,10 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a;
   if(a==='tab'){S.tab=el.dataset.v}
   else if(a==='ctag'){S.tag=el.dataset.v}
+  else if(a==='cview'){const v=el.dataset.v;try{localStorage.setItem('eco.cv',v)}catch(e){}if(v==='d'){S.gF='';S.srcF='';S.drF=false;S.q='';S.tag=''}}
+  else if(a==='gopen'){S.gF=el.dataset.v}
+  else if(a==='gfclear'){S.gF=''}
+  else if(a==='grev'){const a2=grpQueue(S.gF);if(a2.length)S.rev={q:a2.map(it=>({it,rep:false})),i:0,hist:[],done:0,show:false,fin:false,t0:Date.now()}}
   else if(a==='cnew'){S.cf=newCf();S.sheet={cf:1}}
   else if(a==='cedit'){const c=D.cards[el.dataset.i];if(c){S.cf={id:c.id,ty:c.ty,f:c.f,v:c.v||'',vh:(c.vh&&c.vx===c.v)?c.vh:(c.v?textToHtml(c.v):''),st:(c.st||[]).map(s=>({n:s.n,t:s.t})),fw:!!c.fw,nx:c.nx||0,tg:(c.tg||[]).join(' '),sp:!!c.sp,pd:!!c.pd};S.sheet={cf:1}}}
   else if(a==='cty'){S.cf.ty=el.dataset.v;if(S.cf.ty==='k'&&!(S.cf.st&&S.cf.st.length))S.cf.st=[{n:1,t:''},{n:2,t:''}],S.cf.nx=2}
