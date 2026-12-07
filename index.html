@@ -132,6 +132,31 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .nx .pv{color:var(--txt);font-size:14px;margin-top:10px;word-break:break-word}
 .nx em{font-style:normal;color:var(--mut);font-size:12px}
 .srcl{font-size:12px;color:var(--mut);margin-bottom:12px;letter-spacing:.02em}
+/* v18: tela larga (Mac e iPad). Só vale com largura >= 768 px e altura >= 560 px; iPhone (retrato ou paisagem) não entra. */
+@media (min-width:768px) and (min-height:560px){
+#app{max-width:1360px;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#app>header{grid-column:2;grid-row:1;padding:calc(env(safe-area-inset-top) + 26px) max(36px,calc((100% - 1000px)/2)) 14px}
+#app>main{grid-column:2;grid-row:2;padding:0 max(36px,calc((100% - 1000px)/2)) 40px}
+#app>.tabs{grid-column:1;grid-row:1/3;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:calc(env(safe-area-inset-top) + 26px) 10px 20px;border-top:0;border-right:1px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;font-size:11px;letter-spacing:.02em}
+.tab::after{font-weight:500}
+.tab[data-v=hoje]::after{content:'Hoje'}.tab[data-v=cartoes]::after{content:'Cartões'}.tab[data-v=fontes]::after{content:'Notas'}.tab[data-v=dados]::after{content:'Dados'}.tab[data-v=ajustes]::after{content:'Ajustes'}
+.chips{margin:0;padding:0 0 8px;flex-wrap:wrap}
+.fcr{min-width:100%}.fd{flex:1 0 36px;width:auto}
+#clist,#nlist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.shade{align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+.sheet{width:min(760px,92%);max-height:90%;border-radius:18px;padding-bottom:28px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.sheet.tall{height:90%}
+.rvh,.face,.rvf>*{width:100%;max-width:860px;margin-left:auto;margin-right:auto}
+.rvh{padding-top:calc(env(safe-area-inset-top) + 24px)}
+.face{font-size:24px;padding:28px 0}.face .ex{font-size:17px}
+.rvf{padding-bottom:28px}
+.rt button{padding:16px 4px;font-size:15px}
+.ed{font-size:17px}
+}
+@media (min-width:768px) and (min-height:560px) and (hover:hover) and (pointer:fine){
+.sr:hover,.cr:hover{background:var(--sel)}.tab:hover:not(.on){color:var(--txt)}.opt:hover:not(.on),.chip:hover:not(.on){border-color:var(--mut)}.rt button:hover{border-color:var(--mut)}
+}
 </style>
 </head>
 <body>
@@ -142,7 +167,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v17',ROLL=4;
+const VER='v18',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
