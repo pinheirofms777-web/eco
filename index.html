@@ -211,7 +211,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v22',ROLL=4;
+const VER='v23',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -620,7 +620,14 @@ function viewHoje(){const cs=cardsArr();
     return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="dayopen" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1||i===0?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver os cartões. Arraste para o lado para ver mais dias.</div>'+rdStrip(t);
   return h}
 const grpOf=c=>c.src&&D.src[c.src]?'s:'+c.src:(c.tg&&c.tg.length?'t:'+c.tg[0]:'x');
-const grpName=k=>k[0]==='s'?(D.src[k.slice(2)]?D.src[k.slice(2)].t||'(nota sem título)':'Nota'):k[0]==='t'?'#'+k.slice(2):'Sem nota nem etiqueta';
+const grpAuto=k=>k[0]==='s'?(D.src[k.slice(2)]?D.src[k.slice(2)].t||'(nota sem título)':'Nota'):k[0]==='t'?'#'+k.slice(2):'Sem nota nem etiqueta';
+const grpName=k=>{const r=D.rec['g|'+k];return r&&r.v&&r.v.n?r.v.n:grpAuto(k)};
+function putGn(k,n){D.rec['g|'+k]={v:n?{n}:null,ts:Date.now()};mark('rec')}
+function grenSheet(){const k=S.sheet.gren,cur=(D.rec['g|'+k]&&D.rec['g|'+k].v&&D.rec['g|'+k].v.n)||'';
+  return'<div class="shade" data-a="close"><div class="sheet" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Cancelar</button><b>Renomear baralho</b><button class="lnk" data-a="grsave">Salvar</button></div>'+
+  '<input type="text" id="grn" maxlength="80" autocomplete="off" placeholder="'+esc(grpAuto(k))+'" value="'+esc(S.grn!=null?S.grn:cur)+'">'+
+  '<div class="note">Nome automático: '+esc(grpAuto(k))+'. O nome vale só para este baralho e sincroniza entre os aparelhos. A nota e as etiquetas não mudam.</div>'+
+  (cur?'<button class="btn s" data-a="grreset">Voltar ao nome automático</button>':'')+'</div></div>'}
 function grpQueue(k){const q=queue();return q.due.concat(q.nw).filter(it=>{const c=cardOfItem(it);return c&&grpOf(c)===k})}
 function decks(){const st=getST().items,t=TODAY(),m={};
   cardsArr().forEach(c=>{const k=grpOf(c),g=m[k]||(m[k]={k,n:0,due:0,nw:0,pd:0,mat:0,lrn:0,tot:0,nx:null});g.n++;if(c.pd)g.pd++;
@@ -642,7 +649,7 @@ function viewCartoes(){const tg=allTags(),nDr=cardsArr().filter(isDraft).length;
   const seg='<div class="seg" style="margin-top:14px"><div class="opt '+(cv==='d'?'on':'')+'" data-a="cview" data-v="d">Baralhos</div><div class="opt '+(cv==='a'?'on':'')+'" data-a="cview" data-v="a">Todos</div></div>';
   if(cv==='d'){const ds=cardsArr().length?decks():[];return seg+(ds.length?ds.map(deckHtml).join('')+'<div class="note" style="padding-top:14px">Cada nota vira um baralho (sem nota, a primeira etiqueta). Verde: maduros (intervalo de 21 dias ou mais); azul: em aprendizado. Toque para ver os cartões e revisar só aquele baralho.</div>':'<div class="empty" style="padding:30px 0">Nenhum cartão ainda.</div>')}
   const gq=S.gF?grpQueue(S.gF).length:0;
-  return seg+(S.gF?'<div class="chips" style="margin-top:12px"><span class="chip on" data-a="gfclear">baralho: '+esc(grpName(S.gF))+' ×</span></div>'+(gq?'<button class="btn" style="margin:4px 0 6px" data-a="grev">Revisar este baralho ('+gq+')</button>':''):'')+'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist" class="mcg">'+listCards()+'</div>'}
+  return seg+(S.gF?'<div class="chips" style="margin-top:12px"><span class="chip on" data-a="gfclear">baralho: '+esc(grpName(S.gF))+' ×</span><span class="chip" data-a="gren">Renomear</span></div>'+(gq?'<button class="btn" style="margin:4px 0 6px" data-a="grev">Revisar este baralho ('+gq+')</button>':''):'')+'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist" class="mcg">'+listCards()+'</div>'}
 function viewDados(){return viewDados0()+delSec()}
 function viewDados0(){const s=stats();
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
@@ -751,7 +758,7 @@ function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
   S.stale=0;revPost()}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',vh:'',st:[],fw:false,nx:0,tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vh0=f.vh!=null?sanitize(f.vh):'',vt=(f.vh!=null?htmlToText(vh0):f.v).trim(),vh=vt&&/<(b|i|u|s|span|ul|ol|h\d|blockquote)[ >]/i.test(vh0)?vh0:'';
@@ -794,6 +801,7 @@ document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='aesid'&&S.ae){S.ae.sid=i.value;render();return}
   if(i.id==='acat'){S.acAdd=i.value;return}
   if(i.id==='rdcd'){S.rdc=i.value;return}
+  if(i.id==='grn'){S.grn=i.value;return}
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
   else if(i.classList&&i.classList.contains('cfi')&&S.cf){S.cf[i.dataset.f]=i.value;pvUpd()}
   else if(i.id==='cf_vh'&&S.cf){cfSync(i);pvUpd()}
@@ -827,6 +835,9 @@ document.addEventListener('click',e=>{
   else if(a==='cview'){const v=el.dataset.v;try{localStorage.setItem('eco.cv',v)}catch(e){}if(v==='d'){S.gF='';S.srcF='';S.drF=false;S.q='';S.tag=''}}
   else if(a==='gopen'){S.gF=el.dataset.v}
   else if(a==='gfclear'){S.gF=''}
+  else if(a==='gren'){if(S.gF){S.grn=null;S.sheet={gren:S.gF}}}
+  else if(a==='grsave'){const k=S.sheet&&S.sheet.gren;if(k){const e=document.getElementById('grn'),v=(e?e.value:'').trim().slice(0,80);putGn(k,v&&v!==grpAuto(k)?v:'')}S.grn=null;S.sheet=null}
+  else if(a==='grreset'){const k=S.sheet&&S.sheet.gren;if(k)putGn(k,'');S.grn=null;S.sheet=null}
   else if(a==='grev'){const a2=grpQueue(S.gF);if(a2.length)S.rev={q:a2.map(it=>({it,rep:false})),i:0,hist:[],done:0,show:false,fin:false,t0:Date.now()}}
   else if(a==='cnew'){S.cf=newCf();S.sheet={cf:1}}
   else if(a==='cedit'){const c=D.cards[el.dataset.i];if(c){S.cf={id:c.id,ty:c.ty,f:c.f,v:c.v||'',vh:(c.vh&&c.vx===c.v)?c.vh:(c.v?textToHtml(c.v):''),st:(c.st||[]).map(s=>({n:s.n,t:s.t})),fw:!!c.fw,nx:c.nx||0,tg:(c.tg||[]).join(' '),sp:!!c.sp,pd:!!c.pd};S.sheet={cf:1}}}
