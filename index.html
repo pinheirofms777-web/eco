@@ -268,7 +268,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v29',ROLL=4;
+const VER='v30',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -413,7 +413,11 @@ const KX=f=>f.ty==='k'?{st:f.st,fw:!!f.fw,nx:stMax(f)}:{st:undefined,fw:undefine
 function isDraft(c){return c.ty==='b'&&!String(c.v||'').trim()}
 function itemsOf(c){if(c.sp||c.pd||isDraft(c))return[];return c.ty==='c'?clozeNums(c.f).map(n=>c.id+'.'+n):c.ty==='k'?(c.st||[]).map(s=>c.id+'.'+s.n):[c.id]}
 function queue(){const st=getST().items,t=TODAY(),due=[],nw=[];
-  cardsArr().forEach(c=>itemsOf(c).forEach(it=>{const s=st[it];if(!s)nw.push([c.cr||0,it]);else if(s.due<=t)due.push([s.due,it])}));
+  cardsArr().forEach(c=>{const its=itemsOf(c);
+    if(c.ty==='k'&&its.length>1){if(its.some(it=>st[it]&&st[it].last===t))return;let d=null,n=null;
+      its.forEach(it=>{const s=st[it];if(!s){if(!n)n=it}else if(s.due<=t&&(!d||s.due<st[d].due))d=it});
+      if(d)due.push([st[d].due,d]);else if(n)nw.push([c.cr||0,n]);return}
+    its.forEach(it=>{const s=st[it];if(!s)nw.push([c.cr||0,it]);else if(s.due<=t)due.push([s.due,it])})});
   due.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);nw.sort((a,b)=>a[0]-b[0]);
   let done=0;for(const it in st)if(st[it].first===t)done++;
   let lim=Math.max(0,setg('nw')-done);const bud=budget(due.length);if(bud)lim=Math.min(lim,bud.nn);
