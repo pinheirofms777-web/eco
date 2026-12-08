@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Eco</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#08090C" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 <script>try{var _t=localStorage.getItem("eco.th");if(_t)document.documentElement.setAttribute("data-th",_t)}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#121418;--panel:#181B21;--line:#272B33;--txt:#DCDFE4;--mut:#80878F;--m2:#A7ADB7;--ac:#8AA4FF;--onac:#0B1020;--g:#34C77B;--r:#FF6B62;--sel:#272B33;--grab:#3A404A;color-scheme:dark}
+:root{--bg:#08090C;--panel:#14161B;--line:#23262E;--txt:#E6E8EC;--mut:#7A818B;--m2:#A0A6B0;--ac:#8AA4FF;--onac:#0B1020;--g:#34C77B;--r:#FF6B62;--sel:#1C1F26;--grab:#2E323B;color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-th=d]){--bg:#F6F7F9;--panel:#FFFFFF;--line:#E1E4EA;--txt:#13161B;--mut:#5E6572;--m2:#4A515D;--ac:#3B5BDB;--onac:#FFFFFF;--g:#1E9E5A;--r:#D92D20;--sel:#E8EBF0;--grab:#C5CAD3;color-scheme:light}}
 :root[data-th=l]{--bg:#F6F7F9;--panel:#FFFFFF;--line:#E1E4EA;--txt:#13161B;--mut:#5E6572;--m2:#4A515D;--ac:#3B5BDB;--onac:#FFFFFF;--g:#1E9E5A;--r:#D92D20;--sel:#E8EBF0;--grab:#C5CAD3;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -267,7 +267,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v27',ROLL=4;
+const VER='v28',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
