@@ -268,7 +268,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v30',ROLL=4;
+const VER='v31',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -704,6 +704,7 @@ function viewHoje(){const cs=cardsArr();
   let h=nextBlock(q,t)+'<div class="kp"><div><b>'+nd+'</b><span>Vencidas</span></div><div><b>'+nn+'</b><span>Novas</span></div><div><b>'+s.today+'</b><span>Feitas hoje</span></div></div>';
   if(tot)h+='<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' itens':' item')+'</button>';
   else{h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário ou do orçamento.':'')+'</div>'}
+  if(freeItems('').length)h+='<button class="btn s" data-a="frev" data-v="">Revisão livre aleatória (não conta)</button>';
   if(s.streak)h+='<div class="note">Sequência: '+s.streak+' dia'+(s.streak>1?'s':'')+' com revisão.</div>';
   const nxa=acNext();if(nxa)h+='<div class="sr" data-a="acopen"><span>Próximo do acervo<small>'+esc(nxa.p+' · '+nxa.t)+'</small></span><span>›</span></div>';
   const np=cs.filter(c=>c.pd).length;if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
@@ -764,7 +765,7 @@ function viewCartoes(){const tg=allTags(),nDr=cardsArr().filter(isDraft).length;
   const seg='<div class="seg" style="margin-top:14px"><div class="opt '+(cv==='d'?'on':'')+'" data-a="cview" data-v="d">Baralhos</div><div class="opt '+(cv==='a'?'on':'')+'" data-a="cview" data-v="a">Todos</div></div>';
   if(cv==='d'){const ds=cardsArr().length?decks():[];return seg+(ds.length?ds.map(deckHtml).join('')+'<div class="note" style="padding-top:14px">Cada nota vira um baralho (sem nota, a primeira etiqueta), a menos que você mova os cartões ou defina um baralho para a nota. Verde: maduros (intervalo de 21 dias ou mais); azul: em aprendizado. Toque para ver os cartões e revisar só aquele baralho.</div>':'<div class="empty" style="padding:30px 0">Nenhum cartão ainda.</div>')}
   const gq=S.gF?grpQueue(S.gF).length:0;
-  return seg+(S.gF?'<div class="chips" style="margin-top:12px"><span class="chip on" data-a="gfclear">baralho: '+esc(grpName(S.gF))+' ×</span><span class="chip" data-a="gren">Renomear</span><span class="chip" data-a="gmv">Mover todos</span></div>'+(gq?'<button class="btn" style="margin:4px 0 6px" data-a="grev">Revisar este baralho ('+gq+')</button>':''):'')+'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist" class="mcg">'+listCards()+'</div>'}
+  return seg+(S.gF?'<div class="chips" style="margin-top:12px"><span class="chip on" data-a="gfclear">baralho: '+esc(grpName(S.gF))+' ×</span><span class="chip" data-a="gren">Renomear</span><span class="chip" data-a="gmv">Mover todos</span></div>'+(gq?'<button class="btn" style="margin:4px 0 6px" data-a="grev">Revisar este baralho ('+gq+')</button>':'')+(freeItems(S.gF).length?'<button class="btn s" style="margin:4px 0 6px" data-a="frev" data-v="'+esc(S.gF)+'">Revisão livre, sem contar ('+freeItems(S.gF).length+')</button>':''):'')+'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist" class="mcg">'+listCards()+'</div>'}
 function viewDados(){return viewDados0()+delSec()}
 function viewDados0(){const s=stats();
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
@@ -816,6 +817,9 @@ function numSheet(k){const nw=k==='nw',bm=k==='bm',vals=bm?[0,10,15,20,30,45,60,
   return'<div class="shade" data-a="close"><div class="sheet" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+(bm?'Orçamento diário':nw?'Novos por dia':'Retenção desejada')+'</b><span style="width:50px"></span></div><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">'+vals.map(v=>'<span class="chip '+(v===cur?'on':'')+'" data-a="setv" data-k="'+k+'" data-v="'+v+'">'+(bm&&!v?'Sem limite':v)+(nw||bm?(bm&&v?' min':''):'%')+'</span>').join('')+'</div><div class="note">'+(bm?'Tempo total que você quer gastar por dia. Vencidas têm prioridade; depois vêm as leituras; o que sobrar vira itens novos. O tempo por item é medido neste aparelho (revisões) e estimado pelo tamanho do texto (leituras). 0 desliga o orçamento.':nw?'0 pausa a introdução de itens novos. As vencidas continuam aparecendo.':'Retenção maior encurta os intervalos e aumenta o número de revisões. 90% é o padrão do algoritmo. Mudar recalcula as próximas datas de todos os itens.')+'</div></div></div>'}
 /* ---------- revisão ---------- */
 function revStart(){const q=queue(),a=q.due.concat(q.nw);if(!a.length)return;S.rev={q:a.map(it=>({it,rep:false})),i:0,hist:[],done:0,show:false,fin:false,t0:Date.now()}}
+const freeItems=k=>cardsArr().filter(c=>!k||grpOf(c)===k).flatMap(itemsOf);
+function freeStart(k){const a=freeItems(k);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  if(!a.length)return;S.rev={q:a.slice(0,50).map(it=>({it,rep:true})),i:0,hist:[],done:0,show:false,fin:false,t0:Date.now(),free:1}}
 function revCur(){const R=S.rev;while(R.i<R.q.length&&!cardOfItem(R.q[R.i].it))R.q.splice(R.i,1);return R.q[R.i]}
 function chainHtml(c,n,show){const st=c.st||[],ti=st.findIndex(s=>String(s.n)===String(n));
   return fmtTxt(c.f)+'<div class="kch">'+st.map((s,i)=>{let cl='kst',tx;
@@ -844,7 +848,7 @@ function slotHtml(it,rep,o,cur,an,show){const st=an==='sh'?o+1:o,e=o,ft=o===-1?t
 function revPost(){const R=S.rev;if(!R||!R.an)return;R.an=0;const els=[...document.querySelectorAll('.rv [data-to]')];if(!els.length)return;
   els.forEach(e=>e.getBoundingClientRect());requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{e.style.transition='';e.style.transform=e.dataset.to;if(e.dataset.op!=null)e.style.opacity=e.dataset.op})))}
 function revHtml(){const R=S.rev;
-  if(R.fin){const q=queue();return'<div class="rv"><div class="rvh"><span style="flex:1"></span><button class="ib" data-a="rclose">×</button></div><div class="face" style="text-align:center;padding-top:80px">'+(R.done?'Revisão concluída.<div class="ex">'+R.done+' item'+(R.done>1?'s':'')+' revisado'+(R.done>1?'s':'')+'.</div>':'Nada foi revisado.')+(q.due.length||q.nw.length?'<div class="ex">Ainda há '+(q.due.length+q.nw.length)+' pendente(s).</div>':'')+'</div><div class="rvf"><button class="btn" data-a="rclose">Voltar</button></div></div>'}
+  if(R.fin){const q=queue();return'<div class="rv"><div class="rvh"><span style="flex:1"></span><button class="ib" data-a="rclose">×</button></div><div class="face" style="text-align:center;padding-top:80px">'+(R.free?'Revisão livre concluída.<div class="ex">'+R.done+' item'+(R.done>1?'s':'')+'. Nada mudou na programação.</div>':R.done?'Revisão concluída.<div class="ex">'+R.done+' item'+(R.done>1?'s':'')+' revisado'+(R.done>1?'s':'')+'.</div>':'Nada foi revisado.')+(!R.free&&(q.due.length||q.nw.length)?'<div class="ex">Ainda há '+(q.due.length+q.nw.length)+' pendente(s).</div>':'')+'</div><div class="rvf"><button class="btn" data-a="rclose">Voltar</button></div></div>'}
   const cur=revCur();if(!cur){R.fin=true;return revHtml()}
   const c=cardOfItem(cur.it),n=cur.it.indexOf('.')>=0?+cur.it.split('.')[1]:0,rem=R.q.filter(x=>!x.rep).length,tot=R.done+rem;
   const an=R.an||'';let stage='';
@@ -853,7 +857,7 @@ function revHtml(){const R=S.rev;
   stage+=slotHtml(cur.it,cur.rep,0,true,an,R.show);
   let foot;
   if(!R.show)foot='<button class="rflip" data-a="rshow">Virar cartão</button>';
-  else if(cur.rep)foot='<div class="rvu"><span>Repetição (não conta)</span><span></span></div><div class="rt" style="grid-template-columns:1fr 1fr"><button class="g1" data-a="rrep" data-v="0">Errei de novo</button><button data-a="rrep" data-v="1">Lembrei</button></div>';
+  else if(cur.rep)foot='<div class="rvu"><span>'+(R.free?'Revisão livre (não conta)':'Repetição (não conta)')+'</span><span></span></div><div class="rt" style="grid-template-columns:1fr 1fr"><button class="g1" data-a="rrep" data-v="0">Errei de novo</button><button data-a="rrep" data-v="1">Lembrei</button></div>';
   else{const s=getST().items[cur.it],t=s?Math.max(0,dnum(TODAY())-dnum(s.last)):0,o=fsrs4(s?{s:s.s,d:s.d}:null,t,setg('rt'));
     foot='<div class="rvu"><span>'+(s?'visto '+s.reps+'x':'novo')+'</span><span>'+(R.hist.length?'<span data-a="rundo" style="cursor:pointer;text-decoration:underline">Desfazer</span>':'')+'</span></div><div class="rt">'+[['Errei',1],['Difícil',2],['Bom',3],['Fácil',4]].map(x=>'<button class="g'+x[1]+'" data-a="rate" data-v="'+x[1]+'">'+x[0]+'<small>'+fmtI(o[x[1]].i)+'</small></button>').join('')+'</div>'}
   return'<div class="rv"><div class="rvh"><button class="ib" data-a="rclose">×</button><div class="bar"><i style="width:'+Math.round(R.done*100/Math.max(1,tot))+'%"></i></div><small>'+R.done+' / '+tot+'</small></div><div class="cst">'+stage+'</div><div class="rvf">'+foot+'</div></div>'}
@@ -863,7 +867,7 @@ function rate(g){const R=S.rev,cur=revCur();if(!cur||!R.show)return;tmNote(cur.i
   if(g===1)R.q.splice(Math.min(R.i+4,R.q.length),0,{it:cur.it,rep:true});
   R.show=false;if(R.i>=R.q.length)R.fin=true}
 function repRate(v){const R=S.rev,cur=revCur();if(!cur||!cur.rep||!R.show)return;R.t0=Date.now();
-  R.hist.push({rid:null,snap:{q:R.q.map(x=>({it:x.it,rep:x.rep})),i:R.i,done:R.done},prev:R.prev});R.prev={it:cur.it,rep:true};R.an='sh';R.q.splice(R.i,1);
+  R.hist.push({rid:null,snap:{q:R.q.map(x=>({it:x.it,rep:x.rep})),i:R.i,done:R.done},prev:R.prev});R.prev={it:cur.it,rep:true};R.an='sh';R.q.splice(R.i,1);if(R.free)R.done++;
   if(v===0)R.q.splice(Math.min(R.i+4,R.q.length),0,{it:cur.it,rep:true});R.show=false;if(R.i>=R.q.length)R.fin=true}
 function undo(){const R=S.rev;if(!R||!R.hist.length)return;const h=R.hist.pop();if(h.rid)logUndo(h.rid);R.prev=h.prev||null;R.an=0;R.q=h.snap.q;R.i=h.snap.i;R.done=h.snap.done;R.fin=false;R.show=false}
 /* ---------- render ---------- */
@@ -1051,6 +1055,7 @@ document.addEventListener('click',e=>{
   else if(a==='import'){document.getElementById('fbk').click();return}
   else if(a==='close'){if(!(S.sheet&&S.sheet.cf))S.lastDel=null;if(S.sf&&S.sheet&&S.sheet.src){clearTimeout(S.ast);saveSf(true)}if(S.cf&&S.sheet&&S.sheet.cf&&(S.cf.f||S.cf.v)&&!S.cf.id&&!confirm('Descartar este cartão?'))return;if(S.sheet&&S.sheet.cf&&S.cfBack){afterCf();render();return}S.sheet=null;S.cf=null;S.sf=null}
   else if(a==='rstart'){revStart()}
+  else if(a==='frev'){freeStart(el.dataset.v||'')}
   else if(a==='rclose'){S.rev=null}
   else if(a==='rshow'){if(S.rev&&!S.rev.show){S.rev.show=true;S.rev.an='fl'}}
   else if(a==='cfpv'){if(!S.cf)return;S.cf._pv=!S.cf._pv;const e=document.querySelector('#cfpv .cfn');if(e)e.style.transform='rotateY('+(S.cf._pv?180:0)+'deg)';return}
