@@ -133,9 +133,9 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .nx em{font-style:normal;color:var(--mut);font-size:12px}
 .srcl{font-size:12px;color:var(--mut);margin-bottom:12px;letter-spacing:.02em}
 .cst{flex:1;position:relative;perspective:900px;overflow:hidden}
-.csl{position:absolute;top:12px;bottom:16px;left:50%;width:min(320px,82%);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.csl{position:absolute;top:12px;bottom:16px;left:50%;width:min(320px,82%);transition:transform .36s cubic-bezier(.25,.8,.3,1),opacity .3s ease;will-change:transform,opacity}@keyframes fin{from{opacity:0}to{opacity:1}}.fin{animation:fin .22s ease both}
 .csl.cur{cursor:pointer}
-.cfn{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.cfn{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,.7,.25,1);will-change:transform}
 .cfa{position:absolute;inset:0;box-sizing:border-box;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:20px 22px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);box-shadow:0 16px 36px rgba(0,0,0,.28)}
 .cfa.bk{background:var(--ac);color:var(--onac);border-color:var(--ac);transform:rotateY(180deg)}
 .cth{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--mut)}
@@ -269,7 +269,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v33',ROLL=4;
+const VER='v34',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -841,22 +841,50 @@ function cardFaceC(c,n,s,rep,back,m){
   else if(m){body='<div class="msk"><i></i><i></i><i></i><i></i></div>';back=false}
   const len=(c.ty==='b'&&back?String(c.v||''):String(c.f||'')).length,sm=c.ty!=='k'&&len>140?' sm':c.ty==='k'?' kk':'';
   return'<div class="cth"><span class="cty">'+(back?'Resposta':ty)+'</span><span>'+(back?ty:meta)+'</span></div><div class="cbd'+sm+'"><div>'+body+'</div></div><div class="cft">'+(back&&c.ty==='b'&&!m?esc(plain(c)):src)+'</div>'}
-function slotHtml(it,rep,o,cur,an,show){const st=an==='sh'?o+1:o,e=o,ft=o===-1?true:cur&&show;
+function slotHtml(it,rep,o,cur,an,show,u){const st=an==='sh'?o+1:o,e=o,ft=o===-1?true:cur&&show;
   const fl0=an==='fl'&&cur?!show:ft;
   const fr='<div class="cfa fr">'+cardFace(it,rep,false,!cur)+'</div>',bk='<div class="cfa bk">'+(cur&&ft?cardFace(it,rep,true):o===-1?cardFace(it,rep,true,an==='sh'?2:1):'')+'</div>';
   const tr=an==='sh'?' data-to="'+slotT(e)+'" data-op="'+slotO(e)+'" style="transition:none;transform:'+slotT(st)+';opacity:'+slotO(st)+';z-index:'+(10-Math.round(Math.abs(e))*3)+'"':' style="transform:'+slotT(e)+';opacity:'+slotO(e)+';z-index:'+(10-Math.round(Math.abs(e))*3)+'"';
   const ftr=an==='fl'&&cur?' data-to="rotateY('+(ft?180:0)+'deg)" style="transition:none;transform:rotateY('+(fl0?180:0)+'deg)"':' style="transform:rotateY('+(ft?180:0)+'deg)"';
-  return'<div class="csl'+(cur?' cur':'')+'"'+(cur?' data-a="rflip"':' aria-hidden="true"')+tr+'><div class="cfn"'+ftr+'>'+fr+bk+'</div></div>'}
+  return'<div class="csl'+(cur?' cur':'')+'" data-u="'+(u||'')+'" data-o="'+o+'" data-st="'+(cur?'c'+(show?1:0):o<0?'p':'s')+'"'+(cur?' data-a="rflip"':' aria-hidden="true"')+tr+'><div class="cfn"'+ftr+'>'+fr+bk+'</div></div>'}
 function revPost(){const R=S.rev;if(!R||!R.an)return;R.an=0;const els=[...document.querySelectorAll('.rv [data-to]')];if(!els.length)return;
   els.forEach(e=>e.getBoundingClientRect());requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{e.style.transition='';e.style.transform=e.dataset.to;if(e.dataset.op!=null)e.style.opacity=e.dataset.op})))}
+function revPatch(){const R=S.rev;if(R.full){R.full=0;return false}
+  const st=document.querySelector('.rv .cst');if(!st)return false;const cur=revCur();if(!cur||R.fin)return false;
+  R.uc=R.uc||1;R.q.forEach(x=>{if(!x.u)x.u=R.uc++});
+  const want=[];if(R.prev&&R.prev.u&&cardOfItem(R.prev.it))want.push({x:R.prev,o:-1});
+  [1,2].forEach(o=>{const x=R.q[R.i+o];if(x)want.push({x,o})});want.push({x:cur,o:0});
+  const old={};st.querySelectorAll('.csl[data-u]:not([data-u=""])').forEach(e=>{old[e.dataset.u]=e});
+  const tmp=document.createElement('div');R.an=0;tmp.innerHTML=revHtml();
+  const hd=tmp.querySelector('.rvh'),ft=tmp.querySelector('.rvf');if(!hd||!ft)return false;
+  const zi=o=>String(10-Math.abs(o)*3),seen={};
+  want.forEach(w=>{const it=w.x.it,rep=w.x.rep,o=w.o,cu=o===0,sh=cu&&R.show,sk=cu?'c'+(sh?1:0):o<0?'p':'s',u=String(w.x.u);seen[u]=1;
+    let e=old[u];
+    if(!e){e=document.createElement('div');e.className='csl';e.dataset.u=u;
+      e.innerHTML='<div class="cfn" style="transform:rotateY('+(o<0?180:0)+'deg)"><div class="cfa fr">'+cardFace(it,rep,false,cu?0:1)+'</div><div class="cfa bk">'+(o<0?cardFace(it,rep,true,1):'')+'</div></div>';
+      e.style.transform=slotT(o);e.style.opacity=slotO(o);e.style.zIndex=zi(o);st.appendChild(e);
+      if(e.animate)e.animate([{transform:slotT(o+1),opacity:0},{transform:slotT(o),opacity:slotO(o)}],{duration:360,easing:'cubic-bezier(.25,.8,.3,1)'})}
+    else{const was=e.dataset.st,fn=e.querySelector('.cfn'),fr=e.querySelector('.fr'),bk=e.querySelector('.bk');
+      if(sk!==was){
+        if(cu&&was==='s'){fr.innerHTML=cardFace(it,rep,false);fr.firstElementChild&&fr.querySelectorAll('.cbd,.cft').forEach(z=>z.classList.add('fin'))}
+        if(sk==='c1'){bk.innerHTML=cardFace(it,rep,true);fn.style.transform='rotateY(180deg)'}
+        if(sk==='c0'&&was==='c1')fn.style.transform='rotateY(0deg)';
+        if(sk==='p'){fn.style.transform='rotateY(180deg)';const t0=Date.now();setTimeout(()=>{if(e.isConnected&&e.dataset.st==='p'){bk.innerHTML=cardFace(it,rep,true,1);bk.querySelectorAll('.cbd,.cft').forEach(z=>z.classList.add('fin'));fr.innerHTML=cardFace(it,rep,false,1)}},380)}}
+      e.style.transform=slotT(o);e.style.opacity=slotO(o);e.style.zIndex=zi(o)}
+    e.dataset.st=sk;e.dataset.o=o;
+    if(cu){e.classList.add('cur');e.dataset.a='rflip';e.removeAttribute('aria-hidden')}else{e.classList.remove('cur');delete e.dataset.a;e.setAttribute('aria-hidden','true')}});
+  Object.keys(old).forEach(u=>{if(seen[u])return;const e=old[u],o=(+e.dataset.o||0)-1;e.style.transform=slotT(o);e.style.opacity='0';delete e.dataset.u;setTimeout(()=>e.remove(),400)});
+  const h0=document.querySelector('.rv .rvh'),f0=document.querySelector('.rv .rvf');if(h0)h0.innerHTML=hd.innerHTML;if(f0&&f0.innerHTML!==ft.innerHTML)f0.innerHTML=ft.innerHTML;
+  return true}
 function revHtml(){const R=S.rev;
   if(R.fin){const q=queue();return'<div class="rv"><div class="rvh"><span style="flex:1"></span><button class="ib" data-a="rclose">×</button></div><div class="face" style="text-align:center;padding-top:80px">'+(R.free?'Revisão livre concluída.<div class="ex">'+R.done+' item'+(R.done>1?'s':'')+'. Nada mudou na programação.</div>':R.done?'Revisão concluída.<div class="ex">'+R.done+' item'+(R.done>1?'s':'')+' revisado'+(R.done>1?'s':'')+'.</div>':'Nada foi revisado.')+(!R.free&&(q.due.length||q.nw.length)?'<div class="ex">Ainda há '+(q.due.length+q.nw.length)+' pendente(s).</div>':'')+'</div><div class="rvf"><button class="btn" data-a="rclose">Voltar</button></div></div>'}
   const cur=revCur();if(!cur){R.fin=true;return revHtml()}
-  const c=cardOfItem(cur.it),n=cur.it.indexOf('.')>=0?+cur.it.split('.')[1]:0,rem=R.q.filter(x=>!x.rep).length,tot=R.done+rem;
+  const c=cardOfItem(cur.it),n=cur.it.indexOf('.')>=0?+cur.it.split('.')[1]:0,rem=R.free?R.q.length-R.i:R.q.filter(x=>!x.rep).length,tot=R.done+rem;
   const an=R.an||'';let stage='';
-  if(R.prev&&cardOfItem(R.prev.it))stage+=slotHtml(R.prev.it,R.prev.rep,-1,false,an,true);
-  [2,1].forEach(o=>{const x=R.q[R.i+o];if(x)stage+=slotHtml(x.it,x.rep,o,false,an,false)});
-  stage+=slotHtml(cur.it,cur.rep,0,true,an,R.show);
+  R.uc=R.uc||1;R.q.forEach(x=>{if(!x.u)x.u=R.uc++});
+  if(R.prev&&cardOfItem(R.prev.it))stage+=slotHtml(R.prev.it,R.prev.rep,-1,false,an,true,R.prev.u);
+  [2,1].forEach(o=>{const x=R.q[R.i+o];if(x)stage+=slotHtml(x.it,x.rep,o,false,an,false,x.u)});
+  stage+=slotHtml(cur.it,cur.rep,0,true,an,R.show,cur.u);
   let foot;
   if(!R.show)foot='<button class="rflip" data-a="rshow">Virar cartão</button>';
   else if(cur.rep)foot='<div class="rvu"><span>'+(R.free?'Revisão livre (não conta)':'Repetição (não conta)')+'</span><span></span></div><div class="rt" style="grid-template-columns:1fr 1fr"><button class="g1" data-a="rrep" data-v="0">Errei de novo</button><button data-a="rrep" data-v="1">Lembrei</button></div>';
@@ -865,15 +893,16 @@ function revHtml(){const R=S.rev;
   return'<div class="rv"><div class="rvh"><button class="ib" data-a="rclose">×</button><div class="bar"><i style="width:'+Math.round(R.done*100/Math.max(1,tot))+'%"></i></div><small>'+R.done+' / '+tot+'</small></div><div class="cst">'+stage+'</div><div class="rvf">'+foot+'</div></div>'}
 function rate(g){const R=S.rev,cur=revCur();if(!cur||!R.show)return;tmNote(cur.it);
   const snap={q:R.q.map(x=>({it:x.it,rep:x.rep})),i:R.i,done:R.done};
-  const rid=logAdd(cur.it,g);R.hist.push({rid,snap,prev:R.prev});R.prev={it:cur.it,rep:false};R.an='sh';R.done++;R.q.splice(R.i,1);
+  const rid=logAdd(cur.it,g);R.hist.push({rid,snap,prev:R.prev});R.prev={it:cur.it,rep:false,u:cur.u};R.an='sh';R.done++;R.q.splice(R.i,1);
   if(g===1)R.q.splice(Math.min(R.i+4,R.q.length),0,{it:cur.it,rep:true});
   R.show=false;if(R.i>=R.q.length)R.fin=true}
 function repRate(v){const R=S.rev,cur=revCur();if(!cur||!cur.rep||!R.show)return;R.t0=Date.now();
-  R.hist.push({rid:null,snap:{q:R.q.map(x=>({it:x.it,rep:x.rep})),i:R.i,done:R.done},prev:R.prev});R.prev={it:cur.it,rep:true};R.an='sh';R.q.splice(R.i,1);if(R.free)R.done++;
+  R.hist.push({rid:null,snap:{q:R.q.map(x=>({it:x.it,rep:x.rep})),i:R.i,done:R.done},prev:R.prev});R.prev={it:cur.it,rep:true,u:cur.u};R.an='sh';R.q.splice(R.i,1);if(R.free)R.done++;
   if(v===0)R.q.splice(Math.min(R.i+4,R.q.length),0,{it:cur.it,rep:true});R.show=false;if(R.i>=R.q.length)R.fin=true}
-function undo(){const R=S.rev;if(!R||!R.hist.length)return;const h=R.hist.pop();if(h.rid)logUndo(h.rid);R.prev=h.prev||null;R.an=0;R.q=h.snap.q;R.i=h.snap.i;R.done=h.snap.done;R.fin=false;R.show=false}
+function undo(){const R=S.rev;if(!R||!R.hist.length)return;const h=R.hist.pop();if(h.rid)logUndo(h.rid);R.prev=h.prev||null;R.an=0;R.q=h.snap.q;R.i=h.snap.i;R.done=h.snap.done;R.fin=false;R.show=false;R.full=1}
 /* ---------- render ---------- */
-function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],fontes:['Notas',()=>Object.keys(D.src).length+' no total',viewFontes],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Dados',()=>'Desempenho',viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
+function render(){if(S.rev&&!S.rev.fin&&!S.sheet&&!document.querySelector('.sheet')&&document.querySelector('.rv .cst')){try{if(revPatch())return}catch(err){S.rev.full=0}}
+  const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],fontes:['Notas',()=>Object.keys(D.src).length+' no total',viewFontes],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Dados',()=>'Desempenho',viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
   const sc=document.querySelector('main')?document.querySelector('main').scrollTop:0,hs=document.querySelector('.sheet')?document.querySelector('.sheet').scrollTop:0,had=!!document.querySelector('.sheet');
   document.getElementById('app').innerHTML='<header><div><div class="sub">'+T[1]()+'</div><h1>'+T[0]+'</h1></div>'+(t==='cartoes'?'<button class="ib" data-a="cnew" aria-label="Novo cartão">+</button>':t==='fontes'?'<button class="ib" data-a="snew" aria-label="Nova nota">+</button>':'')+'</header><main>'+T[2]()+'</main><nav class="tabs">'+['hoje','cartoes','fontes','dados','ajustes'].map(k=>'<button class="tab '+(t===k?'on':'')+'" data-a="tab" data-v="'+k+'" aria-label="'+k+'">'+ICON[k]+'</button>').join('')+'</nav>'+sheetHtml()+(S.rev?revHtml():'');
   document.querySelector('main').scrollTop=sc;if(had)document.querySelectorAll('.sheet').forEach(e=>{e.style.animation='none';e.scrollTop=hs});
