@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Eco</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0D0F12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
 <script>try{var _t=localStorage.getItem("eco.th");if(_t)document.documentElement.setAttribute("data-th",_t)}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#0D0F12;--panel:#14171C;--line:#232830;--txt:#E8EAEE;--mut:#8B919C;--m2:#AAB0BB;--ac:#8AA4FF;--onac:#0B1020;--g:#34C77B;--r:#FF6B62;--sel:#232830;--grab:#3A404A;color-scheme:dark}
+:root{--bg:#121418;--panel:#181B21;--line:#272B33;--txt:#DCDFE4;--mut:#80878F;--m2:#A7ADB7;--ac:#8AA4FF;--onac:#0B1020;--g:#34C77B;--r:#FF6B62;--sel:#272B33;--grab:#3A404A;color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-th=d]){--bg:#F6F7F9;--panel:#FFFFFF;--line:#E1E4EA;--txt:#13161B;--mut:#5E6572;--m2:#4A515D;--ac:#3B5BDB;--onac:#FFFFFF;--g:#1E9E5A;--r:#D92D20;--sel:#E8EBF0;--grab:#C5CAD3;color-scheme:light}}
 :root[data-th=l]{--bg:#F6F7F9;--panel:#FFFFFF;--line:#E1E4EA;--txt:#13161B;--mut:#5E6572;--m2:#4A515D;--ac:#3B5BDB;--onac:#FFFFFF;--g:#1E9E5A;--r:#D92D20;--sel:#E8EBF0;--grab:#C5CAD3;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -175,6 +175,21 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .mcg .empty,.mcg .note{grid-column:1/-1}
 .mty{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac)}.mty i{width:8px;height:8px;border-radius:50%}
 .mcg .cm{font-size:11px;line-height:1.35}
+#nlist .ncd{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ncd .nh{display:flex;align-items:flex-start;gap:10px}.ncd .nt{flex:1;font-size:16px;line-height:22px;font-weight:600;word-break:break-word}
+.ncd .nd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-top:7px}
+.ncd .npv{font-size:13px;line-height:19px;color:var(--m2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.nch{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chp{font-size:12px;line-height:16px;padding:4px 9px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--m2)}
+.chp.a{border-color:transparent;background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac)}
+.chp.g{border-color:transparent;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g)}
+.acc{background:var(--panel);border:1px solid var(--line)!important;border-radius:16px;padding:12px 16px!important}
+.nbt{display:flex;gap:8px}.nbt .btn{flex:1}
+.sheet.nsh{background:var(--bg)}
+.nsh .ed{font-family:'Literata',Georgia,'Times New Roman',serif;font-size:18px;line-height:1.65;font-weight:400;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-height:280px}
+.nsh .ed b,.nsh .ed strong{font-weight:600}.nsh .ed h1,.nsh .ed h2,.nsh .ed h3{font-family:'Inter Tight','Inter',sans-serif}
+.nsh .sr{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 10px}
+.nsh .rdp{background:var(--panel)}.nsh .ntt{font-size:21px;font-weight:600}.nsh .rtb{background:var(--bg)}
 /* v18: tela larga (Mac e iPad). Só vale com largura >= 768 px e altura >= 560 px; iPhone (retrato ou paisagem) não entra. */
 @media (min-width:768px) and (min-height:560px){
 #app{max-width:1360px;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -196,6 +211,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .rvf{padding-bottom:28px}
 .rt button{padding:16px 4px;font-size:15px}
 .ed{font-size:17px}
+#nlist .ncd{margin-bottom:0}#nlist{row-gap:10px}
 .csl{width:440px}#clist.mcg{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));column-gap:12px}.cbd{font-size:26px}.cbd.sm{font-size:19px}
 }
 @media (min-width:768px) and (min-height:560px) and (hover:hover) and (pointer:fine){
@@ -211,7 +227,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v23',ROLL=4;
+const VER='v24',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -577,14 +593,19 @@ function nextBlock(q,t){const tot=q.due.length+q.nw.length;let lab,det,it;
 function noteList(){const q=(S.nq||'').trim().toLowerCase();let a=Object.values(D.src).sort((x,y)=>(y.ed||y.cr||0)-(x.ed||x.cr||0));
   if(q)a=a.filter(s=>(s.t+' '+(s.x||'')).toLowerCase().includes(q));
   if(!a.length)return'<div class="empty" style="padding:30px 0">'+(q?'Nenhuma nota encontrada.':'Nenhuma nota ainda.<br>Escreva aqui o conteúdo que estudar e crie os cartões a partir dele.')+'</div>';
-  return a.map(s=>{const cs=srcCards(s.id),p=cs.filter(c=>c.pd).length,pv=(s.x||'').replace(/\s+/g,' ').slice(0,110);
-    return'<div class="cr" data-a="sedit" data-i="'+s.id+'"><div class="ct">'+esc(s.t)+'</div>'+(pv?'<div class="cm">'+esc(pv)+'</div>':'')+'<div class="cm">'+cs.length+' cartão(ões)'+(p?' · '+p+' pendente(s)':'')+rdTag(s.id)+'</div></div>'}).join('')}
+  const t=TODAY();
+  return a.map(s=>{const cs=srcCards(s.id),p=cs.filter(c=>c.pd).length,ok=cs.length-p,pv=(s.x||'').replace(/\s+/g,' ').slice(0,160),r=rdGet(s.id);
+    let ch=ok?'<span class="chp g">'+ok+(ok>1?' cartões':' cartão')+'</span>':(p?'':'<span class="chp">Sem cartões</span>');
+    if(p)ch+='<span class="chp">'+p+(p>1?' pendentes':' pendente')+'</span>';
+    let hot=false;if(r&&!r.x){const dd=dnum(r.due)-dnum(t),dt=new Date(dnum(r.due)*864e5);hot=dd<=0;ch+='<span class="chp'+(dd<=3?' a':'')+'">Releitura '+(dd<0?'atrasada':dd===0?'hoje':dd===1?'amanhã':WDS[dt.getUTCDay()]+' '+dfmt(r.due).slice(0,5))+'</span>'}
+    else ch+='<span class="chp">Sem leitura agendada</span>';
+    return'<div class="cr ncd" data-a="sedit" data-i="'+s.id+'"><div class="nh"><div class="nt">'+esc(s.t||'(sem título)')+'</div>'+(hot?'<span class="nd" aria-label="leitura para hoje"></span>':'')+'</div>'+(pv?'<div class="npv">'+esc(pv)+'</div>':'')+'<div class="nch">'+ch+'</div></div>'}).join('')}
 function viewFontes(){const np=cardsArr().filter(c=>c.pd).length,na=acArr();
-  return'<div class="sr" data-a="acopen" style="margin-top:6px"><span>Acervo<small>'+(na.length?na.filter(i=>i.e==='n').length+' de '+na.length+' ainda não processados':'Inventário do que você precisa estudar')+'</small></span><span>›</span></div>'+(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+
+  return'<div class="sr acc" data-a="acopen" style="margin-top:6px"><span>Acervo<small>'+(na.length?na.filter(i=>i.e==='n').length+' de '+na.length+' ainda não processados':'Inventário do que você precisa estudar')+'</small></span><span>›</span></div>'+(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+
   '<input type="search" id="nq" placeholder="Buscar nas notas" value="'+esc(S.nq||'')+'" autocapitalize="off"><div id="nlist">'+noteList()+'</div>'+
-  '<button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen">Mapas do Trama</button>'}
+  '<div class="nbt"><button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen" style="margin-top:12px">Mapas do Trama</button></div>'}
 function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p=n.filter(c=>c.pd).length,raw=f.h!=null?f.h:textToHtml(f.x||'');
-  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+(f.id?'Nota':'Nova nota')+'</b><button class="lnk" data-a="ssave">Concluir</button></div>'+
+  return'<div class="shade" data-a="close"><div class="sheet tall nsh" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+(f.id?'Nota':'Nova nota')+'</b><button class="lnk" data-a="ssave">Concluir</button></div>'+
   '<input type="text" class="sfi ntt" data-s="t" placeholder="Título da nota" value="'+esc(f.t)+'">'+RTB+
   '<div id="ed" class="ed" contenteditable="true" data-ph="Escreva ou cole o conteúdo aqui">'+sanitize(raw)+'</div><div class="note" id="nst" style="padding:2px 0 10px">'+(f.id?'Salvo':'')+'</div>'+
   rdPanel(f)+'<div class="note" style="padding-top:0">Para criar um cartão: selecione um trecho e toque em Cartão. A nota é salva sozinha.</div>'+
