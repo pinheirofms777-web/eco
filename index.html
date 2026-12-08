@@ -135,10 +135,10 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .cst{flex:1;position:relative;perspective:900px;overflow:hidden}
 .csl{position:absolute;top:12px;bottom:16px;left:50%;width:min(320px,82%);transition:transform .36s cubic-bezier(.25,.8,.3,1),opacity .3s ease;will-change:transform,opacity}@keyframes fin{from{opacity:0}to{opacity:1}}.fin{animation:fin .22s ease both}
 .csl.cur{cursor:pointer}
-.cfn.b>.fr,.cfn:not(.b)>.bk{visibility:hidden;transition:visibility 0s .21s}
-.cfn{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,.7,.25,1);will-change:transform}
+.cfn.b>.fr,.cfn:not(.b)>.bk{display:none}
+.cfn{position:absolute;inset:0}
 .cfa{position:absolute;inset:0;box-sizing:border-box;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:20px 22px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);box-shadow:0 16px 36px rgba(0,0,0,.28)}
-.cfa.bk{background:var(--ac);color:var(--onac);border-color:var(--ac);transform:rotateY(180deg)}
+.cfa.bk{background:var(--ac);color:var(--onac);border-color:var(--ac)}
 .cth{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--mut)}
 .cty{letter-spacing:.08em;text-transform:uppercase;color:var(--onac);background:var(--ac);border-radius:999px;padding:4px 10px;font-weight:600;white-space:nowrap}
 .bk .cth{color:var(--onac);opacity:.8}.bk .cty{background:var(--onac);color:var(--ac)}
@@ -270,7 +270,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v35',ROLL=4;
+const VER='v36',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -791,7 +791,7 @@ function pvInner(){const f=S.cf;if(!f)return'';const c={ty:f.ty,f:f.f||'',v:f.v|
   if(!c.f.trim())c.f=f.ty==='k'?'Enunciado da cadeia':f.ty==='c'?'Escreva o texto e oculte um trecho':'Pergunta';
   const n=f.ty==='c'?(clozeNums(c.f)[0]||1):f.ty==='k'?((c.st.find(x=>String(x.t).trim())||c.st[0]||{n:1}).n):0,s=f.id?getST().items[f.ty==='b'?f.id:f.id+'.'+n]:null;
   if(c.ty==='b'&&!c.v.trim()&&!c.vh)c.v='(sem resposta ainda)';
-  return'<div class="cfn'+(f._pv?' b':'')+'" style="transform:rotateY('+(f._pv?180:0)+'deg)"><div class="cfa fr">'+cardFaceC(c,n,s,false,false)+'</div><div class="cfa bk">'+cardFaceC(c,n,s,false,true)+'</div></div>'}
+  return'<div class="cfn'+(f._pv?' b':'')+'"><div class="cfa fr">'+cardFaceC(c,n,s,false,false)+'</div><div class="cfa bk">'+cardFaceC(c,n,s,false,true)+'</div></div>'}
 function pvUpd(){const e=document.getElementById('cfpv');if(e&&S.cf)e.innerHTML=pvInner()}
 function cfStats(f){if(!f.id||!D.cards[f.id])return'';const st=getST().items,its=itemsOf(D.cards[f.id]);let r=0,l=0;its.forEach(it=>{const x=st[it];if(x){r+=x.reps;l+=x.lapses}});
   return'<div class="cfst"><span>Visto '+r+'x</span><span>'+esc(cstatus(D.cards[f.id]))+'</span><span>Errou '+l+'x</span></div>'}
@@ -829,6 +829,11 @@ function chainHtml(c,n,show){const st=c.st||[],ti=st.findIndex(s=>String(s.n)===
     else if(c.fw&&ti>=0&&i>ti&&!show){tx='···';cl+=' fut'}
     else tx=fmtTxt(s.t);
     return(i?'<div class="kar"></div>':'')+'<div class="'+cl+'">'+tx+'</div>'}).join('')+'</div>'+(show&&c.v?'<div class="ex">'+vHtml(c)+'</div>':'')}
+function flipEl(fn,toB){if(fn._fl){fn._fl.cancel();fn._fl=null}
+  if(!fn.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){fn.classList.toggle('b',toB);return}
+  const a=fn.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)'}],{duration:160,easing:'cubic-bezier(.5,0,1,1)'});fn._fl=a;
+  a.onfinish=()=>{fn.classList.toggle('b',toB);const b=fn.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0deg)'}],{duration:220,easing:'cubic-bezier(0,0,.3,1)'});fn._fl=b;b.onfinish=()=>{if(fn._fl===b)fn._fl=null}};
+  a.oncancel=()=>{fn.classList.toggle('b',toB)}}
 function slotT(e){const a=Math.abs(e);return'translateX(-50%) translateX('+(e*78)+'%) rotateY('+(-e*38)+'deg) scale('+(a?0.84:1)+')'}
 const slotO=e=>{const a=Math.abs(e);return a>1.5?0:a?0.55:1};
 function cardFace(it,rep,back,m){const c=cardOfItem(it);if(!c)return'';return cardFaceC(c,it.indexOf('.')>=0?+it.split('.')[1]:0,getST().items[it],rep,back,m)}
@@ -846,7 +851,7 @@ function slotHtml(it,rep,o,cur,an,show,u){const st=an==='sh'?o+1:o,e=o,ft=o===-1
   const fl0=an==='fl'&&cur?!show:ft;
   const fr='<div class="cfa fr">'+cardFace(it,rep,false,!cur)+'</div>',bk='<div class="cfa bk">'+(cur&&ft?cardFace(it,rep,true):o===-1?cardFace(it,rep,true,an==='sh'?2:1):'')+'</div>';
   const tr=an==='sh'?' data-to="'+slotT(e)+'" data-op="'+slotO(e)+'" style="transition:none;transform:'+slotT(st)+';opacity:'+slotO(st)+';z-index:'+(10-Math.round(Math.abs(e))*3)+'"':' style="transform:'+slotT(e)+';opacity:'+slotO(e)+';z-index:'+(10-Math.round(Math.abs(e))*3)+'"';
-  const ftr=an==='fl'&&cur?' data-to="rotateY('+(ft?180:0)+'deg)" style="transition:none;transform:rotateY('+(fl0?180:0)+'deg)"':' style="transform:rotateY('+(ft?180:0)+'deg)"';
+  const ftr='';
   return'<div class="csl'+(cur?' cur':'')+'" data-u="'+(u||'')+'" data-o="'+o+'" data-st="'+(cur?'c'+(show?1:0):o<0?'p':'s')+'"'+(cur?' data-a="rflip"':' aria-hidden="true"')+tr+'><div class="cfn'+(ft?' b':'')+'"'+ftr+'>'+fr+bk+'</div></div>'}
 function revPost(){const R=S.rev;if(!R||!R.an)return;R.an=0;const els=[...document.querySelectorAll('.rv [data-to]')];if(!els.length)return;
   els.forEach(e=>e.getBoundingClientRect());requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{e.style.transition='';e.style.transform=e.dataset.to;if(e.dataset.op!=null)e.style.opacity=e.dataset.op})))}
@@ -862,15 +867,15 @@ function revPatch(){const R=S.rev;if(R.full){R.full=0;return false}
   want.forEach(w=>{const it=w.x.it,rep=w.x.rep,o=w.o,cu=o===0,sh=cu&&R.show,sk=cu?'c'+(sh?1:0):o<0?'p':'s',u=String(w.x.u);seen[u]=1;
     let e=old[u];
     if(!e){e=document.createElement('div');e.className='csl';e.dataset.u=u;
-      e.innerHTML='<div class="cfn'+(o<0?' b':'')+'" style="transform:rotateY('+(o<0?180:0)+'deg)"><div class="cfa fr">'+cardFace(it,rep,false,cu?0:1)+'</div><div class="cfa bk">'+(o<0?cardFace(it,rep,true,1):'')+'</div></div>';
+      e.innerHTML='<div class="cfn'+(o<0?' b':'')+'"><div class="cfa fr">'+cardFace(it,rep,false,cu?0:1)+'</div><div class="cfa bk">'+(o<0?cardFace(it,rep,true,1):'')+'</div></div>';
       e.style.transform=slotT(o);e.style.opacity=slotO(o);e.style.zIndex=zi(o);st.appendChild(e);
       if(e.animate)e.animate([{transform:slotT(o+1),opacity:0},{transform:slotT(o),opacity:slotO(o)}],{duration:360,easing:'cubic-bezier(.25,.8,.3,1)'})}
     else{const was=e.dataset.st,fn=e.querySelector('.cfn'),fr=e.querySelector('.fr'),bk=e.querySelector('.bk');
       if(sk!==was){
         if(cu&&was==='s'){fr.innerHTML=cardFace(it,rep,false);fr.firstElementChild&&fr.querySelectorAll('.cbd,.cft').forEach(z=>z.classList.add('fin'))}
-        if(sk==='c1'){bk.innerHTML=cardFace(it,rep,true);fn.style.transform='rotateY(180deg)';fn.classList.add('b')}
-        if(sk==='c0'&&was==='c1'){fn.style.transform='rotateY(0deg)';fn.classList.remove('b')}
-        if(sk==='p'){fn.style.transform='rotateY(180deg)';fn.classList.add('b');const t0=Date.now();setTimeout(()=>{if(e.isConnected&&e.dataset.st==='p'){bk.innerHTML=cardFace(it,rep,true,1);bk.querySelectorAll('.cbd,.cft').forEach(z=>z.classList.add('fin'));fr.innerHTML=cardFace(it,rep,false,1)}},380)}}
+        if(sk==='c1'){bk.innerHTML=cardFace(it,rep,true);flipEl(fn,true)}
+        if(sk==='c0'&&was==='c1')flipEl(fn,false);
+        if(sk==='p'){if(!fn.classList.contains('b')&&!fn._fl)fn.classList.add('b');const t0=Date.now();setTimeout(()=>{if(e.isConnected&&e.dataset.st==='p'){bk.innerHTML=cardFace(it,rep,true,1);bk.querySelectorAll('.cbd,.cft').forEach(z=>z.classList.add('fin'));fr.innerHTML=cardFace(it,rep,false,1)}},380)}}
       e.style.transform=slotT(o);e.style.opacity=slotO(o);e.style.zIndex=zi(o)}
     e.dataset.st=sk;e.dataset.o=o;
     if(cu){e.classList.add('cur');e.dataset.a='rflip';e.removeAttribute('aria-hidden')}else{e.classList.remove('cur');delete e.dataset.a;e.setAttribute('aria-hidden','true')}});
@@ -1090,7 +1095,7 @@ document.addEventListener('click',e=>{
   else if(a==='frev'){freeStart(el.dataset.v||'')}
   else if(a==='rclose'){S.rev=null}
   else if(a==='rshow'){if(S.rev&&!S.rev.show){S.rev.show=true;S.rev.an='fl'}}
-  else if(a==='cfpv'){if(!S.cf)return;S.cf._pv=!S.cf._pv;const e=document.querySelector('#cfpv .cfn');if(e){e.style.transform='rotateY('+(S.cf._pv?180:0)+'deg)';e.classList.toggle('b',!!S.cf._pv)}return}
+  else if(a==='cfpv'){if(!S.cf)return;S.cf._pv=!S.cf._pv;const e=document.querySelector('#cfpv .cfn');if(e)flipEl(e,!!S.cf._pv);return}
   else if(a==='rflip'){if(S.rev){S.rev.show=!S.rev.show;S.rev.an='fl'}}
   else if(a==='rate'){rate(+el.dataset.v)}
   else if(a==='rrep'){repRate(+el.dataset.v)}
