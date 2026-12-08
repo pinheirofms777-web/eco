@@ -267,7 +267,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v26',ROLL=4;
+const VER='v27',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -544,7 +544,7 @@ async function tmLoad(){S.tm={list:[],msg:'',busy:1,done:''};render();
   render()}
 function tmImport(mid){const it=S.tm&&S.tm.list.find(x=>x.id===mid);if(!it)return;
   let x=tmOutline(it.m),cut=false;if(x.length>SRC_MAX){x=x.slice(0,SRC_MAX);cut=true}
-  const sid='tm'+hash('trama|'+mid),e=D.src[sid];const prev=e?Object.assign({},e):null;putSrc({id:sid,t:'Mapa: '+it.name,x,cr:e?e.cr:Date.now()});
+  const sid='tm'+hash('trama|'+mid),e=D.src[sid];const prev=e?Object.assign({},e):null;putSrc({id:sid,t:'Mapa: '+it.name,x,cr:e?e.cr:Date.now(),...(e&&e.dk?{dk:e.dk}:{})});
   const list=tmGen(it.m).slice(0,400),nids=list.filter(c=>!D.cards[c.id]).map(c=>c.id),r=applyImport(list,sid,true);S.tm.undo={ids:nids,sid,prev,name:it.name};
   S.tm.msg=r.nw+' novo(s) aguardando aprovação, '+r.up+' atualizado(s), '+r.same+' igual(is).'+(cut?' Texto da fonte cortado no limite.':'');S.tm.done=sid}
 function tmSheet(){const t=S.tm||{list:[],msg:'',busy:0,done:''};let b;
@@ -607,7 +607,7 @@ function saveSf(q){const f=S.sf;if(f.id&&!f.dirty)return f.id;
   if(!t)t=(x.split('\n').find(l=>l.trim())||'').trim().slice(0,60)||'Sem título';
   if(x.length>SRC_MAX||h.length>SRC_MAX*2){if(!q)alert('Texto grande demais. O limite é '+SRC_MAX/1000+' mil caracteres. Divida em notas.');return null}
   const e=f.id&&D.src[f.id],id=f.id||'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  putSrc({id,t,x,h,cr:e?e.cr:Date.now(),ed:Date.now()});f.id=id;f.x=x;f.dirty=0;return id}
+  putSrc({id,t,x,h,cr:e?e.cr:Date.now(),ed:Date.now(),...(e&&e.dk?{dk:e.dk}:{})});f.id=id;f.x=x;f.dirty=0;return id}
 function autosave(){clearTimeout(S.ast);S.ast=setTimeout(()=>{if(!S.sf||!S.sheet||!S.sheet.src)return;const id=saveSf(true),st=document.getElementById('nst');if(st)st.textContent=id===null?'Não salvo: texto grande demais.':id?'Salvo':''},1200)}
 function focusEd(){const ed=document.getElementById('ed')||document.getElementById('cf_vh');if(!ed)return null;if(document.activeElement!==ed){ed.focus();if(S.rng){const s=getSelection();s.removeAllRanges();s.addRange(S.rng)}}return ed}
 function ex(cmd,val,css){const ed=focusEd();if(!ed||(ed.id==='ed'&&!S.sf))return;
@@ -674,7 +674,7 @@ function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p
   let sl='';if(r&&!r.x){const dd=dnum(r.due)-dnum(TODAY()),d2=new Date(dnum(r.due)*864e5);sl+='<span class="chp'+(dd<=3?' a':'')+'">Releitura '+(dd<0?'atrasada':dd===0?'hoje':dd===1?'amanhã':WDS[d2.getUTCDay()]+' '+dfmt(r.due).slice(0,5))+'</span>'}
   if(ok)sl+='<span class="chp g">'+ok+(ok>1?' cartões':' cartão')+'</span>';if(p)sl+='<span class="chp">'+p+(p>1?' pendentes':' pendente')+'</span>';
   const mi=(a,t,c)=>'<div class="mi'+(c?' '+c:'')+'" data-a="'+a+'">'+t+'</div>';
-  const menu=(f.id?mi('spin',pinGet(f.id)?'Desafixar nota':'Fixar nota')+mi('scopy','Copiar texto (para me enviar)')+mi('simp','Importar cartões para esta nota')+(p?mi('spend','Aprovar cartões pendentes ('+p+')'):'')+(n.length?mi('sfilter','Ver os '+n.length+' cartões'):''):'')+mi('sfile','Adicionar arquivo .md, .txt ou .pdf')+(f.id?mi('sdel','Excluir nota','d'):'');
+  const menu=(f.id?mi('spin',pinGet(f.id)?'Desafixar nota':'Fixar nota')+mi('scopy','Copiar texto (para me enviar)')+mi('simp','Importar cartões para esta nota')+(p?mi('spend','Aprovar cartões pendentes ('+p+')'):'')+(n.length?mi('sfilter','Ver os '+n.length+' cartões'):'')+mi('sdeck','Baralho dos cartões: '+esc(grpName(dkOk(e.dk)?e.dk:'s:'+f.id))):'')+mi('sfile','Adicionar arquivo .md, .txt ou .pdf')+(f.id?mi('sdel','Excluir nota','d'):'');
   return'<div class="shade" data-a="close"><div class="sheet tall nsh" data-stop><div class="nb"><button class="cir" data-a="close" aria-label="Voltar">'+IC.back+'</button><div class="nbr"><button class="cir" data-cmd="undo" aria-label="Desfazer">'+IC.undo+'</button><button class="cir" data-nm aria-label="Mais">'+IC.dots+'</button><button class="cir ac" data-a="ssave" aria-label="Concluir">'+IC.chk+'</button></div></div>'+
   '<div id="nmenu" class="nmenu" style="display:none">'+menu+'</div>'+
   '<div class="ndt">'+dstr+'</div><textarea class="sfi nti" data-s="t" rows="1" placeholder="Título" aria-label="Título da nota">'+esc(f.t)+'</textarea>'+(sl?'<div class="nsl">'+sl+'</div>':'')+
@@ -709,8 +709,10 @@ function viewHoje(){const cs=cardsArr();
   h+='<div class="hd">Próximos 30 dias</div><div class="fcs"><div class="fcr">'+s.fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
     return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="dayopen" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1||i===0?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver os cartões. Arraste para o lado para ver mais dias.</div>'+rdStrip(t);
   return h}
-const grpOf=c=>c.src&&D.src[c.src]?'s:'+c.src:(c.tg&&c.tg.length?'t:'+c.tg[0]:'x');
-const grpAuto=k=>k[0]==='s'?(D.src[k.slice(2)]?D.src[k.slice(2)].t||'(nota sem título)':'Nota'):k[0]==='t'?'#'+k.slice(2):'Sem nota nem etiqueta';
+const dkOk=k=>!!k&&(k[0]==='u'||k[0]==='t'||(k[0]==='s'&&!!D.src[k.slice(2)]));
+const grpDef=c=>{const s=c.src&&D.src[c.src];return s?(dkOk(s.dk)?s.dk:'s:'+c.src):(c.tg&&c.tg.length?'t:'+c.tg[0]:'x')};
+const grpOf=c=>dkOk(c.dk)?c.dk:grpDef(c);
+const grpAuto=k=>k[0]==='u'?'Baralho':k[0]==='s'?(D.src[k.slice(2)]?D.src[k.slice(2)].t||'(nota sem título)':'Nota'):k[0]==='t'?'#'+k.slice(2):'Sem nota nem etiqueta';
 const grpName=k=>{const r=D.rec['g|'+k];return r&&r.v&&r.v.n?r.v.n:grpAuto(k)};
 function putGn(k,n){D.rec['g|'+k]={v:n?{n}:null,ts:Date.now()};mark('rec')}
 function grenSheet(){const k=S.sheet.gren,cur=(D.rec['g|'+k]&&D.rec['g|'+k].v&&D.rec['g|'+k].v.n)||'';
@@ -718,6 +720,24 @@ function grenSheet(){const k=S.sheet.gren,cur=(D.rec['g|'+k]&&D.rec['g|'+k].v&&D
   '<input type="text" id="grn" maxlength="80" autocomplete="off" placeholder="'+esc(grpAuto(k))+'" value="'+esc(S.grn!=null?S.grn:cur)+'">'+
   '<div class="note">Nome automático: '+esc(grpAuto(k))+'. O nome vale só para este baralho e sincroniza entre os aparelhos. A nota e as etiquetas não mudam.</div>'+
   (cur?'<button class="btn s" data-a="grreset">Voltar ao nome automático</button>':'')+'</div></div>'}
+function mvHome(m){if(m.m==='c'){const c=D.cards[m.i];return c?grpOf(c):''}if(m.m==='g')return S.gF||'';const s=D.src[m.i];return s?(dkOk(s.dk)?s.dk:'s:'+s.id):''}
+function mvSheet(){const m=S.sheet.mv,home=mvHome(m),dm={};decks().forEach(g=>{dm[g.k]=g.n});allTags().forEach(t=>{if(!dm['t:'+t])dm['t:'+t]=0});
+  const ks=Object.keys(dm).filter(k=>k!==home&&k!=='x').sort((a,b)=>grpName(a).localeCompare(grpName(b),'pt-BR'));
+  const ttl=m.m==='c'?'Mudar de baralho':m.m==='g'?'Mover todos os cartões':'Baralho dos cartões da nota';
+  let rs=ks.map(k=>'<div class="sr" data-a="mvgo" data-v="'+esc(k)+'"><span>'+esc(grpName(k))+'<small>'+dm[k]+(dm[k]===1?' cartão':' cartões')+'</small></span><span>›</span></div>').join('');
+  let rst='';if(m.m==='c'){const c=D.cards[m.i];if(c&&dkOk(c.dk))rst='Voltar ao baralho padrão ('+esc(grpName(grpDef(c)))+')'}
+  else if(m.m==='g'){if(cardsArr().some(c=>dkOk(c.dk)&&grpOf(c)===S.gF))rst='Voltar cada cartão ao baralho padrão'}
+  else{const s=D.src[m.i];if(s&&dkOk(s.dk))rst='Sem baralho próprio (usar o nome da nota)'}
+  return'<div class="shade" data-a="mvback"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="mvback">Cancelar</button><b>'+ttl+'</b><span style="width:50px"></span></div>'+
+  '<div class="note" style="padding-top:0">Atual: <b>'+esc(grpName(home))+'</b>. '+(m.m==='n'?'Vale para os cartões desta nota que não foram movidos um a um.':'A nota de origem de cada cartão continua a mesma.')+'</div>'+
+  (rst?'<div class="sr" data-a="mvgo" data-v=""><span>'+rst+'</span><span>›</span></div>':'')+rs+
+  '<div class="sub">Novo baralho</div><input type="text" id="mvn" maxlength="80" autocomplete="off" placeholder="Nome do baralho"><button class="btn" data-a="mvnew">Criar e mover</button></div></div>'}
+function mvApply(key){const m=S.sheet.mv;
+  if(m.m==='n'){const s=D.src[m.i];if(!s)return;const o=Object.assign({},s);if(!key||key==='s:'+s.id)delete o.dk;else o.dk=key;putSrc(o);return}
+  const cs=m.m==='c'?[D.cards[m.i]]:cardsArr().filter(c=>grpOf(c)===S.gF);
+  cs.forEach(c=>{if(!c)return;const o=Object.assign({},c);if(!key||key===grpDef(c))delete o.dk;else o.dk=key;putCard(o)})}
+function mvRows(f){const c=D.cards[f.id];if(!c)return'';const s=c.src&&D.src[c.src];
+  return'<div class="sr" data-a="mvc"><span>Baralho<small>'+esc(grpName(grpOf(c)))+'</small></span><span>›</span></div>'+(s&&!S.cfBack?'<div class="sr" data-a="cnote"><span>Nota de origem<small>'+esc(s.t)+'</small></span><span>›</span></div>':'')}
 function grpQueue(k){const q=queue();return q.due.concat(q.nw).filter(it=>{const c=cardOfItem(it);return c&&grpOf(c)===k})}
 function decks(){const st=getST().items,t=TODAY(),m={};
   cardsArr().forEach(c=>{const k=grpOf(c),g=m[k]||(m[k]={k,n:0,due:0,nw:0,pd:0,mat:0,lrn:0,tot:0,nx:null});g.n++;if(c.pd)g.pd++;
@@ -733,13 +753,13 @@ function cdot(c){if(c.sp||c.pd||isDraft(c))return'var(--r)';const st=getST().ite
 function allTags(){const m={};cardsArr().forEach(c=>(c.tg||[]).forEach(t=>{m[t]=(m[t]||0)+1}));return Object.keys(m).sort()}
 function listCards(){const q=S.q.trim().toLowerCase();let a=cardsArr().filter(c=>(!S.gF||grpOf(c)===S.gF)&&(!S.tag||(c.tg||[]).includes(S.tag))&&(!S.srcF||c.src===S.srcF)&&(!S.drF||isDraft(c))&&(!q||(plain(c)+' '+c.v+' '+(c.tg||[]).join(' ')).toLowerCase().includes(q)));
   a.sort((x,y)=>(y.cr||0)-(x.cr||0));const n=a.length;a=a.slice(0,200);
-  return(a.map(c=>'<div class="cr" data-a="cedit" data-i="'+c.id+'"><div class="mty"><span>'+({c:'cloze',k:'cadeia'}[c.ty]||'básico')+'</span><i style="background:'+cdot(c)+'"></i></div><div class="ct">'+esc(plain(c))+'</div><div class="cm">'+cstatus(c)+(c.tg&&c.tg.length?' · '+esc(c.tg.join(' ')):'')+(c.src&&D.src[c.src]?' · '+esc(D.src[c.src].t):'')+'</div></div>').join('')||'<div class="empty" style="padding:30px 0">Nenhum cartão encontrado.</div>')+(n>200?'<div class="note">Mostrando 200 de '+n+'. Refine a busca.</div>':'')}
+  return(a.map(c=>'<div class="cr" data-a="cedit" data-i="'+c.id+'"><div class="mty"><span>'+({c:'cloze',k:'cadeia'}[c.ty]||'básico')+'</span><i style="background:'+cdot(c)+'"></i></div><div class="ct">'+esc(plain(c))+'</div><div class="cm">'+cstatus(c)+(c.tg&&c.tg.length?' · '+esc(c.tg.join(' ')):'')+(c.src&&D.src[c.src]?' · nota «'+esc(D.src[c.src].t)+'»':'')+'</div></div>').join('')||'<div class="empty" style="padding:30px 0">Nenhum cartão encontrado.</div>')+(n>200?'<div class="note">Mostrando 200 de '+n+'. Refine a busca.</div>':'')}
 function viewCartoes(){const tg=allTags(),nDr=cardsArr().filter(isDraft).length;if(!nDr)S.drF=false;
   let cv='d';try{cv=localStorage.getItem('eco.cv')||'d'}catch(e){}if(S.gF||S.srcF||S.drF||S.q||S.tag)cv='a';
   const seg='<div class="seg" style="margin-top:14px"><div class="opt '+(cv==='d'?'on':'')+'" data-a="cview" data-v="d">Baralhos</div><div class="opt '+(cv==='a'?'on':'')+'" data-a="cview" data-v="a">Todos</div></div>';
-  if(cv==='d'){const ds=cardsArr().length?decks():[];return seg+(ds.length?ds.map(deckHtml).join('')+'<div class="note" style="padding-top:14px">Cada nota vira um baralho (sem nota, a primeira etiqueta). Verde: maduros (intervalo de 21 dias ou mais); azul: em aprendizado. Toque para ver os cartões e revisar só aquele baralho.</div>':'<div class="empty" style="padding:30px 0">Nenhum cartão ainda.</div>')}
+  if(cv==='d'){const ds=cardsArr().length?decks():[];return seg+(ds.length?ds.map(deckHtml).join('')+'<div class="note" style="padding-top:14px">Cada nota vira um baralho (sem nota, a primeira etiqueta), a menos que você mova os cartões ou defina um baralho para a nota. Verde: maduros (intervalo de 21 dias ou mais); azul: em aprendizado. Toque para ver os cartões e revisar só aquele baralho.</div>':'<div class="empty" style="padding:30px 0">Nenhum cartão ainda.</div>')}
   const gq=S.gF?grpQueue(S.gF).length:0;
-  return seg+(S.gF?'<div class="chips" style="margin-top:12px"><span class="chip on" data-a="gfclear">baralho: '+esc(grpName(S.gF))+' ×</span><span class="chip" data-a="gren">Renomear</span></div>'+(gq?'<button class="btn" style="margin:4px 0 6px" data-a="grev">Revisar este baralho ('+gq+')</button>':''):'')+'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist" class="mcg">'+listCards()+'</div>'}
+  return seg+(S.gF?'<div class="chips" style="margin-top:12px"><span class="chip on" data-a="gfclear">baralho: '+esc(grpName(S.gF))+' ×</span><span class="chip" data-a="gren">Renomear</span><span class="chip" data-a="gmv">Mover todos</span></div>'+(gq?'<button class="btn" style="margin:4px 0 6px" data-a="grev">Revisar este baralho ('+gq+')</button>':''):'')+'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist" class="mcg">'+listCards()+'</div>'}
 function viewDados(){return viewDados0()+delSec()}
 function viewDados0(){const s=stats();
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
@@ -776,7 +796,7 @@ function cfSheet(){const f=S.cf;if(!f)return'';const cz=f.ty==='c',ck=f.ty==='k'
   (ck?'<div class="sub">Passos, em ordem</div>'+(f.st||[]).map((s,i)=>'<div class="strow"><span class="stn">'+(i+1)+'</span><input type="text" class="stp" data-n="'+s.n+'" placeholder="Passo '+(i+1)+'" value="'+esc(s.t)+'"><button class="stb" data-a="stup" data-n="'+s.n+'" aria-label="Subir">↑</button><button class="stb" data-a="stdn" data-n="'+s.n+'" aria-label="Descer">↓</button><button class="stb" data-a="stdel" data-n="'+s.n+'" aria-label="Remover">×</button></div>').join('')+'<button class="btn s" style="margin:0 0 12px;padding:11px" data-a="stadd">Adicionar passo</button><div class="sr" data-a="stfw"><span>Esconder também os passos seguintes<small>Mais difícil: você lembra a sequência inteira, não só o elo</small></span><span>'+(f.fw?'Sim':'Não')+'</span></div>':'')+
   '<div class="sub">'+(cz||ck?'Extra (opcional)':'Verso')+'</div>'+CRTB+'<div id="cf_vh" class="ed cfe" contenteditable="true" data-ph="'+(cz||ck?'Explicação mostrada junto da resposta':'Resposta (pode ficar em branco e ser completada depois)')+'">'+sanitize(f.vh!=null?f.vh:(f.v?textToHtml(f.v):''))+'</div>'+
   '<div class="sub">Tags (separadas por espaço)</div><input type="text" class="cfi" data-f="tg" autocapitalize="off" value="'+esc(f.tg)+'">'+(!cz&&!ck&&!f.v.trim()?'<div class="note" style="padding:0 0 8px">Sem resposta: o cartão fica guardado, mas só entra na revisão depois que você preencher o verso.</div>':'')+(f.src&&D.src[f.src]?'<div class="note" style="padding:0 0 8px">Ligado à nota «'+esc(D.src[f.src].t)+'».</div>':'')+
-  (f.id?cfStats(f)+(f.pd?'<button class="btn" style="margin-top:10px" data-a="cappr">Aprovar cartão</button>':'')+(cardRevN(f.id)?'<button class="btn s" data-a="crdel">Apagar as '+cardRevN(f.id)+' revisões deste cartão</button>':'')+'<div class="two2"><button class="btn s" data-a="csusp">'+(f.sp?'Reativar':'Suspender')+'</button><button class="btn d" data-a="cdel">Excluir</button></div>':'<button class="btn s" data-a="csave2">Salvar e adicionar outro</button>')+'</div></div>'}
+  (f.id?mvRows(f)+cfStats(f)+(f.pd?'<button class="btn" style="margin-top:10px" data-a="cappr">Aprovar cartão</button>':'')+(cardRevN(f.id)?'<button class="btn s" data-a="crdel">Apagar as '+cardRevN(f.id)+' revisões deste cartão</button>':'')+'<div class="two2"><button class="btn s" data-a="csusp">'+(f.sp?'Reativar':'Suspender')+'</button><button class="btn d" data-a="cdel">Excluir</button></div>':'<button class="btn s" data-a="csave2">Salvar e adicionar outro</button>')+'</div></div>'}
 function impSheet(){return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Importar cartões</b><span style="width:50px"></span></div>'+
   '<div class="note" style="padding-top:0">Cole o texto ou escolha um arquivo. Uma linha por cartão: <b>frente;verso;tags;chave</b> (tags e chave opcionais). Para cloze, use {{c1::resposta}} na frente. Também aceita JSON: [{"frente","verso","tags","chave"}]. Com <b>chave</b>, reimportar atualiza o cartão em vez de duplicar.</div>'+
   '<div class="sub">Nota (opcional)</div><select id="impsrc"><option value="">Sem nota</option>'+Object.values(D.src).map(s=>'<option value="'+s.id+'"'+(S.impSrc===s.id?' selected':'')+'>'+esc(s.t)+'</option>').join('')+'</select><div class="sr" data-a="imppend"><span>Aguardar minha aprovação<small>Os cartões só entram na fila depois de aprovados</small></span><span>'+(S.impPend?'Sim':'Não')+'</span></div>'+
@@ -849,7 +869,7 @@ function render(){const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()
   document.querySelectorAll('.nti').forEach(autoH);if(S.nfocus){S.nfocus=0;const nt=document.querySelector('.nti');if(nt)nt.focus()}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
   S.stale=0;revPost()}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();if(sh.mv)return mvSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',vh:'',st:[],fw:false,nx:0,tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vh0=f.vh!=null?sanitize(f.vh):'',vt=(f.vh!=null?htmlToText(vh0):f.v).trim(),vh=vt&&/<(b|i|u|s|span|ul|ol|h\d|blockquote)[ >]/i.test(vh0)?vh0:'';
@@ -933,6 +953,14 @@ document.addEventListener('click',e=>{
   else if(a==='cview'){const v=el.dataset.v;try{localStorage.setItem('eco.cv',v)}catch(e){}if(v==='d'){S.gF='';S.srcF='';S.drF=false;S.q='';S.tag=''}}
   else if(a==='gopen'){S.gF=el.dataset.v}
   else if(a==='gfclear'){S.gF=''}
+  else if(a==='mvc'){if(S.cf&&S.cf.id)S.sheet={mv:{m:'c',i:S.cf.id}}}
+  else if(a==='gmv'){if(S.gF)S.sheet={mv:{m:'g'}}}
+  else if(a==='sdeck'){clearTimeout(S.ast);const id=saveSf();if(id)S.sheet={mv:{m:'n',i:id}}}
+  else if(a==='mvback'){const m=S.sheet&&S.sheet.mv;S.sheet=m?(m.m==='c'?{cf:1}:m.m==='n'?{src:1}:null):null}
+  else if(a==='mvgo'||a==='mvnew'){const m=S.sheet&&S.sheet.mv;if(!m)return;let key=el.dataset.v||'';
+    if(a==='mvnew'){const e=document.getElementById('mvn'),nm=(e?e.value:'').trim().slice(0,80);if(!nm){alert('Escreva o nome do baralho.');return}key='u:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);putGn(key,nm)}
+    mvApply(key);S.sheet=m.m==='c'?{cf:1}:m.m==='n'?{src:1}:null;if(m.m==='g')S.gF=key&&dkOk(key)?key:''}
+  else if(a==='cnote'){const c=S.cf&&S.cf.id&&D.cards[S.cf.id],s=c&&c.src&&D.src[c.src];if(!s||!cfSave())return;S.cf=null;S.sf={id:s.id,t:s.t,x:s.x||'',h:s.h};S.sheet={src:1};S.rdOpen=0}
   else if(a==='gren'){if(S.gF){S.grn=null;S.sheet={gren:S.gF}}}
   else if(a==='grsave'){const k=S.sheet&&S.sheet.gren;if(k){const e=document.getElementById('grn'),v=(e?e.value:'').trim().slice(0,80);putGn(k,v&&v!==grpAuto(k)?v:'')}S.grn=null;S.sheet=null}
   else if(a==='grreset'){const k=S.sheet&&S.sheet.gren;if(k)putGn(k,'');S.grn=null;S.sheet=null}
