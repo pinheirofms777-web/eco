@@ -265,6 +265,19 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .nsj{color:var(--ac);margin-right:8px;font-weight:500}
 .sjr{display:flex;align-items:center;gap:8px;padding:13px 4px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}.sjr .sjn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sjr small{color:var(--mut);font-size:12px;margin-left:6px}.sjr .sje{flex:none;color:var(--mut);font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid var(--line)}.sjr.on .sjn{color:var(--ac);font-weight:600}
 .sjr .pb{margin:0 8px 0 0}
+
+.gv{position:absolute;inset:0;z-index:20;display:flex}.gvs{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.gvp{position:relative;width:min(88%,340px);height:100%;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 12px calc(env(safe-area-inset-bottom) + 12px);animation:gvin .2s ease-out}
+@keyframes gvin{from{transform:translateX(-28px);opacity:0}}
+.gvh{display:flex;align-items:center;justify-content:space-between;padding:0 4px}.gvh b{font-size:22px;font-family:'Inter Tight','Inter',sans-serif;letter-spacing:-.01em}
+.gvp>.cm{padding:2px 4px 10px;font-size:12px}.gvp #gvq{margin:0 0 8px}
+#gvlist{flex:1;overflow:auto;margin:0 -4px;padding:0 4px}
+.gvr{display:flex;align-items:center;gap:6px;padding:11px 8px;border-radius:10px;font-size:15px;cursor:pointer}.gvr:active{background:var(--sel)}
+.gvr i{font-style:normal;color:var(--mut);width:14px;flex:none;font-size:11px;text-align:center}.gvr .gvn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gvr .gvn .pb{margin:0 7px 0 0}
+.gvr small{color:var(--mut);font-size:12px;flex:none}.gvr.sel{background:var(--sel)}.gvr.cur .gvn{color:var(--ac);font-weight:600}.gvr .gve{color:var(--mut);padding:0 8px;font-size:18px;line-height:20px;flex:none}
+.gvr.gvl{color:var(--m2)}
+.gvft{padding-top:8px;border-top:1px solid var(--line)}.gvtg{font-size:12px;color:var(--mut);padding:0 4px 6px}.gvtg span{color:var(--ac);padding:0 6px;cursor:pointer}
+.gvft input{margin:0 0 8px}.gvb{display:flex;gap:8px}.gvb .btn{flex:1;margin:0;padding:11px 8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -275,7 +288,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v37',ROLL=4;
+const VER='v38',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -345,6 +358,7 @@ function delSj(id){const a=sjGet(id);if(!a)return;const pa=a.pa&&sjOk(a.pa)?a.pa
   sjArr().forEach(c=>{if(c.pa===id)putSj(Object.assign({},c,{pa}))});
   Object.values(D.src).forEach(s=>{if(s.sj===id){const o=Object.assign({},s);if(pa)o.sj=pa;else delete o.sj;putSrc(o)}});
   D.rec['j|'+id]={v:null,ts:Date.now()};mark('rec')}
+function sjRetGo(){S.sheet=S.sjRet||null;if(S.gvBack){S.gvBack=0;S.gv=1}}
 const sjNewId=()=>'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function sjSheet(){const m=S.sheet.sj.m,cur=m==='n'?(S.sf&&S.sf.sj!==undefined?S.sf.sj:(S.sf&&S.sf.id&&D.src[S.sf.id]&&D.src[S.sf.id].sj)||''):(S.nsj||''),fl=sjFlat();
   const ttl=m==='n'?'Assunto da nota':'Filtrar por assunto';
@@ -361,6 +375,25 @@ function sjeSheet(){const e=S.sjE;if(!e)return'';const a=sjGet(e.id);if(!a)retur
   '<div class="sub" style="margin-top:14px">Prioridade</div><div class="tg">'+[['','Nenhuma'],['A','A'],['B','B'],['C','C']].map(([v,l])=>'<div class="opt '+(e.p===v?'on':'')+'" data-a="sjpr" data-v="'+v+'">'+l+'</div>').join('')+'</div>'+
   '<div class="note" style="padding:8px 0">A: '+AP.A+' · B: '+AP.B+' · C: '+AP.C+'. Sem prioridade, o assunto herda a do assunto de fora.</div>'+
   '<button class="btn d" data-a="sjdel">Excluir assunto</button><div class="note">Excluir não apaga notas: elas passam para o assunto de fora (ou ficam sem assunto).</div></div></div>'}
+/* ---------- gaveta de assuntos (v38) ---------- */
+const gvx=()=>S.gvx||(S.gvx=(()=>{try{return JSON.parse(localStorage.getItem('eco.gvx')||'{}')||{}}catch(_){return{}}})());
+function gvSet(id,on){const o=gvx();if(on)o[id]=1;else delete o[id];try{localStorage.setItem('eco.gvx',JSON.stringify(o))}catch(_){}}
+function openNote(id){const s=D.src[id];if(!s)return;S.sf={id:s.id,t:s.t,x:s.x||'',h:s.h};S.sheet={src:1};const r0=rdGet(s.id);S.rdOpen=r0&&!r0.x&&r0.due<=TODAY()?1:0}
+const gvNotes=id=>Object.values(D.src).filter(s=>id==='_'?!(s.sj&&sjOk(s.sj)):s.sj===id).sort((a,b)=>(a.t||'').localeCompare(b.t||'','pt-BR',{numeric:true}));
+function gvNoteRow(s,d,sub){const cur=S.sf&&S.sf.id===s.id;return'<div class="gvr gvl'+(cur?' cur':'')+'" data-a="gvn" data-i="'+s.id+'" style="padding-left:'+(26+d*16)+'px"><span class="gvn">'+esc(s.t||'(sem título)')+'</span>'+(sub&&s.sj&&sjOk(s.sj)?'<small>'+esc(sjGet(s.sj).n)+'</small>':'')+'</div>'}
+function gvRows(pa,d,x,o){sjKids(pa).forEach(a=>{const op=!!x[a.id];
+  o.push('<div class="gvr'+(S.gvsel===a.id?' sel':'')+'" data-a="gvt" data-v="'+a.id+'" style="padding-left:'+(8+d*16)+'px"><i>'+(op?'▾':'▸')+'</i><span class="gvn">'+(a.p?'<span class="pb '+a.p+'">'+a.p+'</span>':'')+esc(a.n)+'</span><small>'+sjCnt(a.id)+'</small><span class="gve" data-a="gvedit" data-v="'+a.id+'" aria-label="Editar assunto">⋯</span></div>');
+  if(op){gvRows(a.id,d+1,x,o);gvNotes(a.id).forEach(s=>o.push(gvNoteRow(s,d+1)))}})}
+function gvBody(){const x=gvx(),q=(S.gvq||'').trim().toLowerCase();
+  if(q){const a=Object.values(D.src).filter(s=>(s.t+' '+(s.x||'')).toLowerCase().includes(q)).sort((p,r)=>(r.ed||r.cr||0)-(p.ed||p.cr||0)).slice(0,60);
+    return a.length?a.map(s=>gvNoteRow(s,-1,1)).join(''):'<div class="empty" style="padding:20px 0">Nada encontrado.</div>'}
+  const o=[];gvRows('',0,x,o);const ns=gvNotes('_');
+  o.push('<div class="gvr" data-a="gvt" data-v="_" style="padding-left:8px"><i>'+(x._?'▾':'▸')+'</i><span class="gvn">Sem assunto</span><small>'+ns.length+'</small></div>');
+  if(x._)ns.forEach(s=>o.push(gvNoteRow(s,0)));return o.join('')}
+function gvHtml(){if(!S.gv)return'';const tg=S.gvsel&&sjOk(S.gvsel)?sjTrail(S.gvsel):'';
+  return'<div class="gv"><div class="gvs" data-a="gvclose"></div><div class="gvp" data-stop><div class="gvh"><b>Assuntos</b><button class="cir" data-a="gvclose" aria-label="Fechar">×</button></div><div class="cm">Pastas das notas · prioridade A/B/C</div>'+
+  '<input type="search" id="gvq" placeholder="Buscar nota" value="'+esc(S.gvq||'')+'" autocapitalize="off"><div id="gvlist">'+gvBody()+'</div>'+
+  '<div class="gvft">'+(tg?'<div class="gvtg">Destino: '+esc(tg)+'<span data-a="gvclr">×</span></div>':'')+'<input type="text" id="gvin" maxlength="60" autocomplete="off" placeholder="'+(tg?'Novo assunto dentro do selecionado':'Nome do novo assunto')+'"><div class="gvb"><button class="btn s" data-a="gvnote">+ Nota</button><button class="btn s" data-a="gvsubj">+ Assunto</button></div></div></div></div>'}
 /* ---------- acervo (inventário do que estudar) ---------- */
 const AE={n:'Não processado',c:'Cartões criados',r:'Em revisão',x:'Deixado de fora'},AP={A:'Consultório',B:'Importante',C:'Curiosidade'};
 const acArr=()=>Object.keys(D.rec).filter(k=>k.startsWith('a|')&&D.rec[k].v).map(k=>D.rec[k].v);
@@ -707,7 +740,7 @@ function viewFontes(){const np=cardsArr().filter(c=>c.pd).length,na=acArr();
   return'<div class="sr acc" data-a="acopen" style="margin-top:6px"><span>Acervo<small>'+(na.length?na.filter(i=>i.e==='n').length+' de '+na.length+' ainda não processados':'Inventário do que você precisa estudar')+'</small></span><span>›</span></div>'+(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+
   '<input type="search" id="nq" placeholder="Buscar nas notas" value="'+esc(S.nq||'')+'" autocapitalize="off"><div class="sr" data-a="sjflt" style="margin-top:10px"><span>Assunto<small>'+(S.nsj&&sjOk(S.nsj)?esc(sjTrail(S.nsj)):'Todas as notas')+'</small></span><span>›</span></div><div id="nlist">'+noteList()+'</div>'+
   '<div class="nbt"><button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen" style="margin-top:12px">Mapas do Trama</button></div>'}
-const IC={back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',undo:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',dots:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',chk:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+const IC={fold:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',undo:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',dots:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',chk:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
  list:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',card:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg>',book:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>',mark:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/></svg>'};
 const FTB='<div class="ftb" id="ftb" data-stop><div class="hlq" id="hlq">'+HL.map((c,i)=>'<button data-cmd="hl" data-v="'+c+'" style="background:'+HLS[i]+'" aria-label="'+HLN[i]+'"></button>').join('')+'<button class="x" data-cmd="hl" data-v="none" aria-label="Sem marca">×</button></div>'+
   '<div class="fp" id="fpS"><button data-cmd="fmt" aria-label="Formatar">Aa</button><button data-cmd="bold" aria-label="Negrito"><b>N</b></button><button data-cmd="italic" aria-label="Itálico"><i style="font-style:italic;font-family:Georgia,serif">I</i></button><button data-cmd="underline" aria-label="Sublinhado"><u>S</u></button><button data-cmd="hlq" aria-label="Marca-texto">'+IC.mark+'</button><button class="cd" data-a="ncard">+ Cartão</button></div>'+
@@ -724,7 +757,7 @@ function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p
   if(ok)sl+='<span class="chp g">'+ok+(ok>1?' cartões':' cartão')+'</span>';if(p)sl+='<span class="chp">'+p+(p>1?' pendentes':' pendente')+'</span>';
   const mi=(a,t,c)=>'<div class="mi'+(c?' '+c:'')+'" data-a="'+a+'">'+t+'</div>';
   const menu=(f.id?mi('spin',pinGet(f.id)?'Desafixar nota':'Fixar nota')+mi('scopy','Copiar texto (para me enviar)')+mi('simp','Importar cartões para esta nota')+(p?mi('spend','Aprovar cartões pendentes ('+p+')'):'')+(n.length?mi('sfilter','Ver os '+n.length+' cartões'):'')+mi('sdeck','Baralho dos cartões: '+esc(grpName(dkOk(e.dk)?e.dk:'s:'+f.id))):'')+mi('sfile','Adicionar arquivo .md, .txt ou .pdf')+(f.id?mi('sdel','Excluir nota','d'):'');
-  return'<div class="shade" data-a="close"><div class="sheet tall nsh" data-stop><div class="nb"><button class="cir" data-a="close" aria-label="Voltar">'+IC.back+'</button><div class="nbr"><button class="cir" data-cmd="undo" aria-label="Desfazer">'+IC.undo+'</button><button class="cir" data-nm aria-label="Mais">'+IC.dots+'</button><button class="cir ac" data-a="ssave" aria-label="Concluir">'+IC.chk+'</button></div></div>'+
+  return'<div class="shade" data-a="close"><div class="sheet tall nsh" data-stop><div class="nb"><button class="cir" data-a="close" aria-label="Voltar">'+IC.back+'</button><div class="nbr"><button class="cir" data-a="gvopen" aria-label="Assuntos">'+IC.fold+'</button><button class="cir" data-cmd="undo" aria-label="Desfazer">'+IC.undo+'</button><button class="cir" data-nm aria-label="Mais">'+IC.dots+'</button><button class="cir ac" data-a="ssave" aria-label="Concluir">'+IC.chk+'</button></div></div>'+
   '<div id="nmenu" class="nmenu" style="display:none">'+menu+'</div>'+
   '<div class="ndt">'+dstr+'</div>'+(()=>{const sv=f.sj!==undefined?f.sj:(e&&e.sj)||'',ok=sv&&sjOk(sv),pr=ok?sjPr(sv):'';return'<button class="nbc'+(ok?'':' no')+'" data-a="sjpick">'+(pr?'<span class="pb '+pr+'">'+pr+'</span>':'')+(ok?esc(sjTrail(sv)):'Sem assunto')+'</button>'})()+'<textarea class="sfi nti" data-s="t" rows="1" placeholder="Título" aria-label="Título da nota">'+esc(f.t)+'</textarea>'+(sl?'<div class="nsl">'+sl+'</div>':'')+
   '<div id="ed" class="ed" contenteditable="true" data-ph="Escreva ou cole o conteúdo aqui">'+sanitize(raw)+'</div><div class="note" id="nst">'+(f.id?'Salvo':'')+'</div>'+
@@ -951,8 +984,9 @@ function undo(){const R=S.rev;if(!R||!R.hist.length)return;const h=R.hist.pop();
 /* ---------- render ---------- */
 function render(){if(S.rev&&!S.rev.fin&&!S.sheet&&!document.querySelector('.sheet')&&document.querySelector('.rv .cst')){try{if(revPatch())return}catch(err){S.rev.full=0}}
   const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],fontes:['Notas',()=>Object.keys(D.src).length+' no total',viewFontes],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Dados',()=>'Desempenho',viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
-  const sc=document.querySelector('main')?document.querySelector('main').scrollTop:0,hs=document.querySelector('.sheet')?document.querySelector('.sheet').scrollTop:0,had=!!document.querySelector('.sheet');
-  document.getElementById('app').innerHTML='<header><div><div class="sub">'+T[1]()+'</div><h1>'+T[0]+'</h1></div>'+(t==='cartoes'?'<button class="ib" data-a="cnew" aria-label="Novo cartão">+</button>':t==='fontes'?'<button class="ib" data-a="snew" aria-label="Nova nota">+</button>':'')+'</header><main>'+T[2]()+'</main><nav class="tabs">'+['hoje','cartoes','fontes','dados','ajustes'].map(k=>'<button class="tab '+(t===k?'on':'')+'" data-a="tab" data-v="'+k+'" aria-label="'+k+'">'+ICON[k]+'</button>').join('')+'</nav>'+sheetHtml()+(S.rev?revHtml():'');
+  const sc=document.querySelector('main')?document.querySelector('main').scrollTop:0,hs=document.querySelector('.sheet')?document.querySelector('.sheet').scrollTop:0,had=!!document.querySelector('.sheet'),hg=!!document.querySelector('.gvp'),gs=document.getElementById('gvlist')?document.getElementById('gvlist').scrollTop:0;
+  document.getElementById('app').innerHTML='<header><div><div class="sub">'+T[1]()+'</div><h1>'+T[0]+'</h1></div>'+(t==='cartoes'?'<button class="ib" data-a="cnew" aria-label="Novo cartão">+</button>':t==='fontes'?'<span style="display:flex;gap:8px"><button class="ib" data-a="gvopen" aria-label="Assuntos" style="display:flex;align-items:center;justify-content:center">'+IC.fold+'</button><button class="ib" data-a="snew" aria-label="Nova nota">+</button></span>':'')+'</header><main>'+T[2]()+'</main><nav class="tabs">'+['hoje','cartoes','fontes','dados','ajustes'].map(k=>'<button class="tab '+(t===k?'on':'')+'" data-a="tab" data-v="'+k+'" aria-label="'+k+'">'+ICON[k]+'</button>').join('')+'</nav>'+sheetHtml()+gvHtml()+(S.rev?revHtml():'');
+  if(hg){const gp=document.querySelector('.gvp');if(gp){gp.style.animation='none';const gl=document.getElementById('gvlist');if(gl)gl.scrollTop=gs}}
   document.querySelector('main').scrollTop=sc;if(had)document.querySelectorAll('.sheet').forEach(e=>{e.style.animation='none';e.scrollTop=hs});
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   document.querySelectorAll('.nti').forEach(autoH);if(S.nfocus){S.nfocus=0;const nt=document.querySelector('.nti');if(nt)nt.focus()}
@@ -1003,6 +1037,7 @@ document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='rdcd'){S.rdc=i.value;return}
   if(i.id==='grn'){S.grn=i.value;return}
   if(i.id==='sjen'){if(S.sjE)S.sjE.n=i.value;return}
+  if(i.id==='gvq'){S.gvq=i.value;const l=document.getElementById('gvlist');if(l)l.innerHTML=gvBody();return}
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
   else if(i.classList&&i.classList.contains('cfi')&&S.cf){S.cf[i.dataset.f]=i.value;pvUpd()}
   else if(i.id==='cf_vh'&&S.cf){cfSync(i);pvUpd()}
@@ -1070,6 +1105,15 @@ document.addEventListener('click',e=>{
   else if(a==='impopen'){S.imp='';S.impMsg='';S.impSrc='';S.impPend=false;S.sheet={imp:1}}
   else if(a==='impfile'){document.getElementById('fimp').click();return}
   else if(a==='impgo'){const r=parseImport(S.imp);if(!r.out.length){S.impMsg=esc(r.err.slice(0,5).join(' '));}else{const x=applyImport(r.out,S.impSrc,S.impPend);S.impMsg=x.nw+' novo(s)'+(S.impPend&&x.nw?' (aguardando aprovação)':'')+', '+x.up+' atualizado(s), '+x.same+' sem mudança'+(r.err.length?'. '+r.err.length+' linha(s) ignorada(s): '+esc(r.err.slice(0,3).join(' ')):'')+'.';if(x.nw||x.up)S.imp=''}}
+  else if(a==='gvopen'){S.gv=1;S.gvq='';S.gvsel='';const x=gvx(),cs=S.sf&&S.sf.id&&D.src[S.sf.id],sv=S.sf&&S.sf.sj!==undefined?S.sf.sj:cs&&cs.sj;
+    if(sv&&sjOk(sv)){sjPath(sv).forEach(a=>{x[a.id]=1;gvSet(a.id,1)});S.gvsel=sv}else if(cs){x._=1;gvSet('_',1)}}
+  else if(a==='gvclose'){S.gv=0}
+  else if(a==='gvt'){const id=el.dataset.v,x=gvx(),on=!x[id];gvSet(id,on);S.gvsel=id==='_'?'':id}
+  else if(a==='gvclr'){S.gvsel=''}
+  else if(a==='gvn'){const s=D.src[el.dataset.i];if(!s)return;clearTimeout(S.ast);if(S.sf&&S.sheet&&S.sheet.src){if(saveSf(true)===null)return}openNote(s.id);S.gv=0}
+  else if(a==='gvnote'){clearTimeout(S.ast);if(S.sf&&S.sheet&&S.sheet.src){if(saveSf(true)===null)return}const sj=S.gvsel&&sjOk(S.gvsel)?S.gvsel:'';if(sj)gvSet(sj,1);S.sf={id:'',t:'',x:'',h:'',sj};S.sheet={src:1};S.nfocus=1;S.rdOpen=0;S.gv=0}
+  else if(a==='gvsubj'){const e=document.getElementById('gvin'),nm=(e?e.value:'').trim().slice(0,60);if(!nm){alert('Escreva o nome do assunto.');return}const pa=S.gvsel&&sjOk(S.gvsel)?S.gvsel:'',id=sjNewId();putSj({id,n:nm,pa,p:''});if(pa)gvSet(pa,1);S.gvsel=id}
+  else if(a==='gvedit'){const a0=sjGet(el.dataset.v);if(!a0)return;S.gvBack=1;S.gv=0;S.sjRet=S.sheet;S.sjE={id:a0.id,n:a0.n,p:a0.p||'',pa:a0.pa&&sjOk(a0.pa)?a0.pa:''};S.sheet={sje:1}}
   else if(a==='sjpick'){clearTimeout(S.ast);const id=saveSf();if(id===null)return;S.sjBack={src:1};S.sheet={sj:{m:'n'}}}
   else if(a==='sjflt'){S.sjBack=null;S.sheet={sj:{m:'f'}}}
   else if(a==='sjback'){S.sheet=S.sjBack||null}
@@ -1078,13 +1122,13 @@ document.addEventListener('click',e=>{
     if(m==='n'){S.sf.sj=id;const e0=S.sf.id&&D.src[S.sf.id];if(e0){const o=Object.assign({},e0);if(id)o.sj=id;else delete o.sj;putSrc(o)}S.sheet=S.sjBack||null}
     else{S.nsj=id;S.sheet=null}}
   else if(a==='sjedit'){const a0=sjGet(el.dataset.v);if(!a0)return;S.sjRet=S.sheet;S.sjE={id:a0.id,n:a0.n,p:a0.p||'',pa:a0.pa&&sjOk(a0.pa)?a0.pa:''};S.sheet={sje:1}}
-  else if(a==='sjeback'){S.sheet=S.sjRet||null}
+  else if(a==='sjeback'){sjRetGo()}
   else if(a==='sjpr'){const pe=document.getElementById('sjep');if(pe)S.sjE.pa=pe.value;S.sjE.p=el.dataset.v||''}
   else if(a==='sjsave'){const nm=(S.sjE.n||'').trim().slice(0,60);if(!nm){alert('Escreva o nome do assunto.');return}const pe=document.getElementById('sjep'),pa=pe&&sjOk(pe.value)&&!sjDesc(S.sjE.id).has(pe.value)?pe.value:'';
-    putSj(Object.assign({},sjGet(S.sjE.id),{n:nm,pa,p:S.sjE.p||''}));S.sheet=S.sjRet||null}
-  else if(a==='sjdel'){const a0=sjGet(S.sjE.id);if(!a0)return;if(!confirm('Excluir o assunto «'+a0.n+'»? As notas dele não são apagadas.'))return;const id=a0.id,pa=a0.pa&&sjOk(a0.pa)?a0.pa:'';delSj(id);if(S.nsj===id)S.nsj=pa;if(S.sf&&S.sf.sj===id)S.sf.sj=pa;S.sheet=S.sjRet||null}
+    putSj(Object.assign({},sjGet(S.sjE.id),{n:nm,pa,p:S.sjE.p||''}));sjRetGo()}
+  else if(a==='sjdel'){const a0=sjGet(S.sjE.id);if(!a0)return;if(!confirm('Excluir o assunto «'+a0.n+'»? As notas dele não são apagadas.'))return;const id=a0.id,pa=a0.pa&&sjOk(a0.pa)?a0.pa:'';delSj(id);if(S.nsj===id)S.nsj=pa;if(S.sf&&S.sf.sj===id)S.sf.sj=pa;if(S.gvsel===id)S.gvsel='';sjRetGo()}
   else if(a==='snew'){S.sf={id:'',t:'',x:'',h:'',sj:S.nsj&&sjOk(S.nsj)?S.nsj:''};S.sheet={src:1};S.nfocus=1;S.rdOpen=0}
-  else if(a==='sedit'){const s=D.src[el.dataset.i];if(s){S.sf={id:s.id,t:s.t,x:s.x||'',h:s.h};S.sheet={src:1};const r0=rdGet(s.id);S.rdOpen=r0&&!r0.x&&r0.due<=TODAY()?1:0}}
+  else if(a==='sedit'){openNote(el.dataset.i)}
   else if(a==='spin'){clearTimeout(S.ast);const id=saveSf();if(id)putPin(id,!pinGet(id))}
   else if(a==='ssave'){clearTimeout(S.ast);const id=saveSf();if(id===null)return;S.sf=null;S.sheet=null}
   else if(a==='sfile'){document.getElementById('fsrc').click();return}
