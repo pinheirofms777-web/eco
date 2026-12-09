@@ -300,6 +300,20 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .smr div{flex:1;min-width:0}.smr b{display:block;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.smr small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .ed .wl{color:#5B8CFF;cursor:pointer;-webkit-user-select:none;user-select:none}.ed .wl.x{color:#8E93A0;text-decoration:underline dotted}
 .fp .nvb{font-size:24px;line-height:1;font-weight:300}.fp button:disabled{opacity:.25}
+.kp>div[data-a]{cursor:pointer}.kp>div[data-a]:active{background:var(--sel)}.kp small{display:block;font-size:11px;color:#E0A458;margin-top:2px}
+.hjr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.hjr:active{background:var(--sel)}
+.hjr b{font-weight:500;font-size:15px;line-height:1.35}.hjr small{display:block;color:var(--mut);font-size:12px;margin-top:3px}.hjr i{font-style:normal;font-size:12px;color:#E0A458;white-space:nowrap}
+.hb{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0 14px}
+.hbt{display:flex;justify-content:space-between;align-items:baseline}.hbt b{font:600 20px 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.02em}.hbt span{font-size:12px;color:var(--mut)}
+.hbb{display:flex;gap:4px;height:8px;margin-top:10px}.hbb i{display:block;border-radius:4px;min-width:6px;background:var(--ac)}.hbb i.n{opacity:.55}.hbb i.r{background:var(--grab);opacity:1}
+.hbl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--m2)}.hbl span{cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 0}
+.dt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}.dt.n{background:var(--ac);opacity:.55}.dt.r{background:var(--mut)}
+.hbn{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.hbn small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}.hbn small em{font-style:normal;color:#E0A458}
+.hbn p{font-family:'Literata',Georgia,serif;font-size:18px;line-height:1.4;margin:8px 0 0}
+.hb .btn{margin-top:14px}
+.hjr .dt{margin-top:7px}.hjr>div{flex:1;min-width:0}
+.hdp{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:18px 0 0}
+.hva{display:block;width:100%;text-align:left;color:var(--ac);font-size:14px;padding:12px 0 4px}
 </style>
 </head>
 <body>
@@ -310,7 +324,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v45',ROLL=4;
+const VER='v46',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -859,7 +873,7 @@ function delSec(){const a=liveRevs(null).length;if(!a)return'';const h=liveRevs(
 const srcCards=id=>cardsArr().filter(c=>c.src===id);
 function itemInfo(it){const c=cardOfItem(it);if(!c)return null;let p=(c.ty==='c'?String(c.f).replace(/\{\{c\d+::[\s\S]*?\}\}/g,'[...]'):c.f).replace(/\s+/g,' ').trim();if(p.length>90)p=p.slice(0,90)+'...';const s=c.src&&D.src[c.src];return{p,s:s?s.t:''}}
 function nextBlock(q,t){const tot=q.due.length+q.nw.length;let lab,det,it;
-  if(tot){it=q.due[0]||q.nw[0];lab='Agora';det=tot+(tot>1?' itens':' item')+' ('+q.due.length+' vencido'+(q.due.length===1?'':'s')+', '+q.nw.length+' novo'+(q.nw.length===1?'':'s')+')'}
+  if(tot){it=q.due[0]||q.nw[0];lab='Agora';det=tot+(tot>1?' itens':' item')+' ('+q.due.length+' de hoje, '+q.nw.length+' novo'+(q.nw.length===1?'':'s')+')'}
   else{const st=getST().items;let nx=null,n=0,first=null;cardsArr().forEach(c=>itemsOf(c).forEach(i=>{const s=st[i];if(!s||s.due<=t)return;if(nx===null||s.due<nx){nx=s.due;n=1;first=i}else if(s.due===nx)n++}));
     if(nx===null)return'';const d=dnum(nx)-dnum(t);lab=d===1?'Amanhã':'Em '+d+' dias';det=n+(n>1?' itens':' item')+' · '+WD[new Date(dnum(nx)*864e5).getUTCDay()].toLowerCase()+', '+dfmt(nx);it=first}
   const inf=itemInfo(it);
@@ -916,6 +930,19 @@ function pendSheet(){const a=cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.p
 function dueOnDay(k){const its=getST().items,t=TODAY(),x0=dnum(k)-dnum(t),r=[];
   cardsArr().forEach(c=>{let n=0;itemsOf(c).forEach(it=>{const s=its[it];if(!s)return;const x=dnum(s.due)-dnum(t);if(x0<=0?x<=0:x===x0)n++});if(n)r.push({c,n})});
   return r}
+function hjRow(x,dot){const t=TODAY(),st=getST().items;let a,id,p,sb,ov=0,k=x.k;
+  if(k==='r'){const r=x.r,n=D.src[r.id];if(!n)return'';a='rdopen';id=r.id;p=n.t||'(sem título)';sb=(r.n?r.n+'ª releitura':'Primeira leitura')+' · ~'+rdMin(r)+' min'+(x.out?' · fora do orçamento de hoje':'');ov=dnum(t)-dnum(r.due);if(ov>0)ov='atrasada '+ov+' d';else ov=''}
+  else{const c=cardOfItem(x.it),inf=itemInfo(x.it);if(!c||!inf)return'';a='cedit';id=c.id;p=inf.p;sb=(inf.s?inf.s:'sem nota')+(k==='n'?' · novo':'');const s0=st[x.it];ov=s0?dnum(t)-dnum(s0.due):0;ov=ov>0?'atrasado '+ov+' d':''}
+  return'<div class="hjr" data-a="'+a+'" data-i="'+id+'">'+(dot?'<span class="dt '+k+'"></span>':'')+'<div><b>'+esc(p)+'</b><small>'+esc(sb)+'</small></div>'+(ov?'<i>'+ov+'</i>':'')+'</div>'}
+function hjAll(q){const o=[];q.due.forEach(it=>o.push({k:'d',it}));q.nw.forEach(it=>o.push({k:'n',it}));rdDue().forEach(r=>o.push({k:'r',r,out:!!(q.bud&&q.bud.rd.some(y=>y.r.id===r.id&&!y.ok))}));return o}
+function hjlSheet(v){const q=queue();let ttl,rows,empty;
+  if(v==='a'){const al=hjAll(q);ttl='Hoje · '+al.length;empty='Nada para hoje.';rows=al.map(x=>hjRow(x,1))}
+  else if(v==='r'){const rd=rdDue();ttl='Leituras · '+rd.length;empty='Nenhuma leitura para hoje.';rows=hjAll(q).filter(x=>x.k==='r').map(x=>hjRow(x))}
+  else{const its=v==='n'?q.nw:q.due;ttl=(v==='n'?'Novas · ':'Para hoje · ')+its.length;empty=v==='n'?'Nenhum cartão novo entra hoje.':'Nada para hoje.';rows=its.map(it=>hjRow({k:v,it}))}
+  rows=rows.filter(Boolean);
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+ttl+'</b><span style="width:50px"></span></div>'+
+  (rows.join('')||'<div class="empty" style="padding:30px 0">'+empty+'</div>')+
+  (v!=='r'&&rows.length?'<div class="note">Toque num item para ver ou editar. Para estudar, use Revisar na tela Hoje.</div>':'')+'</div></div>'}
 function daySheet(k){const t=TODAY(),r=dueOnDay(k),tot=r.reduce((a,x)=>a+x.n,0),d0=dnum(k)===dnum(t),dd=new Date(dnum(k)*864e5);
   const ttl=d0?'Hoje e vencidas':WD[dd.getUTCDay()]+', '+dfmt(k);
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+ttl+'</b><span style="width:50px"></span></div>'+
@@ -925,18 +952,26 @@ function daySheet(k){const t=TODAY(),r=dueOnDay(k),tot=r.reduce((a,x)=>a+x.n,0),
 function viewHoje(){const cs=cardsArr();
   if(!cs.length&&!rdDue().length&&!acNext())return'<div class="empty">Nenhum cartão ainda.<br>Crie um ou importe um arquivo para começar.</div><button class="btn" data-a="cnew">Novo cartão</button><button class="btn s" data-a="impopen">Importar cartões</button>';
   const q=queue(),s=stats(),nd=q.due.length,nn=q.nw.length,tot=nd+nn,t=TODAY();
-  let h=nextBlock(q,t)+'<div class="kp"><div><b>'+nd+'</b><span>Vencidas</span></div><div><b>'+nn+'</b><span>Novas</span></div><div><b>'+s.today+'</b><span>Feitas hoje</span></div></div>';
-  if(tot)h+='<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' itens':' item')+'</button>';
-  else{h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário ou do orçamento.':'')+'</div>'}
+  const st0=getST().items,late=q.due.filter(it=>st0[it]&&st0[it].due<t).length,rd=rdDue();
+  const al=hjAll(q),N=al.length,tm=tmGet(),mn=Math.round((nd*tm.r+nn*tm.n)/60+rd.reduce((a,r)=>a+rdMin(r),0));
+  let h='';
+  if(N){const f=tot?al[0]:null,inf=f?itemInfo(f.it):null,s0=f?st0[f.it]:null,ov=s0?dnum(t)-dnum(s0.due):0,sh=al.slice(tot?1:0),show=sh.slice(0,4);
+    h+='<div class="hb"><div class="hbt"><b>'+N+(N>1?' itens':' item')+(mn>0?' · ~'+mn+' min':'')+'</b><span>'+s.today+(s.today===1?' feito':' feitos')+'</span></div>'+
+    '<div class="hbb">'+(nd?'<i style="flex:'+nd+'"></i>':'')+(nn?'<i class="n" style="flex:'+nn+'"></i>':'')+(rd.length?'<i class="r" style="flex:'+rd.length+'"></i>':'')+'</div>'+
+    '<div class="hbl">'+(nd?'<span data-a="hjl" data-v="d"><i class="dt"></i>'+nd+' de hoje'+(late?' ('+late+(late>1?' atrasadas':' atrasada')+')':'')+'</span>':'')+(nn?'<span data-a="hjl" data-v="n"><i class="dt n"></i>'+nn+(nn>1?' novos':' novo')+'</span>':'')+(rd.length?'<span data-a="hjl" data-v="r"><i class="dt r"></i>'+rd.length+(rd.length>1?' leituras':' leitura')+'</span>':'')+'</div>'+
+    (inf?'<div class="hbn"><small>Próximo'+(inf.s?' · '+esc(inf.s):'')+(ov>0?' · <em>atrasado '+ov+' d</em>':'')+'</small><p>'+esc(inf.p)+'</p></div>':'')+
+    (tot?'<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' cartões':' cartão')+'</button>':'')+'</div>';
+    if(show.length)h+='<div class="hdp">'+(tot?'Depois':'Hoje')+'</div>'+show.map(x=>hjRow(x,1)).join('')+(sh.length?'<button class="hva" data-a="hjl" data-v="a">Ver todos os '+N+' ›</button>':'');
+  }else h+=nextBlock(q,t);
+  if(!tot){h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário ou do orçamento.':'')+'</div>'}
   if(freeItems('').length)h+='<button class="btn s" data-a="frev" data-v="">Revisão livre aleatória (não conta)</button>';
-  if(s.streak)h+='<div class="note">Sequência: '+s.streak+' dia'+(s.streak>1?'s':'')+' com revisão.</div>';
+  if(s.streak)h+='<div class="note">Sequência de '+s.streak+' dia'+(s.streak>1?'s':'')+' com revisão.</div>';
   const nxa=acNext();if(nxa)h+='<div class="sr" data-a="acopen"><span>Próximo do acervo<small>'+esc(notePr(nxa)+' · '+nxa.t)+'</small></span><span>›</span></div>';
   const np=cs.filter(c=>c.pd).length;if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
   const ndr=cs.filter(isDraft).length;if(ndr)h+='<div class="sr" data-a="cdrgo"><span>Perguntas sem resposta</span><span>'+ndr+' ›</span></div>';
-  if(q.bud){const b=q.bud,tm=tmGet(),r1=n=>Math.max(0,Math.round(n));h+='<div class="rdp"><div class="cm" style="font-size:13px;color:var(--txt);margin:0 0 4px">Orçamento de hoje: '+b.bm+' min · já gastos ~'+r1(b.sp)+' min</div><div class="cm">Vencidas ~'+r1(b.dueMin)+' min · leituras ~'+r1(b.rdMn)+' min · novos '+q.nw.length+' (~'+r1(q.nw.length*tm.n/60)+' min)</div>'+(b.over?'<div class="cm" style="color:var(--txt);margin-top:4px">As revisões vencidas já passam do orçamento: novos e leituras ficam para outro dia.</div>':'')+'</div>'}
-  const rd=rdDue();if(rd.length)h+='<div class="hd">Leituras de hoje</div>'+rd.map(r=>{const n=D.src[r.id],ov=dnum(TODAY())-dnum(r.due);return'<div class="sr" data-a="rdopen" data-i="'+r.id+'"><span>'+esc(n.t||'(sem título)')+'<small>'+(r.n?r.n+' leitura(s)':'Primeira leitura')+' · ~'+rdMin(r)+' min'+(ov>0?' · atrasada '+ov+' d':'')+(q.bud&&q.bud.rd.some(x=>x.r.id===r.id&&!x.ok)?' · fora do orçamento de hoje':'')+'</small></span><span>›</span></div>'}).join('');
-  const mx=Math.max(1,...s.fc);
-  h+='<div class="hd">Próximos 30 dias</div><div class="fcs"><div class="fcr">'+s.fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
+  if(q.bud){const b=q.bud,tm=tmGet(),r1=n=>Math.max(0,Math.round(n));h+='<div class="rdp"><div class="cm" style="font-size:13px;color:var(--txt);margin:0 0 4px">Orçamento de hoje: '+b.bm+' min · já gastos ~'+r1(b.sp)+' min</div><div class="cm">Para hoje ~'+r1(b.dueMin)+' min · leituras ~'+r1(b.rdMn)+' min · novos '+q.nw.length+' (~'+r1(q.nw.length*tm.n/60)+' min)</div>'+(b.over?'<div class="cm" style="color:var(--txt);margin-top:4px">As revisões vencidas já passam do orçamento: novos e leituras ficam para outro dia.</div>':'')+'</div>'}
+  const fc=s.fc.slice();fc[0]=nd;const mx=Math.max(1,...fc);
+  h+='<div class="hd">Próximos 30 dias</div><div class="fcs"><div class="fcr">'+fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
     return'<div class="fd'+(i===0?' t':'')+(n?'':' z')+(wd===0||wd===6?' we':'')+'" '+(n?'data-a="dayopen" data-k="'+k+'"':'')+'><span>'+(n||'')+'</span><i style="height:'+Math.max(3,Math.round(n*64/mx))+'px"></i><b>'+dm+'</b><small>'+(i===0?'hoje':(dm===1||i===0?MS[dt.getUTCMonth()]:WDS[wd]))+'</small></div>'}).join('')+'</div></div><div class="note" style="padding-top:4px">Toque num dia para ver os cartões. Arraste para o lado para ver mais dias.</div>'+rdStrip(t);
   return h}
 const dkOk=k=>!!k&&(k[0]==='u'||k[0]==='t'||(k[0]==='s'&&!!D.src[k.slice(2)]));
@@ -1139,7 +1174,7 @@ function render(){if(S.rev&&!S.rev.fin&&!S.sheet&&!document.querySelector('.shee
   document.querySelectorAll('.nti').forEach(autoH);if(S.nfocus){S.nfocus=0;const nt=document.querySelector('.nti');if(nt)nt.focus()}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
   lkHide();hlLinks();S.stale=0;revPost()}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();if(sh.es)return esSheet();if(sh.sj)return sjSheet();if(sh.sje)return sjeSheet();if(sh.sjm)return sjmSheet();if(sh.mv)return mvSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.hjl)return hjlSheet(sh.hjl);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();if(sh.es)return esSheet();if(sh.sj)return sjSheet();if(sh.sje)return sjeSheet();if(sh.sjm)return sjmSheet();if(sh.mv)return mvSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',vh:'',st:[],fw:false,nx:0,tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vh0=f.vh!=null?sanitize(f.vh):'',vt=(f.vh!=null?htmlToText(vh0):f.v).trim(),vh=vt&&/<(b|i|u|s|span|ul|ol|h\d|blockquote)[ >]/i.test(vh0)?vh0:'';
@@ -1333,7 +1368,8 @@ document.addEventListener('click',e=>{
   else if(a==='rdok'||a==='rdtm'||a==='rdend'){rdAct(a.slice(2))}
   else if(a==='rdin'){rdAct('ok',+el.dataset.v)}
   else if(a==='rdcu'){const v=String(S.rdc||'').trim(),d=/^\d+$/.test(v)?+v:0;if(d>=1&&d<=3650)rdAct('ok',d);else{S.rdm='Informe um número inteiro de 1 a 3650 dias.';render()}}
-  else if(a==='dayopen'){S.sheet={day:el.dataset.k}}
+  else if(a==='dayopen'){S.sheet=el.dataset.k===TODAY()?{hjl:'d'}:{day:el.dataset.k}}
+  else if(a==='hjl'){S.sheet={hjl:el.dataset.v}}
   else if(a==='rdday'){S.sheet={rday:el.dataset.k}}
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
   else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
