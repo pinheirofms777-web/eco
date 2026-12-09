@@ -296,6 +296,8 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .abx{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--sel);color:var(--txt);font-size:16px;line-height:1;cursor:pointer}
 .abf{padding-top:12px}.abf .btn{margin:0}
 .abn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border:1.5px solid currentColor;border-radius:5px;font-size:11px;font-weight:700;padding:0 2px;box-sizing:border-box}
+.smr{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.smr i{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--mut);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;color:#fff}.smr.on i{background:var(--ac);border-color:var(--ac)}
+.smr div{flex:1;min-width:0}.smr b{display:block;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.smr small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -306,7 +308,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v42',ROLL=4;
+const VER='v43',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -386,12 +388,20 @@ function sjSheet(){const m=S.sheet.sj.m,cur=m==='n'?(S.sf&&S.sf.sj!==undefined?S
   none+fl.map(x=>row(x.a.id,x.a.n,x.d,sjCnt(x.a.id),x.a.p||'',cur===x.a.id)).join('')+
   '<div class="sub" style="margin-top:18px">Novo assunto</div><input type="text" id="sjn" maxlength="60" autocomplete="off" placeholder="Nome do assunto"><select id="sjnp" style="margin-top:8px"><option value="">Na raiz (sem assunto pai)</option>'+fl.map(x=>'<option value="'+esc(x.a.id)+'">'+'— '.repeat(x.d)+esc(x.a.n)+'</option>').join('')+'</select><button class="btn" data-a="sjnew">Criar assunto</button>'+
   '<div class="note">Assuntos funcionam como pastas: um assunto pode ficar dentro de outro (Nutrição › Bioquímica). A prioridade A, B ou C vale para o assunto e para os de dentro dele.</div></div></div>'}
+function sjmList(){const id=S.sjm,q=lkKey(S.sjmq||'');let a=Object.values(D.src).filter(s=>!q||lkKey((s.t||'')+' '+(s.x||'').slice(0,300)).includes(q));
+  a.sort((x,y)=>((y.sj===id?1:0)-(x.sj===id?1:0))||(y.ed||y.cr||0)-(x.ed||x.cr||0));
+  return a.slice(0,200).map(s=>{const on=s.sj===id,o=s.sj&&sjOk(s.sj)&&!on?sjTrail(s.sj):'';return'<div class="smr'+(on?' on':'')+'" data-a="sjmt" data-i="'+s.id+'"><i>'+(on?'✓':'')+'</i><div><b>'+esc(s.t||'(sem título)')+'</b><small>'+(on?'Neste assunto':o?'Hoje em: '+esc(o):'Sem assunto')+'</small></div></div>'}).join('')||'<div class="empty" style="padding:24px 0">Nenhuma nota.</div>'}
+function sjmSheet(){const a=sjGet(S.sjm);if(!a)return'';const n=Object.values(D.src).filter(s=>s.sj===a.id).length;
+  return'<div class="shade" data-a="sjmback"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="sjmback">Voltar</button><b>Notas em '+esc(a.n)+'</b><span style="width:50px"></span></div>'+
+  '<div class="note" style="padding-top:0">Toque para colocar ou tirar a nota deste assunto. '+n+(n===1?' nota marcada.':' notas marcadas.')+' Uma nota fica em um assunto só: marcar aqui tira do anterior.</div>'+
+  '<input type="search" id="sjmq" placeholder="Buscar nota" value="'+esc(S.sjmq||'')+'" autocapitalize="off"><div id="sjml">'+sjmList()+'</div></div></div>'}
 function sjeSheet(){const e=S.sjE;if(!e)return'';const a=sjGet(e.id);if(!a)return'';const skip=sjDesc(e.id),fl=sjFlat(skip);
   return'<div class="shade" data-a="sjeback"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="sjeback">Cancelar</button><b>Editar assunto</b><button class="lnk" data-a="sjsave">Salvar</button></div>'+
   '<div class="sub">Nome</div><input type="text" id="sjen" maxlength="60" autocomplete="off" value="'+esc(e.n)+'">'+
   '<div class="sub" style="margin-top:14px">Dentro de</div><select id="sjep"><option value="">Raiz (sem assunto pai)</option>'+fl.map(x=>'<option value="'+esc(x.a.id)+'"'+(e.pa===x.a.id?' selected':'')+'>'+'— '.repeat(x.d)+esc(x.a.n)+'</option>').join('')+'</select>'+
   '<div class="sub" style="margin-top:14px">Prioridade</div><div class="tg">'+[['','Nenhuma'],['A','A'],['B','B'],['C','C']].map(([v,l])=>'<div class="opt '+(e.p===v?'on':'')+'" data-a="sjpr" data-v="'+v+'">'+l+'</div>').join('')+'</div>'+
   '<div class="note" style="padding:8px 0">A: '+AP.A+' · B: '+AP.B+' · C: '+AP.C+'. Sem prioridade, o assunto herda a do assunto de fora.</div>'+
+  '<button class="btn s" data-a="sjmopen">Escolher notas deste assunto ('+Object.values(D.src).filter(s=>s.sj===e.id).length+')</button>'+
   '<button class="btn d" data-a="sjdel">Excluir assunto</button><div class="note">Excluir não apaga notas: elas passam para o assunto de fora (ou ficam sem assunto).</div></div></div>'}
 /* ---------- links entre notas [[Título]] (v40) ---------- */
 const LKRE=/\[\[([^\[\]\n]{1,80})\]\]/g;
@@ -879,7 +889,7 @@ function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p
   let sl='';if(r&&!r.x){const dd=dnum(r.due)-dnum(TODAY()),d2=new Date(dnum(r.due)*864e5);sl+='<span class="chp'+(dd<=3?' a':'')+'">Releitura '+(dd<0?'atrasada':dd===0?'hoje':dd===1?'amanhã':WDS[d2.getUTCDay()]+' '+dfmt(r.due).slice(0,5))+'</span>'}
   if(S.nvNew&&S.nvNew===f.id&&e&&!(e.x||'').trim())sl+='<span class="chp g">nota nova</span>';if(ok)sl+='<span class="chp g">'+ok+(ok>1?' cartões':' cartão')+'</span>';if(p)sl+='<span class="chp">'+p+(p>1?' pendentes':' pendente')+'</span>';
   const mi=(a,t,c)=>'<div class="mi'+(c?' '+c:'')+'" data-a="'+a+'">'+t+'</div>';
-  const menu=(f.id?mi('spin',pinGet(f.id)?'Desafixar nota':'Fixar nota')+mi('esopen',e&&e.es?'Estudo da nota: '+AE[e.es]:'Acompanhar no acervo (a estudar)')+mi('scopy','Copiar texto (para me enviar)')+mi('simp','Importar cartões para esta nota')+(p?mi('spend','Aprovar cartões pendentes ('+p+')'):'')+(n.length?mi('sfilter','Ver os '+n.length+' cartões'):'')+mi('sdeck','Baralho dos cartões: '+esc(grpName(dkOk(e.dk)?e.dk:'s:'+f.id))):'')+mi('sfile','Adicionar arquivo .md, .txt ou .pdf')+(f.id?mi('sdel','Excluir nota','d'):'');
+  const menu=(f.id?mi('spin',pinGet(f.id)?'Desafixar nota':'Fixar nota')+mi('sjpick','Mover para assunto…')+mi('esopen',e&&e.es?'Estudo da nota: '+AE[e.es]:'Acompanhar no acervo (a estudar)')+mi('scopy','Copiar texto (para me enviar)')+mi('simp','Importar cartões para esta nota')+(p?mi('spend','Aprovar cartões pendentes ('+p+')'):'')+(n.length?mi('sfilter','Ver os '+n.length+' cartões'):'')+mi('sdeck','Baralho dos cartões: '+esc(grpName(dkOk(e.dk)?e.dk:'s:'+f.id))):'')+mi('sfile','Adicionar arquivo .md, .txt ou .pdf')+(f.id?mi('sdel','Excluir nota','d'):'');
   return'<div class="shade" data-a="close"><div class="sheet tall nsh" data-stop><div class="nb"><button class="cir" data-a="close" aria-label="Voltar">'+IC.back+'</button><div class="nbr"><button class="cir" data-a="gvopen" aria-label="Assuntos">'+IC.fold+'</button>'+abBtn()+'<button class="cir" data-cmd="undo" aria-label="Desfazer">'+IC.undo+'</button><button class="cir" data-nm aria-label="Mais">'+IC.dots+'</button><button class="cir ac" data-a="ssave" aria-label="Concluir">'+IC.chk+'</button></div></div>'+
   nvHtml()+'<div id="nmenu" class="nmenu" style="display:none">'+menu+'</div>'+
   '<div class="ndt">'+dstr+'</div>'+(()=>{const sv=f.sj!==undefined?f.sj:(e&&e.sj)||'',ok=sv&&sjOk(sv),pr=ok?sjPr(sv):'';return'<button class="nbc'+(ok?'':' no')+'" data-a="sjpick">'+(pr?'<span class="pb '+pr+'">'+pr+'</span>':'')+(ok?esc(sjTrail(sv)):'Sem assunto')+'</button>'+(e&&e.es?'<button class="nbc" data-a="esopen" style="margin-top:0;color:var(--m2)">'+AE[e.es]+(e.pr?' · '+e.pr:'')+'</button>':'')})()+'<textarea class="sfi nti" data-s="t" rows="1" placeholder="Título" aria-label="Título da nota">'+esc(f.t)+'</textarea>'+(sl?'<div class="nsl">'+sl+'</div>':'')+
@@ -1115,7 +1125,7 @@ function render(){if(S.rev&&!S.rev.fin&&!S.sheet&&!document.querySelector('.shee
   document.querySelectorAll('.nti').forEach(autoH);if(S.nfocus){S.nfocus=0;const nt=document.querySelector('.nti');if(nt)nt.focus()}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
   lkHide();hlLinks();S.stale=0;revPost()}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();if(sh.es)return esSheet();if(sh.sj)return sjSheet();if(sh.sje)return sjeSheet();if(sh.mv)return mvSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();if(sh.es)return esSheet();if(sh.sj)return sjSheet();if(sh.sje)return sjeSheet();if(sh.sjm)return sjmSheet();if(sh.mv)return mvSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',vh:'',st:[],fw:false,nx:0,tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vh0=f.vh!=null?sanitize(f.vh):'',vt=(f.vh!=null?htmlToText(vh0):f.v).trim(),vh=vt&&/<(b|i|u|s|span|ul|ol|h\d|blockquote)[ >]/i.test(vh0)?vh0:'';
@@ -1160,6 +1170,7 @@ document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='rdcd'){S.rdc=i.value;return}
   if(i.id==='grn'){S.grn=i.value;return}
   if(i.id==='sjen'){if(S.sjE)S.sjE.n=i.value;return}
+  if(i.id==='sjmq'){S.sjmq=i.value;const l=document.getElementById('sjml');if(l)l.innerHTML=sjmList();return}
   if(i.id==='gvq'){S.gvq=i.value;const l=document.getElementById('gvlist');if(l)l.innerHTML=gvBody();return}
   if(i.id==='q'){S.q=i.value;const l=document.getElementById('clist');if(l)l.innerHTML=listCards()}
   else if(i.classList&&i.classList.contains('cfi')&&S.cf){S.cf[i.dataset.f]=i.value;pvUpd()}
@@ -1260,6 +1271,9 @@ document.addEventListener('click',e=>{
     else{S.nsj=id;S.sheet=null}}
   else if(a==='sjedit'){const a0=sjGet(el.dataset.v);if(!a0)return;S.sjRet=S.sheet;S.sjE={id:a0.id,n:a0.n,p:a0.p||'',pa:a0.pa&&sjOk(a0.pa)?a0.pa:''};S.sheet={sje:1}}
   else if(a==='sjeback'){sjRetGo()}
+  else if(a==='sjmopen'){const pe=document.getElementById('sjep');if(pe&&S.sjE)S.sjE.pa=pe.value;clearTimeout(S.ast);if(S.sf&&S.sf.dirty&&S.sjRet&&S.sjRet.src){if(saveSf(true)===null)return}S.sjm=S.sjE.id;S.sjmq='';S.sheet={sjm:1}}
+  else if(a==='sjmback'){S.sheet={sje:1}}
+  else if(a==='sjmt'){const s=D.src[el.dataset.i],id=S.sjm;if(!s||!sjOk(id))return;const o=Object.assign({},s);if(s.sj===id)delete o.sj;else o.sj=id;putSrc(o);if(S.sf&&S.sf.id===s.id)S.sf.sj=o.sj||'';const l=document.getElementById('sjml'),sc=l?l.parentElement.scrollTop:0;if(l){l.innerHTML=sjmList();l.parentElement.scrollTop=sc;const b=document.querySelector('.sheet .note');if(b){const n=Object.values(D.src).filter(x=>x.sj===id).length;b.textContent='Toque para colocar ou tirar a nota deste assunto. '+n+(n===1?' nota marcada.':' notas marcadas.')+' Uma nota fica em um assunto só: marcar aqui tira do anterior.'}}return}
   else if(a==='sjpr'){const pe=document.getElementById('sjep');if(pe)S.sjE.pa=pe.value;S.sjE.p=el.dataset.v||''}
   else if(a==='sjsave'){const nm=(S.sjE.n||'').trim().slice(0,60);if(!nm){alert('Escreva o nome do assunto.');return}const pe=document.getElementById('sjep'),pa=pe&&sjOk(pe.value)&&!sjDesc(S.sjE.id).has(pe.value)?pe.value:'';
     putSj(Object.assign({},sjGet(S.sjE.id),{n:nm,pa,p:S.sjE.p||''}));sjRetGo()}
