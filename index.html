@@ -231,11 +231,12 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .nbh i,.nbt i{flex:none;font-style:normal;font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 .nbm{flex:1;display:flex;align-items:center;justify-content:center;min-height:84px}.nbz{font-size:12px;color:var(--mut)}
 .nbi{font-size:12px;color:var(--mut);line-height:1.45}.nbi b{font-weight:500;color:var(--txt)}.nbi em{font-style:normal;color:var(--ac)}
-svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height:auto;aspect-ratio:340/230}
+svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height:auto;aspect-ratio:340/320;overflow:hidden}
 .nbg line{stroke:var(--ac);stroke-opacity:.35;stroke-width:1}.nbg.big line{stroke-width:1.4}
 .nbg .nbd{fill:var(--ac);fill-opacity:.85}.nbg .nbs{fill:none;stroke:var(--mut);stroke-width:1.2}
 .nbg text{font-size:10px;fill:var(--m2);text-anchor:middle;font-family:Inter,sans-serif;pointer-events:none}.nbg text.s{fill:var(--mut)}
-.nbg.big circle{cursor:pointer}
+.nbg.big{display:block;width:100%;height:auto;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.nbg.big circle{cursor:pointer}.nbg .nbs{fill:var(--panel)}.nbg.big text{font-size:calc(10px*var(--k,1));stroke:var(--panel);stroke-width:calc(3px*var(--k,1));paint-order:stroke;stroke-linejoin:round}.nbg.nbnl text{display:none}.nbg.big line{vector-effect:non-scaling-stroke}
+.nbbig{position:relative}.nbc{position:absolute;top:10px;right:10px;display:flex;gap:6px}.nbc button{min-width:34px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--m2);font-size:16px;line-height:1}.nbc button:last-child{font-size:13px}
 .nbb{margin-top:12px}.nbb .lnk{color:var(--ac);font-size:15px;padding:6px 0}
 .nbt{display:flex;align-items:center;gap:10px;margin:2px 2px 0}.nbt b{font-family:'Inter Tight','Inter',sans-serif;font-size:24px;font-weight:700}
 .nbbig{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
@@ -365,7 +366,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v51',ROLL=4;
+const VER='v52',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -944,25 +945,66 @@ function nbLayout(ids,E,w,h){const key=w+'x'+h+':'+ids.join(',')+'/'+E.map(e=>e.
     P.forEach(q=>{q[0]=w/2+(q[0]-(x0+x1)/2)*Math.min(sx,k*1.4);q[1]=h/2+(q[1]-(y0+y1)/2)*Math.min(sy,k)})}
   if(NBL.size>200)NBL.clear();NBL.set(key,P);return P}
 function nbNotes(id){return Object.values(D.src).filter(s=>id===SJ0?!(s.sj&&sjOk(s.sj)):(s.sj&&sjDesc(id).has(s.sj)))}
+const NBP=(()=>{try{return JSON.parse(localStorage.getItem('eco.nvp')||'{}')||{}}catch(e){return{}}})();
+let NBV=null;
+const nbV=()=>{if(!NBV||NBV.sid!==S.nsj)NBV={sid:S.nsj,x:0,y:0,k:1};return NBV};
+const nbT=v=>'translate('+v.x.toFixed(1)+' '+v.y.toFixed(1)+') scale('+v.k.toFixed(3)+')';
 function nbSvg(notes,G,w,h,big){const set=new Set(notes.map(s=>s.id)),E=G.E.filter(([a,b])=>set.has(a)&&set.has(b)),deg=new Map();E.forEach(([a,b])=>{deg.set(a,(deg.get(a)||0)+1);deg.set(b,(deg.get(b)||0)+1)});
   const solo=notes.filter(s=>!G.any.has(s.id)),lk=notes.filter(s=>G.any.has(s.id)).sort((a,b)=>((G.cit.get(b.id)||0)+(deg.get(b.id)||0))-((G.cit.get(a.id)||0)+(deg.get(a.id)||0)));
-  const cap=big?40:14,shown=lk.slice(0,cap),sh=new Set(shown.map(s=>s.id)),E2=E.filter(([a,b])=>sh.has(a)&&sh.has(b)),so=solo.slice(0,big?16:6),ids=shown.map(s=>s.id).concat(so.map(s=>s.id)).sort();
+  const cap=big?150:14,shown=lk.slice(0,cap),sh=new Set(shown.map(s=>s.id)),E2=E.filter(([a,b])=>sh.has(a)&&sh.has(b)),so=solo.slice(0,big?100:6),ids=shown.map(s=>s.id).concat(so.map(s=>s.id)).sort();
   if(!ids.length)return{svg:'',E:E.length,solo:solo.length};
-  const P=nbLayout(ids,E2,w,h),pi=new Map(ids.map((id,i)=>[id,P[i]]));
-  let g=E2.map(([a,b])=>{const p=pi.get(a),q=pi.get(b);return'<line x1="'+p[0].toFixed(1)+'" y1="'+p[1].toFixed(1)+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'"/>'}).join('');
-  shown.forEach(s=>{const p=pi.get(s.id),r=Math.min(big?10:6.5,(big?3.2:2.6)+(G.cit.get(s.id)||0)*(big?1.2:.9));g+='<circle class="nbd" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+r.toFixed(1)+'"'+(big?' data-a="sedit" data-i="'+s.id+'"':'')+'/>'+(big?'<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+r+12).toFixed(1)+'">'+esc((s.t||'(sem título)').slice(0,22))+'</text>':'')});
-  so.forEach(s=>{const p=pi.get(s.id);g+='<circle class="nbs" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(big?4:2.8)+'"'+(big?' data-a="sedit" data-i="'+s.id+'"':'')+'/>'+(big?'<text class="s" x="'+p[0].toFixed(1)+'" y="'+(p[1]+15).toFixed(1)+'">'+esc((s.t||'(sem título)').slice(0,22))+'</text>':'')});
-  return{svg:'<svg class="nbg'+(big?' big':'')+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet"'+(big?' role="img" aria-label="Mapa das ligações deste assunto"':' aria-hidden="true"')+'><g class="nbe">'+g.split('<circle')[0]+'</g>'+g.slice(g.split('<circle')[0].length)+'</svg>',E:E.length,solo:solo.length}}
+  const P=nbLayout(ids,E2,big?w-90:w,big?h-44:h),pi=new Map(ids.map((id,i)=>[id,big?[P[i][0]+45,P[i][1]+10]:P[i].slice()]));
+  if(big)pi.forEach((p,id)=>{const o=NBP[S.nsj+'|'+id];if(o&&isFinite(o[0])&&isFinite(o[1])){p[0]=o[0];p[1]=o[1]}});
+  const f=n=>n.toFixed(1),tt=s=>esc((s.t||'(sem título)').slice(0,22));
+  let ln=E2.map(([a,b])=>{const p=pi.get(a),q=pi.get(b);return'<line x1="'+f(p[0])+'" y1="'+f(p[1])+'" x2="'+f(q[0])+'" y2="'+f(q[1])+'"'+(big?' data-a1="'+a+'" data-b1="'+b+'"':'')+'/>'}).join('');
+  let cs='',tx='';
+  shown.forEach(s=>{const p=pi.get(s.id),r=Math.min(big?10:6.5,(big?3.2:2.6)+(G.cit.get(s.id)||0)*(big?1.2:.9));cs+='<circle class="nbd" cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+r.toFixed(1)+'"'+(big?' data-n="'+s.id+'"':'')+'/>';if(big)tx+='<text x="'+f(p[0])+'" y="'+f(p[1]+r+12)+'" data-t="'+s.id+'" data-r="'+r.toFixed(1)+'">'+tt(s)+'</text>'});
+  so.forEach(s=>{const p=pi.get(s.id),r=big?4:2.8;cs+='<circle class="nbs" cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+r+'"'+(big?' data-n="'+s.id+'"':'')+'/>';if(big)tx+='<text class="s" x="'+f(p[0])+'" y="'+f(p[1]+r+12)+'" data-t="'+s.id+'" data-r="'+r+'">'+tt(s)+'</text>'});
+  const v=big?nbV():null;
+  return{svg:'<svg class="nbg'+(big?' big':'')+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet"'+(big?' role="img" aria-label="Mapa das ligações deste assunto"':' aria-hidden="true"')+'>'+(big?'<g class="nbv" transform="'+nbT(v)+'" style="--k:'+(1/v.k).toFixed(3)+'">':'')+'<g class="nbe">'+ln+'</g>'+cs+tx+(big?'</g>':'')+'</svg>',E:E.length,solo:solo.length}}
 function nbCard(id,G){const ns=nbNotes(id);if(!ns.length&&id===SJ0)return'';const a=id===SJ0?null:sjGet(id),pr=a?sjPr(id):'',es=ns.filter(s=>s.es==='n').length,r=nbSvg(ns,G,150,78,0);
   const lig=r.E+(r.E===1?' ligação':' ligações'),sol=ns.length?(r.solo?' · <b>'+r.solo+(r.solo===1?' solta':' soltas')+'</b>':' · todas ligadas'):'';
   return'<div class="nbk" data-a="nbopen" data-v="'+esc(id)+'"><div class="nbh"><span>'+esc(a?a.n:'Sem assunto')+'</span>'+(pr?'<i>'+pr+'</i>':'')+'</div><div class="nbm">'+(r.svg||'<span class="nbz">nenhuma nota</span>')+'</div><div class="nbi">'+ns.length+(ns.length===1?' nota':' notas')+(es?' · <em>'+es+' a estudar</em>':'')+'</div><div class="nbi">'+lig+sol+'</div></div>'}
 function nbGrid(){const G=lkGraph(),ks=sjKids('').map(a=>a.id).concat([SJ0]),cs=ks.map(id=>nbCard(id,G)).filter(Boolean);
   if(!sjArr().length)return'<div class="empty" style="padding:24px 0">Nenhum assunto ainda. Crie assuntos pela gaveta (ícone de pasta) e coloque as notas neles.</div>'+'<div class="nbw">'+cs.join('')+'</div>';
   return'<div class="nbw">'+cs.join('')+'</div><div class="note" style="padding-top:12px">Cada ponto é uma nota e cada linha, uma ligação [[ ]] entre duas notas. Ponto maior: nota mais citada. Círculo vazio: nota solta, sem nenhuma ligação.</div>'}
-function nbHead(){const id=S.nsj,G=lkGraph(),ns=nbNotes(id),r=nbSvg(ns,G,340,230,1),a=id===SJ0?null:sjGet(id),kids=a?sjKids(id):[];
+function nbHead(){const id=S.nsj,G=lkGraph(),ns=nbNotes(id),r=nbSvg(ns,G,340,320,1),a=id===SJ0?null:sjGet(id),kids=a?sjKids(id):[];
   return'<div class="nbb"><button class="lnk" data-a="nbback">‹ Assuntos</button></div><div class="nbt"><b>'+esc(a?a.n:'Sem assunto')+'</b>'+(a&&sjPr(id)?'<i>'+sjPr(id)+'</i>':'')+'</div><div class="nbi" style="margin:2px 2px 0">'+ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+(r.solo?' · '+r.solo+(r.solo===1?' solta':' soltas'):'')+'</div>'+
   (kids.length?'<div class="chips" style="margin-top:10px">'+kids.map(k=>'<span class="chip" data-a="nbopen" data-v="'+k.id+'">'+esc(k.n)+' · '+sjCnt(k.id)+'</span>').join('')+'</div>':'')+
-  (r.svg?'<div class="nbbig">'+r.svg+'</div>':'')}
+  (r.svg?'<div class="nbbig">'+r.svg+'<div class="nbc"><button data-a="nbz" data-v="in" aria-label="Aproximar">+</button><button data-a="nbz" data-v="out" aria-label="Afastar">−</button><button data-a="nbz" data-v="rs">Ajustar</button></div></div><div class="note" style="padding:8px 2px 0">Toque em um ponto para abrir a nota. Arraste o fundo para mover o mapa, arraste um ponto para reposicioná-lo e use dois dedos para aproximar.</div>':'')}
+/* v52: mapa do assunto interativo (zoom, arrastar fundo, arrastar pontos, toque abre a nota) */
+const NBI={ps:new Map(),m:null};
+function nbApply(sv){const v=nbV(),g=sv.querySelector('.nbv');if(!g)return;g.setAttribute('transform',nbT(v));g.style.setProperty('--k',(1/v.k).toFixed(3));sv.classList.toggle('nbnl',v.k<.6);
+  sv.querySelectorAll('text[data-t]').forEach(t=>{const c=sv.querySelector('circle[data-n="'+t.dataset.t+'"]');if(c)t.setAttribute('y',(+c.getAttribute('cy')+(+t.dataset.r)+12/v.k).toFixed(1))})}
+function nbVb(sv,cx,cy){const m=sv.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y}}
+function nbWorld(sv,cx,cy){const p=nbVb(sv,cx,cy),v=nbV();return{x:(p.x-v.x)/v.k,y:(p.y-v.y)/v.k}}
+function nbZoom(sv,f,cx,cy){const v=nbV(),k=Math.max(.5,Math.min(6,v.k*f));if(k===v.k)return;let a;if(cx==null){const vb=sv.viewBox.baseVal;a={x:vb.width/2,y:vb.height/2}}else a=nbVb(sv,cx,cy);
+  const wx=(a.x-v.x)/v.k,wy=(a.y-v.y)/v.k;v.k=k;v.x=a.x-wx*k;v.y=a.y-wy*k;nbApply(sv)}
+function nbHit(sv,cx,cy){const w=nbWorld(sv,cx,cy),v=nbV(),m=sv.getScreenCTM(),px=m?m.a:1,lim=20/(px*v.k);let best=null,bd=1e9;
+  sv.querySelectorAll('circle[data-n]').forEach(c=>{const d=Math.hypot(+c.getAttribute('cx')-w.x,+c.getAttribute('cy')-w.y);if(d<lim&&d<bd){bd=d;best=c}});return best}
+function nbMove(sv,id,x,y){const c=sv.querySelector('circle[data-n="'+id+'"]');if(!c)return;c.setAttribute('cx',x.toFixed(1));c.setAttribute('cy',y.toFixed(1));
+  sv.querySelectorAll('line[data-a1="'+id+'"]').forEach(l=>{l.setAttribute('x1',x.toFixed(1));l.setAttribute('y1',y.toFixed(1))});
+  sv.querySelectorAll('line[data-b1="'+id+'"]').forEach(l=>{l.setAttribute('x2',x.toFixed(1));l.setAttribute('y2',y.toFixed(1))});
+  const t=sv.querySelector('text[data-t="'+id+'"]');if(t){t.setAttribute('x',x.toFixed(1));t.setAttribute('y',(y+(+t.dataset.r)+12/nbV().k).toFixed(1))}}
+function nbStart(sv){const ps=[...NBI.ps.values()];
+  if(ps.length>=2){const a=ps[0],b=ps[1],v=nbV(),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},w=nbWorld(sv,mid.x,mid.y);NBI.m={t:'pinch',d0:Math.max(Math.hypot(a.x-b.x,a.y-b.y),1),k0:v.k,w}}
+  else if(ps.length===1){const p=ps[0],c=NBI.hit?nbHit(sv,p.x,p.y):null;NBI.hit=0;
+    if(c)NBI.m={t:'node',id:c.dataset.n,sx:p.x,sy:p.y,moved:0};else NBI.m={t:'pan',lx:p.x,ly:p.y}}
+  else NBI.m=null}
+document.addEventListener('pointerdown',e=>{const sv=e.target.closest&&e.target.closest('svg.nbg.big');if(!sv)return;
+  NBI.sv=sv;try{sv.setPointerCapture(e.pointerId)}catch(_){}
+  const first=!NBI.ps.size;NBI.ps.set(e.pointerId,{x:e.clientX,y:e.clientY});if(first)NBI.hit=1;nbStart(sv);e.preventDefault()});
+document.addEventListener('pointermove',e=>{const sv=NBI.sv,p=NBI.ps.get(e.pointerId);if(!sv||!p||!NBI.m)return;p.x=e.clientX;p.y=e.clientY;const m=NBI.m,v=nbV();
+  if(m.t==='node'){if(!m.moved&&Math.hypot(p.x-m.sx,p.y-m.sy)<7)return;m.moved=1;const w=nbWorld(sv,p.x,p.y);nbMove(sv,m.id,w.x,w.y);m.wx=w.x;m.wy=w.y}
+  else if(m.t==='pan'){const cm=sv.getScreenCTM(),s=cm?cm.a:1;v.x+=(p.x-m.lx)/s;v.y+=(p.y-m.ly)/s;m.lx=p.x;m.ly=p.y;nbApply(sv)}
+  else if(m.t==='pinch'){const ps=[...NBI.ps.values()];if(ps.length<2)return;const a=ps[0],b=ps[1],d=Math.hypot(a.x-b.x,a.y-b.y),mid=nbVb(sv,(a.x+b.x)/2,(a.y+b.y)/2);
+    v.k=Math.max(.5,Math.min(6,m.k0*d/m.d0));v.x=mid.x-m.w.x*v.k;v.y=mid.y-m.w.y*v.k;nbApply(sv)}});
+function nbUp(e){const sv=NBI.sv;if(!sv||!NBI.ps.has(e.pointerId))return;const m=NBI.m;NBI.ps.delete(e.pointerId);
+  if(m&&m.t==='node'&&e.type==='pointerup'){if(!m.moved){NBI.m=null;NBI.ps.clear();openNote(m.id);render();return}
+    NBP[S.nsj+'|'+m.id]=[+m.wx.toFixed(1),+m.wy.toFixed(1)];try{const ks=Object.keys(NBP);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete NBP[k]);localStorage.setItem('eco.nvp',JSON.stringify(NBP))}catch(_){}}
+  nbStart(sv)}
+document.addEventListener('pointerup',nbUp);document.addEventListener('pointercancel',nbUp);
+document.addEventListener('wheel',e=>{const sv=e.target.closest&&e.target.closest('svg.nbg.big');if(!sv)return;e.preventDefault();nbZoom(sv,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false});
 function noteRow(s,hot){const pv=(s.x||'').replace(LKRE,'$1').replace(/\s+/g,' ').slice(0,140),ts=s.ed||s.cr||0,k=dkey(ts),d=dnum(TODAY())-dnum(k);let ds;
   if(d<=0){const dt=new Date(ts);ds=pad(dt.getHours())+':'+pad(dt.getMinutes())}else if(d<=6)ds=WD[new Date(dnum(k)*864e5).getUTCDay()].split('-')[0].toLowerCase();else ds=k.split('-').reverse().join('/');
   return'<div class="nrw" data-a="sedit" data-i="'+s.id+'"><div class="nrt"><span class="nrn">'+esc(s.t||'(sem título)')+'</span>'+(hot?'<span class="ler">Ler</span>':'')+'</div><div class="nrs"><b>'+ds+'</b>'+(s.es==='n'?'<span class="nsj" style="color:var(--m2)">a estudar</span>':'')+(s.sj&&sjOk(s.sj)?'<span class="nsj">'+esc(sjGet(s.sj).n)+'</span>':'')+esc(pv)+'</div></div>'}
@@ -1516,8 +1558,9 @@ document.addEventListener('click',e=>{
   else if(a==='gvedit'){const a0=sjGet(el.dataset.v);if(!a0)return;S.gvBack=1;S.gv=0;S.sjRet=S.sheet;S.sjE={id:a0.id,n:a0.n,p:a0.p||'',pa:a0.pa&&sjOk(a0.pa)?a0.pa:''};S.sheet={sje:1}}
   else if(a==='sjpick'){clearTimeout(S.ast);const id=saveSf();if(id===null)return;S.sjBack={src:1};S.sheet={sj:{m:'n'}}}
   else if(a==='nview'){try{localStorage.setItem('eco.nv',el.dataset.v)}catch(e){}S.nsj='';S.pgTop=1}
-  else if(a==='nbopen'){S.nsj=el.dataset.v;S.pgTop=1}
-  else if(a==='nbback'){S.nsj='';S.pgTop=1}
+  else if(a==='nbopen'){S.nsj=el.dataset.v;NBV=null;S.pgTop=1}
+  else if(a==='nbback'){S.nsj='';NBV=null;S.pgTop=1}
+  else if(a==='nbz'){const sv=document.querySelector('svg.nbg.big');if(!sv)return;const t=el.dataset.v;if(t==='rs'){const v=nbV();v.x=0;v.y=0;v.k=1;nbApply(sv)}else nbZoom(sv,t==='in'?1.5:1/1.5);return}
   else if(a==='sjflt'){S.sjBack=null;S.sheet={sj:{m:'f'}}}
   else if(a==='sjback'){S.sheet=S.sjBack||null}
   else if(a==='sjgo'||a==='sjnew'){const m=S.sheet&&S.sheet.sj&&S.sheet.sj.m;if(!m)return;let id=el.dataset.v||'';
