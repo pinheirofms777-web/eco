@@ -314,6 +314,11 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .hjr .dt{margin-top:7px}.hjr>div{flex:1;min-width:0}
 .hdp{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:18px 0 0}
 .hva{display:block;width:100%;text-align:left;color:var(--ac);font-size:14px;padding:12px 0 4px}
+ .hbl{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px;font-size:15px;color:var(--m2)}.hbl span{cursor:pointer}.hbl em{font-style:normal;color:#E0A458}.hbl>b{font-weight:400;color:var(--mut);padding:4px 0}
+.hqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.hq{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.hq b{display:block;font:600 22px 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.02em}.hq small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.hq i{display:block;font-style:normal;font-size:12px;color:var(--ac);margin-top:1px}.hq i.w{color:#E0A458}
+.hg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hg span{text-align:center;font-size:11px;color:var(--mut);padding-bottom:2px}.hg i{aspect-ratio:1;border-radius:9px;background:var(--panel)}.hg i.x{visibility:hidden}.hg i.t{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.hg i.l1,.hgl i.l1{background:color-mix(in srgb,var(--ac) 28%,var(--panel))}.hg i.l2,.hgl i.l2{background:color-mix(in srgb,var(--ac) 48%,var(--panel))}.hg i.l3,.hgl i.l3{background:color-mix(in srgb,var(--ac) 72%,var(--panel))}.hg i.l4,.hgl i.l4{background:var(--ac)}
+.hgl{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mut);margin:8px 0 2px}.hgl i{width:10px;height:10px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}.hgl i:not(.l0){border:0}
 </style>
 </head>
 <body>
@@ -324,7 +329,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v46',ROLL=4;
+const VER='v47',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -949,23 +954,33 @@ function daySheet(k){const t=TODAY(),r=dueOnDay(k),tot=r.reduce((a,x)=>a+x.n,0),
   '<div class="note" style="padding-top:0">'+tot+(tot===1?' item':' itens')+' em '+r.length+(r.length===1?' cartão':' cartões')+'. Toque num cartão para abrir.</div>'+
   (r.length?r.slice(0,200).map(x=>'<div class="cr"><div class="ct" data-a="cedit" data-i="'+x.c.id+'">'+esc(plain(x.c))+(x.n>1?' <span style="color:var(--mut)">· '+x.n+' itens</span>':'')+'</div></div>').join('')+(r.length>200?'<div class="note">Mostrando 200 de '+r.length+'.</div>':''):'<div class="empty" style="padding:30px 0">Nada agendado.</div>')+
   '</div></div>'}
+function hjGrid(s){const g=getST(),t=TODAY(),tn=dnum(t),by={};g.rv.forEach(r=>{by[r.day]=(by[r.day]||0)+1});
+  let best=0,run=0,prev=null;Object.keys(by).sort().forEach(k=>{run=prev!==null&&dnum(k)-prev===1?run+1:1;prev=dnum(k);if(run>best)best=run});
+  const win=o=>{let a=0,n=0;for(let i=0;i<30;i++){const c=by[addD(t,-i-o)]||0;if(c){a++;n+=c}}return{a,n,m:a?Math.round(n/a):0}},w=win(0),w0=win(30);
+  const dif=w0.a&&w.a?w.m-w0.m:null,meta=Math.round(setg('rt')*100);
+  const blk=(n,l,d,c)=>'<div class="hq"><b>'+n+'</b><small>'+l+'</small>'+(d?'<i'+(c?' class="w"':'')+'>'+d+'</i>':'')+'</div>';
+  let h='<div class="hqs">'+blk(s.streak,'dias seguidos','recorde '+Math.max(best,s.streak))+blk(w.a+'/30','dias ativos',Math.round(w.a*100/30)+'%')+
+    blk(w.m,'revisões por dia de estudo',dif===null?'':(dif>0?'+':'')+dif+' vs 30 dias antes')+blk(s.ret===null?'–':s.ret+'%','acerto 30 d','meta '+meta,s.ret!==null&&s.ret<meta-5)+'</div>';
+  let mx=1;for(let i=0;i<30;i++)mx=Math.max(mx,by[addD(t,-i)]||0);
+  const L=['D','S','T','Q','Q','S','S'],wd0=new Date(tn*864e5).getUTCDay();
+  h+='<div class="hg">';for(let c=6;c>=0;c--)h+='<span>'+L[(wd0-c+7)%7]+'</span>';
+  for(let i=34;i>=0;i--){if(i>29){h+='<i class="x"></i>';continue}const k=addD(t,-i),n=by[k]||0,lv=n?Math.min(4,Math.ceil(n*4/mx)):0;
+    h+='<i class="l'+lv+(i===0?' t':'')+'" title="'+dfmt(k)+': '+n+(n===1?' revisão':' revisões')+'"></i>'}
+  return h+'</div><div class="hgl">menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> mais</div>'}
 function viewHoje(){const cs=cardsArr();
   if(!cs.length&&!rdDue().length&&!acNext())return'<div class="empty">Nenhum cartão ainda.<br>Crie um ou importe um arquivo para começar.</div><button class="btn" data-a="cnew">Novo cartão</button><button class="btn s" data-a="impopen">Importar cartões</button>';
   const q=queue(),s=stats(),nd=q.due.length,nn=q.nw.length,tot=nd+nn,t=TODAY();
   const st0=getST().items,late=q.due.filter(it=>st0[it]&&st0[it].due<t).length,rd=rdDue();
   const al=hjAll(q),N=al.length,tm=tmGet(),mn=Math.round((nd*tm.r+nn*tm.n)/60+rd.reduce((a,r)=>a+rdMin(r),0));
   let h='';
-  if(N){const f=tot?al[0]:null,inf=f?itemInfo(f.it):null,s0=f?st0[f.it]:null,ov=s0?dnum(t)-dnum(s0.due):0,sh=al.slice(tot?1:0),show=sh.slice(0,4);
+  if(N){const sh=al,show=sh.slice(0,4);
     h+='<div class="hb"><div class="hbt"><b>'+N+(N>1?' itens':' item')+(mn>0?' · ~'+mn+' min':'')+'</b><span>'+s.today+(s.today===1?' feito':' feitos')+'</span></div>'+
-    '<div class="hbb">'+(nd?'<i style="flex:'+nd+'"></i>':'')+(nn?'<i class="n" style="flex:'+nn+'"></i>':'')+(rd.length?'<i class="r" style="flex:'+rd.length+'"></i>':'')+'</div>'+
-    '<div class="hbl">'+(nd?'<span data-a="hjl" data-v="d"><i class="dt"></i>'+nd+' de hoje'+(late?' ('+late+(late>1?' atrasadas':' atrasada')+')':'')+'</span>':'')+(nn?'<span data-a="hjl" data-v="n"><i class="dt n"></i>'+nn+(nn>1?' novos':' novo')+'</span>':'')+(rd.length?'<span data-a="hjl" data-v="r"><i class="dt r"></i>'+rd.length+(rd.length>1?' leituras':' leitura')+'</span>':'')+'</div>'+
-    (inf?'<div class="hbn"><small>Próximo'+(inf.s?' · '+esc(inf.s):'')+(ov>0?' · <em>atrasado '+ov+' d</em>':'')+'</small><p>'+esc(inf.p)+'</p></div>':'')+
-    (tot?'<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' cartões':' cartão')+'</button>':'')+'</div>';
-    if(show.length)h+='<div class="hdp">'+(tot?'Depois':'Hoje')+'</div>'+show.map(x=>hjRow(x,1)).join('')+(sh.length?'<button class="hva" data-a="hjl" data-v="a">Ver todos os '+N+' ›</button>':'');
-  }else h+=nextBlock(q,t);
+    '<div class="hbl">'+[nd?'<span data-a="hjl" data-v="d">'+nd+' de hoje'+(late?' <em>('+late+(late>1?' atrasadas':' atrasada')+')</em>':'')+'</span>':'',nn?'<span data-a="hjl" data-v="n">'+nn+(nn>1?' novos':' novo')+'</span>':'',rd.length?'<span data-a="hjl" data-v="r">'+rd.length+(rd.length>1?' leituras':' leitura')+'</span>':''].filter(Boolean).join('<b>·</b>')+'</div>'+
+    (tot?'<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' cartões':' cartão')+'</button>':'')+'</div>'+hjGrid(s);
+    if(show.length)h+='<div class="hdp">'+(tot?'Na fila':'Hoje')+'</div>'+show.map(x=>hjRow(x,1)).join('')+(sh.length?'<button class="hva" data-a="hjl" data-v="a">Ver todos os '+N+' ›</button>':'');
+  }else h+=nextBlock(q,t)+hjGrid(s);
   if(!tot){h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário ou do orçamento.':'')+'</div>'}
   if(freeItems('').length)h+='<button class="btn s" data-a="frev" data-v="">Revisão livre aleatória (não conta)</button>';
-  if(s.streak)h+='<div class="note">Sequência de '+s.streak+' dia'+(s.streak>1?'s':'')+' com revisão.</div>';
   const nxa=acNext();if(nxa)h+='<div class="sr" data-a="acopen"><span>Próximo do acervo<small>'+esc(notePr(nxa)+' · '+nxa.t)+'</small></span><span>›</span></div>';
   const np=cs.filter(c=>c.pd).length;if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
   const ndr=cs.filter(isDraft).length;if(ndr)h+='<div class="sr" data-a="cdrgo"><span>Perguntas sem resposta</span><span>'+ndr+' ›</span></div>';
