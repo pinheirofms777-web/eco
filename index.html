@@ -335,6 +335,9 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .pgar{color:var(--mut);padding-top:2px}.pgk{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:6px}.pgq{font-size:20px;line-height:1.35;margin:6px 0 6px;font-weight:500}
 .pghr{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}.pghr span:first-child,.pghr span:last-child{color:var(--mut)}.pghr span:nth-child(2){display:flex;align-items:center;gap:7px}.pghr i{width:8px;height:8px;border-radius:50%}
 .pglk{display:block;color:var(--ac);font-size:14px;padding:10px 0 2px}.pgcv{margin-top:4px}
+.rdq{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;margin:10px 0}.rdq small{display:block;font-size:12px;color:var(--mut);margin-bottom:8px}.rdq>div{display:flex;gap:8px}.rdq .btn{padding:11px;font-size:14px;margin:0}.rdq .btn.s{flex:0 0 34%}.rdq.e{margin-top:16px}
+.hb .btn+.btn{margin-top:8px}
+@media (min-width:768px) and (min-height:560px){.hqs{grid-template-columns:repeat(4,1fr)}.hg,.hgl{max-width:440px}.hg i{border-radius:8px}.pgw{max-width:640px}.pgch{margin:4px 0 6px}.tab[data-v=dados]::after{content:'Progresso'}}
 </style>
 </head>
 <body>
@@ -345,7 +348,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v48',ROLL=4;
+const VER='v49',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -932,6 +935,8 @@ const FMT='<div class="fmt" id="fmtp" data-stop><div class="fh"><b>Formatar</b><
   '<div class="fr"><button data-cmd="bold"><b>N</b></button><button data-cmd="italic"><i style="font-style:italic;font-family:Georgia,serif">I</i></button><button data-cmd="underline"><u>S</u></button><button data-cmd="strikeThrough"><s>T</s></button></div>'+
   '<div class="fl">Marca-texto</div><div class="hlr">'+HL.map((c,i)=>'<button data-cmd="hl" data-v="'+c+'" style="background:'+HLS[i]+'" aria-label="'+HLN[i]+'"></button>').join('')+'<button class="x" data-cmd="hl" data-v="none" aria-label="Sem marca">×</button></div>'+
   '<div class="fr"><button data-cmd="ul">• Lista</button><button data-cmd="ol">1. Lista</button><button data-cmd="arrow">→ Seta</button><button data-cmd="chk">☐</button></div></div>';
+function rdBar(f,r,end){if(!f.id||!r||r.x||r.due>TODAY()||S.rdq!==f.id)return'';const n=rdDue().length,d=RI[Math.min(r.n,RI.length-1)];
+  return'<div class="rdq'+(end?' e':'')+'"><small>'+(end?'Terminou a leitura?':'Leitura de hoje'+(S.rdRun&&n>1?' · faltam '+n:''))+'</small><div><button class="btn" data-a="rdli">Li · reler em '+d+' d</button><button class="btn s" data-a="rdla">Amanhã</button></div></div>'}
 function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p=n.filter(c=>c.pd).length,ok=n.length-p,raw=f.h!=null?f.h:textToHtml(f.x||'');
   const e=f.id&&D.src[f.id],dt=new Date(e?(e.ed||e.cr||Date.now()):Date.now()),r=f.id?rdGet(f.id):null,
   dstr=dt.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -942,7 +947,7 @@ function srcSheet(){const f=S.sf;if(!f)return'';const n=f.id?srcCards(f.id):[],p
   return'<div class="shade" data-a="close"><div class="sheet tall nsh" data-stop><div class="nb"><button class="cir" data-a="close" aria-label="Voltar">'+IC.back+'</button><div class="nbr"><button class="cir" data-a="gvopen" aria-label="Assuntos">'+IC.fold+'</button>'+abBtn()+'<button class="cir" data-cmd="undo" aria-label="Desfazer">'+IC.undo+'</button><button class="cir" data-nm aria-label="Mais">'+IC.dots+'</button><button class="cir ac" data-a="ssave" aria-label="Concluir">'+IC.chk+'</button></div></div>'+
   nvHtml()+'<div id="nmenu" class="nmenu" style="display:none">'+menu+'</div>'+
   '<div class="ndt">'+dstr+'</div>'+(()=>{const sv=f.sj!==undefined?f.sj:(e&&e.sj)||'',ok=sv&&sjOk(sv),pr=ok?sjPr(sv):'';return'<button class="nbc'+(ok?'':' no')+'" data-a="sjpick">'+(pr?'<span class="pb '+pr+'">'+pr+'</span>':'')+(ok?esc(sjTrail(sv)):'Sem assunto')+'</button>'+(e&&e.es?'<button class="nbc" data-a="esopen" style="margin-top:0;color:var(--m2)">'+AE[e.es]+(e.pr?' · '+e.pr:'')+'</button>':'')})()+'<textarea class="sfi nti" data-s="t" rows="1" placeholder="Título" aria-label="Título da nota">'+esc(f.t)+'</textarea>'+(sl?'<div class="nsl">'+sl+'</div>':'')+
-  '<div id="ed" class="ed" contenteditable="true" data-ph="Escreva ou cole o conteúdo aqui">'+sanitize(raw)+'</div><div class="note" id="nst">'+(f.id?'Salvo':'')+'</div>'+blHtml(f)+
+  rdBar(f,r)+'<div id="ed" class="ed" contenteditable="true" data-ph="Escreva ou cole o conteúdo aqui">'+sanitize(raw)+'</div><div class="note" id="nst">'+(f.id?'Salvo':'')+'</div>'+rdBar(f,r,1)+blHtml(f)+
   (f.id?'<details id="rdw"'+(S.rdOpen?' open':'')+'><summary><span>Leitura incremental</span><small>'+(r&&!r.x?(r.due<=TODAY()?'para ler hoje':'próxima '+dfmt(r.due).slice(0,5)):'não agendada')+'</small><i>›</i></summary>'+rdPanel(f)+'</details>':'')+(f.id?'':'<div class="note">Depois que você escrever algo, aparecem as opções de cartões da nota.</div>')+'</div>'+FTB+FMT+'</div>'}
 function pendSheet(){const a=cardsArr().filter(c=>c.pd&&(!S.pendSrc||c.src===S.pendSrc)).sort((x,y)=>(x.cr||0)-(y.cr||0)),t=S.pendSrc&&D.src[S.pendSrc]?D.src[S.pendSrc].t:'Todas as notas';
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Aprovação</b><span style="width:50px"></span></div><div class="note" style="padding-top:0">'+esc(t)+'. Só cartões aprovados entram na fila de revisão. Toque no texto para editar.</div>'+
@@ -978,10 +983,11 @@ function hjGrid(s){const g=getST(),t=TODAY(),tn=dnum(t),by={};g.rv.forEach(r=>{b
   let h='<div class="hqs">'+blk(s.streak,'dias seguidos','recorde '+Math.max(best,s.streak))+blk(w.a+'/30','dias ativos',Math.round(w.a*100/30)+'%')+
     blk(w.m,'revisões por dia de estudo',dif===null?'':(dif>0?'+':'')+dif+' vs 30 dias antes')+blk(s.ret===null?'–':s.ret+'%','acerto 30 d','meta '+meta,s.ret!==null&&s.ret<meta-5)+'</div>';
   let mx=1;for(let i=0;i<30;i++)mx=Math.max(mx,by[addD(t,-i)]||0);
-  const L=['D','S','T','Q','Q','S','S'],wd0=new Date(tn*864e5).getUTCDay();
-  h+='<div class="hg">';for(let c=6;c>=0;c--)h+='<span>'+L[(wd0-c+7)%7]+'</span>';
-  for(let i=34;i>=0;i--){if(i>29){h+='<i class="x"></i>';continue}const k=addD(t,-i),n=by[k]||0,lv=n?Math.min(4,Math.ceil(n*4/mx)):0;
+  const wd0=new Date(tn*864e5).getUTCDay(),lead=(wd0+6)%7;
+  h+='<div class="hg">'+['D','S','T','Q','Q','S','S'].map(x=>'<span>'+x+'</span>').join('');for(let i=0;i<lead;i++)h+='<i class="x"></i>';
+  for(let i=29;i>=0;i--){const k=addD(t,-i),n=by[k]||0,lv=n?Math.min(4,Math.ceil(n*4/mx)):0;
     h+='<i class="l'+lv+(i===0?' t':'')+'" title="'+dfmt(k)+': '+n+(n===1?' revisão':' revisões')+'"></i>'}
+  for(let i=wd0;i<6;i++)h+='<i class="x"></i>';
   return h+'</div><div class="hgl">menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> mais</div>'}
 function viewHoje(){const cs=cardsArr();
   if(!cs.length&&!rdDue().length&&!acNext())return'<div class="empty">Nenhum cartão ainda.<br>Crie um ou importe um arquivo para começar.</div><button class="btn" data-a="cnew">Novo cartão</button><button class="btn s" data-a="impopen">Importar cartões</button>';
@@ -992,7 +998,7 @@ function viewHoje(){const cs=cardsArr();
   if(N){const sh=al,show=sh.slice(0,4);
     h+='<div class="hb"><div class="hbt"><b>'+N+(N>1?' itens':' item')+(mn>0?' · ~'+mn+' min':'')+'</b><span>'+s.today+(s.today===1?' feito':' feitos')+'</span></div>'+
     '<div class="hbl">'+[nd?'<span data-a="hjl" data-v="d">'+nd+' de hoje'+(late?' <em>('+late+(late>1?' atrasadas':' atrasada')+')</em>':'')+'</span>':'',nn?'<span data-a="hjl" data-v="n">'+nn+(nn>1?' novos':' novo')+'</span>':'',rd.length?'<span data-a="hjl" data-v="r">'+rd.length+(rd.length>1?' leituras':' leitura')+'</span>':''].filter(Boolean).join('<b>·</b>')+'</div>'+
-    (tot?'<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' cartões':' cartão')+'</button>':'')+'</div>'+hjGrid(s);
+    (tot?'<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' cartões':' cartão')+'</button>':'')+(rd.length?'<button class="btn'+(tot?' s':'')+'" data-a="rdrun">Ler '+(rd.length>1?rd.length+' leituras':'1 leitura')+'</button>':'')+'</div>'+hjGrid(s);
     if(show.length)h+='<div class="hdp">'+(tot?'Na fila':'Hoje')+'</div>'+show.map(x=>hjRow(x,1)).join('')+(sh.length?'<button class="hva" data-a="hjl" data-v="a">Ver todos os '+N+' ›</button>':'');
   }else h+=nextBlock(q,t)+hjGrid(s);
   if(!tot){h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário ou do orçamento.':'')+'</div>'}
@@ -1066,17 +1072,17 @@ function pgHist(){const g=getST();if(PGC&&PGC.g===g)return PGC;
   const H={};for(const it in evs){const a=evs[it].sort((x,y)=>x[0]-y[0]||(x[2]<y[2]?-1:1));let m=null,last=null;const o=[];
     for(const [ts,gr] of a){const day=dkey(ts),t=last?Math.max(0,dnum(day)-dnum(last)):0,f=fsrs4(m,t,rt);o.push({day,g:gr,s:f[gr].s,i:f[gr].i,ps:m?m.s:null,gap:t});m={s:f[gr].s,d:f[gr].d};last=day}
     H[it]=o}
-  const items=[];cardsArr().forEach(c=>{const n=c.src&&D.src[c.src],sj=n&&n.sj&&sjOk(n.sj)?n.sj:'',pa=sj?sjPath(sj).map(a=>a.id):[];itemsOf(c).forEach(it=>items.push({it,c,sj,pa}))});
+  const items=[];cardsArr().forEach(c=>{const sj=grpOf(c);itemsOf(c).forEach(it=>items.push({it,c,sj}))});
   PGC={g,H,items};return PGC}
 const pgSAt=(P,it,k)=>{const h=P.H[it];if(!h)return null;let s=null;for(const e of h){if(e.day>k)break;s=e.s}return s};
-const pgSet=(P,id)=>P.items.filter(x=>id===''?1:id==='_'?!x.sj:x.pa.includes(id));
+const pgSet=(P,id)=>P.items.filter(x=>id===''||x.sj===id);
 function pgM(P,set,k){let f=0,a=0,n=0;const ss=[];set.forEach(x=>{const s=pgSAt(P,x.it,k);if(s===null)n++;else{ss.push(s);if(s>=21)f++;else a++}});ss.sort((x,y)=>x-y);const L2=ss.length;
   return{f,a,n,N:set.length,dom:set.length?Math.round(f*100/set.length):0,med:L2?(L2%2?ss[(L2-1)/2]:(ss[L2/2-1]+ss[L2/2])/2):null}}
 function pgRet(P,set,lim){const ids=new Set(set.map(x=>x.it));let t=0,o=0,e=0;P.g.rv.forEach(r=>{if(!r.isNew&&r.day>=lim&&ids.has(r.it)){t++;if(r.g>=2)o++;else e++}});return{p:t?Math.round(o*100/t):null,t,e}}
 const pgR=(P,it)=>{const h=P.H[it];if(!h||!h.length)return null;const e=h[h.length-1];return Rt(Math.max(0,dnum(TODAY())-dnum(e.day)),e.s)};
 const pgD=s=>s==null?'–':s<1?'< 1 d':fmtI(Math.round(s));
 const pgDm=k=>{const a=k.split('-');return(+a[2])+' '+MS[+a[1]-1]};
-const pgName=id=>id==='_'?'Sem assunto':(sjGet(id)||{}).n||'Assunto';
+const pgName=k=>grpName(k);
 const pgDelta=(d,u)=>d>0?'<em class="up">+'+d+u+'</em>':d<0?'<em class="dn">'+String(d).replace('-','−')+u+'</em>':'<em>estável</em>';
 function pgQ(it){const c=cardOfItem(it);if(!c)return'';let p;
   if(c.ty==='c'){const n=it.split('.')[1];p=String(c.f).replace(/\{\{c(\d+)::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g,(_,k,x)=>k===n?'[...]':x)}
@@ -1101,7 +1107,7 @@ function pgLine(vals,labs){const W=340,H=96,n=vals.length;if(n<2)return'';let lo
 function pgSeries(P,set,days,pts){const t=TODAY(),st=Math.max(1,Math.round(days/(pts-1))),v=[],ks=[];for(let i=pts-1;i>=0;i--){const k=addD(t,-Math.min(days,i*st));if(ks.length&&ks[ks.length-1]===k)continue;ks.push(k);v.push(pgM(P,set,k).dom)}return{v,ks}}
 const pgBar=m=>'<div class="pgb">'+(m.f?'<i style="flex:'+m.f+'"></i>':'')+(m.a?'<i class="a" style="flex:'+m.a+'"></i>':'')+(m.n?'<i class="n" style="flex:'+m.n+'"></i>':'')+'</div>';
 const pgStat=(n,l,d)=>'<div><b>'+n+'</b><small>'+l+(d?' · '+d:'')+'</small></div>';
-function pgGroups(P){const g=sjKids('').map(a=>a.id).filter(id=>P.items.some(x=>x.pa[0]===id));if(P.items.some(x=>!x.sj))g.push('_');return g}
+function pgGroups(P){return[...new Set(P.items.map(x=>x.sj))]}
 function pgGeral(){const P=pgHist(),t=TODAY(),w=S.pgw===undefined?30:S.pgw,mo=S.pgm||'l';
   const first=P.g.rv.reduce((a,r)=>r.day<a?r.day:a,t),days=w||Math.max(14,dnum(t)-dnum(first)),k0=addD(t,-days);
   const all=pgSet(P,''),m=pgM(P,all,t),m0=pgM(P,all,k0),r=pgRet(P,all,addD(t,-days+1)),meta=Math.round(setg('rt')*100),nc=cardsArr().filter(c=>itemsOf(c).length).length;
@@ -1112,18 +1118,18 @@ function pgGeral(){const P=pgHist(),t=TODAY(),w=S.pgw===undefined?30:S.pgw,mo=S.
   h+='<div class="pgh"><span>Domínio</span><small>itens com memória ≥ 21 d</small></div>'+pgLine(se.v,[pgDm(se.ks[0]),pgDm(se.ks[Math.floor(se.ks.length/2)]),'hoje']);
   h+='<div class="seg pgsg">'+[['l','Lista'],['n','Nuvem'],['b','Antes e agora']].map(([v,l])=>'<div class="opt'+(mo===v?' on':'')+'" data-a="pgm" data-v="'+v+'">'+l+'</div>').join('')+'</div>';
   const gs=pgGroups(P).map(id=>{const s=pgSet(P,id);return{id,s,m:pgM(P,s,t)}}).sort((a,b)=>a.m.dom-b.m.dom);
-  if(mo==='l'){h+='<div class="pgh"><span>Assuntos · mais fraco primeiro</span></div>'+gs.map(g=>{const d=g.m.dom-pgM(P,g.s,k0).dom;
+  if(mo==='l'){h+='<div class="pgh"><span>Baralhos · mais fraco primeiro</span></div>'+gs.map(g=>{const d=g.m.dom-pgM(P,g.s,k0).dom;
     return'<div class="pgr" data-a="pgv" data-v="a" data-i="'+g.id+'"><div class="pgrt"><span>'+esc(pgName(g.id))+'</span><b>'+g.m.dom+'%</b>'+pgDelta(d,'')+'<i>›</i></div>'+pgBar(g.m)+'</div>'}).join('')+
     '<div class="pglg"><span><i></i>fortes</span><span><i class="a"></i>aprendendo</span><span><i class="n"></i>nunca vistos</span></div>'}
-  else if(mo==='n'){h+='<div class="pgh"><span>Assuntos · cada ponto é um item</span></div>'+gs.map(g=>'<div class="pgn" data-a="pgv" data-v="a" data-i="'+g.id+'"><div class="pgrt"><span>'+esc(pgName(g.id))+'</span><b>'+g.m.dom+'%</b><i>›</i></div>'+pgCloud(P,g.s,34,0)+'</div>').join('')+pgAxis()+
-    '<div class="note">Mais à direita = memória mais longa. Da linha tracejada em diante (21 dias) o item conta como forte. Laranja: errou na última revisão, nos últimos 30 dias. Toque no assunto para abrir.</div>'}
+  else if(mo==='n'){h+='<div class="pgh"><span>Baralhos · cada ponto é um item</span></div>'+gs.map(g=>'<div class="pgn" data-a="pgv" data-v="a" data-i="'+g.id+'"><div class="pgrt"><span>'+esc(pgName(g.id))+'</span><b>'+g.m.dom+'%</b><i>›</i></div>'+pgCloud(P,g.s,34,0)+'</div>').join('')+pgAxis()+
+    '<div class="note">Mais à direita = memória mais longa. Da linha tracejada em diante (21 dias) o item conta como forte. Laranja: errou na última revisão, nos últimos 30 dias. Toque no baralho para abrir.</div>'}
   else{h+='<div class="pglg"><span><i class="n"></i>há 30 dias</span><span><i></i>hoje</span></div>'+gs.map(g=>{const x=pgBA(P,g.s);
     return'<div class="pgn" data-a="pgv" data-v="a" data-i="'+g.id+'"><div class="pgrt"><span>'+esc(pgName(g.id))+'</span><small>'+(x.mb===null?(x.mn===null?'sem revisões':'novo no mês · '+pgD(x.mn)):'mediana '+pgD(x.mb)+' → <b>'+pgD(x.mn)+'</b>')+'</small></div>'+x.svg+'</div>'}).join('')+pgAxis()+
-    '<div class="note">A seta mostra quanto a memória típica (mediana) de cada assunto andou no mês. Itens ainda não vistos não aparecem.</div>'}
+    '<div class="note">A seta mostra quanto a memória típica (mediana) de cada baralho andou no mês. Itens ainda não vistos não aparecem.</div>'}
   return h+'<details class="pgd"><summary>Números gerais<i>›</i></summary>'+viewDados0()+'</details>'+delSec()}
-function pgSubj(id){const P=pgHist(),t=TODAY(),set=pgSet(P,id),j=id!=='_'&&sjGet(id),par=j&&j.pa&&sjOk(j.pa)?j.pa:'';
-  let h='<button class="pgbk" data-a="pgv" data-v="'+(par?'a':'g')+'" data-i="'+par+'">‹ '+(par?esc(pgName(par)):'Progresso')+'</button><div class="pgtt">'+esc(pgName(id))+'</div>';
-  if(!set.length)return h+'<div class="empty">Nenhum cartão neste assunto.</div>';
+function pgSubj(id){const P=pgHist(),t=TODAY(),set=pgSet(P,id);
+  let h='<button class="pgbk" data-a="pgv" data-v="g" data-i="">‹ Progresso</button><div class="pgtt">'+esc(pgName(id))+'</div>';
+  if(!set.length)return h+'<div class="empty">Nenhum cartão neste baralho.</div>';
   const m=pgM(P,set,t),m28=pgM(P,set,addD(t,-28)),m30=pgM(P,set,addD(t,-30)),r=pgRet(P,set,addD(t,-29)),d=m.dom-m28.dom;
   h+='<div class="pgbig"><b>'+m.dom+'%</b><div>de domínio<br>'+(d?'<em class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+Math.abs(d)+' pontos em 4 semanas</em>':'<em>estável em 4 semanas</em>')+'</div></div>'+pgBar(m)+
    '<div class="pglg2"><span>'+m.f+' fortes</span><span>'+m.a+' aprendendo</span><span>'+m.n+' nunca vistos</span></div>';
@@ -1133,20 +1139,19 @@ function pgSubj(id){const P=pgHist(),t=TODAY(),set=pgSet(P,id),j=id!=='_'&&sjGet
   const se=pgSeries(P,set,56,9);h+='<div class="pgh"><span>Domínio · 8 semanas</span></div>'+pgLine(se.v,['8 sem','4 sem','hoje']);
   const dm=m.med!==null&&m30.med!==null?Math.round(m.med)-Math.round(m30.med):null;
   h+='<div class="pgs">'+pgStat(r.p===null?'–':r.p+'%','acerto 30 d')+pgStat(pgD(m.med),'memória típica',dm?(dm>0?'+':'−')+Math.abs(dm)+' d':'')+pgStat(r.e,'erros 30 d')+'</div>';
-  if(id!=='_'){const ks=sjKids(id).filter(a=>set.some(x=>x.pa.includes(a.id)));if(ks.length)h+='<div class="pgh"><span>Dentro deste assunto</span></div>'+ks.map(a=>{const mm=pgM(P,pgSet(P,a.id),t);return'<div class="pgr" data-a="pgv" data-v="a" data-i="'+a.id+'"><div class="pgrt"><span>'+esc(a.n)+'</span><b>'+mm.dom+'%</b><i>›</i></div>'+pgBar(mm)+'</div>'}).join('')}
   const lim=addD(t,-29),er={};P.g.rv.forEach(v=>{if(!v.isNew&&v.g===1&&v.day>=lim)er[v.it]=(er[v.it]||0)+1});
   const row=x=>{const R=pgR(P,x.it),e=er[x.it]||0;return'<div class="hjr" data-a="pgc" data-i="'+esc(x.it)+'"><div><b>'+esc(pgQ(x.it))+'</b><small>'+(R===null?'nunca visto':(e?e+(e>1?' erros':' erro')+' em 30 d · ':'')+'chance hoje '+Math.round(R*100)+'% · memória '+pgD(pgSAt(P,x.it,t)))+'</small></div><span class="pgar">›</span></div>'};
   const rt=setg('rt'),wk=seen.filter(x=>er[x.it]||pgR(P,x.it)<rt).sort((a,b)=>(er[b.it]||0)-(er[a.it]||0)||pgR(P,a.it)-pgR(P,b.it)).slice(0,5);
   if(wk.length)h+='<div class="pgh"><span>Pontos fracos</span><small>erros recentes e chance baixa</small></div>'+wk.map(row).join('');
   const al=set.slice().sort((a,b)=>{const x=pgR(P,a.it),y=pgR(P,b.it);return(x===null)-(y===null)||(x||0)-(y||0)});
   return h+'<details class="pgd"><summary>Todos os '+set.length+' itens<i>›</i></summary>'+al.map(row).join('')+'</details>'}
-function pgItem(it){const P=pgHist(),t=TODAY(),hs=P.H[it]||[],c=cardOfItem(it),x=P.items.find(y=>y.it===it),sj=x&&x.sj?x.sj:'',GL=['','Errei','Difícil','Bom','Fácil'],GC=['','#E0A458','var(--m2)','var(--ac)','#C9D4FF'];
-  let h='<button class="pgbk" data-a="pgv" data-v="'+(x?'a':'g')+'" data-i="'+(x?(sj||'_'):'')+'">‹ '+(x?esc(pgName(sj||'_')):'Progresso')+'</button>';
+function pgItem(it){const P=pgHist(),t=TODAY(),hs=P.H[it]||[],c=cardOfItem(it),x=P.items.find(y=>y.it===it),sj=x?x.sj:'',GL=['','Errei','Difícil','Bom','Fácil'],GC=['','#E0A458','var(--m2)','var(--ac)','#C9D4FF'];
+  let h='<button class="pgbk" data-a="pgv" data-v="'+(x?'a':'g')+'" data-i="'+esc(sj)+'">‹ '+(x?esc(pgName(sj)):'Progresso')+'</button>';
   if(!c)return h+'<div class="empty">Este cartão não existe mais.</div>';
-  h+='<div class="pgk">'+esc(sj?pgName(sj):'Sem assunto')+(hs.length?' · desde '+pgDm(hs[0].day):'')+'</div><div class="pgq">'+esc(pgQ(it))+'</div>';
+  h+='<div class="pgk">'+esc(sj?pgName(sj):'')+(hs.length?' · desde '+pgDm(hs[0].day):'')+'</div><div class="pgq">'+esc(pgQ(it))+'</div>';
   if(!hs.length)return h+'<div class="note">Ainda não revisado. O progresso aparece depois da primeira revisão.</div><button class="btn s" data-a="cedit" data-i="'+c.id+'">Abrir cartão</button>';
   const e=hs[hs.length-1],R=pgR(P,it),lp=hs.filter((y,i)=>i&&y.g===1).length,f1=hs.find(y=>y.g>=2),gr=f1&&f1!==e&&f1.s>=.5?Math.round(e.s/f1.s):0;
-  h+='<div class="pgs pg4">'+pgStat(pgD(e.s),'memória',gr>1?'×'+gr:'')+pgStat(Math.round(R*100)+'%','chance hoje')+pgStat(hs.length,hs.length>1?'revisões':'revisão')+pgStat(lp,lp===1?'erro':'erros')+'</div>';
+  h+='<div class="pgs pg4">'+pgStat(pgD(e.s),'memória',f1&&f1!==e&&e.s>f1.s*1.2?'era '+pgD(f1.s):'')+pgStat(Math.round(R*100)+'%','chance hoje')+pgStat(hs.length,hs.length>1?'revisões':'revisão')+pgStat(lp,lp===1?'erro':'erros')+'</div>';
   if(hs.length>=5){const W=340,Hh=130,f0=dnum(hs[0].day),T=Math.max(1,dnum(t)-f0),X=d=>Math.max(0,d-f0)/T*(W-8)+4;
     let lo=1;const segs=[];for(let i=0;i<hs.length;i++){const a=dnum(hs[i].day),b=i<hs.length-1?dnum(hs[i+1].day):dnum(t),pts=[];for(let k=0;k<=12;k++){const dd=a+(b-a)*k/12,r=Rt(dd-a,hs[i].s);pts.push([dd,r]);lo=Math.min(lo,r)}segs.push(pts)}
     lo=Math.min(.7,Math.floor((lo-.03)*20)/20);const Y=r=>6+(1-r)*(Hh-16)/(1-lo),rt=setg('rt');
@@ -1161,8 +1166,8 @@ function pgItem(it){const P=pgHist(),t=TODAY(),hs=P.H[it]||[],c=cardOfItem(it),x
   const hr=y=>'<div class="pghr"><span>'+pgDm(y.day)+'</span><span><i style="background:'+GC[y.g]+'"></i>'+GL[y.g]+'</span><span>'+fmtI(y.i)+'</span></div>',rv=hs.slice().reverse();
   h+='<div class="pgh"><span>Histórico</span><small>próximo intervalo</small></div>'+rv.slice(0,8).map(hr).join('')+(rv.length>8?'<details class="pgd" style="margin-top:0;border:0"><summary>Mais '+(rv.length-8)+' revisões<i>›</i></summary>'+rv.slice(8).map(hr).join('')+'</details>':'');
   return h+'<button class="btn s" data-a="cedit" data-i="'+c.id+'">Abrir cartão</button>'}
-function pgSub(){const p=S.pg;if(p&&p.v==='a')return'Assunto';if(p&&p.v==='c')return'Cartão';const w=S.pgw===undefined?30:S.pgw;return w?'Últimos '+w+' dias':'Desde o início'}
-function viewProg(){const p=S.pg;return p&&p.v==='a'?pgSubj(p.id):p&&p.v==='c'?pgItem(p.it):pgGeral()}
+function pgSub(){const p=S.pg;if(p&&p.v==='a')return'Baralho';if(p&&p.v==='c')return'Cartão';const w=S.pgw===undefined?30:S.pgw;return w?'Últimos '+w+' dias':'Desde o início'}
+function viewProg(){const p=S.pg;return'<div class="pgw">'+(p&&p.v==='a'?pgSubj(p.id):p&&p.v==='c'?pgItem(p.it):pgGeral())+'</div>'}
 
 function viewDados0(){const s=stats();
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
@@ -1502,7 +1507,9 @@ document.addEventListener('click',e=>{
     if(o.e!=='n')o.pd=(old&&old.e!=='n'&&old.pd)?old.pd:TODAY();putAc(o);S.ae=null;S.sheet={acl:1}}
   else if(a==='acdel'){if(!confirm('Excluir este item do acervo?'))return;delAc(S.ae.id);S.ae=null;S.sheet={acl:1}}
   else if(a==='acnote'){const s=D.src[S.ae.sid];if(s){S.ae=null;S.sf={id:s.id,t:s.t,x:s.x||'',h:s.h};S.sheet={src:1}}}
-  else if(a==='rdopen'){const n=D.src[el.dataset.i];if(n){S.sf={id:n.id,t:n.t,x:n.x||'',h:n.h};S.sheet={src:1};S.rdOpen=0;S.shTop=1}}
+  else if(a==='rdopen'){const n=D.src[el.dataset.i];if(n){S.sf={id:n.id,t:n.t,x:n.x||'',h:n.h};S.sheet={src:1};S.rdOpen=0;S.shTop=1;S.rdq=n.id}}
+  else if(a==='rdrun'){const r=rdDue()[0];if(r){openNote(r.id);S.rdq=r.id;S.rdRun=1}}
+  else if(a==='rdli'||a==='rdla'){rdAct(a==='rdli'?'ok':'tm');S.rdq='';const r=S.rdRun&&rdDue()[0];if(r){openNote(r.id);S.rdq=r.id}else S.rdRun=0}
   else if(a==='rdon'){const id=S.sf.id,o=D.rec['r|'+id]&&D.rec['r|'+id].v;putRd({id,n:o?o.n:0,due:TODAY(),l:o?o.l:'',x:0})}
   else if(a==='rdok'||a==='rdtm'||a==='rdend'){rdAct(a.slice(2))}
   else if(a==='rdin'){rdAct('ok',+el.dataset.v)}
