@@ -319,6 +319,22 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .hg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hg span{text-align:center;font-size:11px;color:var(--mut);padding-bottom:2px}.hg i{aspect-ratio:1;border-radius:9px;background:var(--panel)}.hg i.x{visibility:hidden}.hg i.t{box-shadow:inset 0 0 0 1.5px var(--ac)}
 .hg i.l1,.hgl i.l1{background:color-mix(in srgb,var(--ac) 28%,var(--panel))}.hg i.l2,.hgl i.l2{background:color-mix(in srgb,var(--ac) 48%,var(--panel))}.hg i.l3,.hgl i.l3{background:color-mix(in srgb,var(--ac) 72%,var(--panel))}.hg i.l4,.hgl i.l4{background:var(--ac)}
 .hgl{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mut);margin:8px 0 2px}.hgl i{width:10px;height:10px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}.hgl i:not(.l0){border:0}
+.pgch{margin:4px -20px 6px}.pgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}.pgs.pg4{grid-template-columns:repeat(4,1fr)}.pgs b{display:block;font:600 24px 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.02em}.pgs small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.35}
+.pgs em,.pgrt em,.pgbig em{font-style:normal;color:var(--mut)}em.up{color:var(--ac)!important}em.dn,em.wa{color:#E0A458!important}
+.pgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;padding:22px 0 8px}.pgh small{text-transform:none;letter-spacing:0;font-size:12px;text-align:right}
+.pgl{display:block;width:100%;height:auto;overflow:visible}.pgx{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
+.pgsg{margin:22px 0 0}.pgsg .opt{font-size:14px;padding:8px 4px}
+.pgr,.pgn{padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.pgr:active,.pgn:active{background:var(--sel)}.pgrt{display:flex;align-items:baseline;gap:8px}.pgrt span{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgrt b{font-weight:600;font-size:15px}.pgrt em{font-size:13px}.pgrt i{font-style:normal;color:var(--mut)}.pgrt small{font-size:12px;color:var(--mut)}.pgrt small b{color:var(--txt);font-size:13px}
+.pgb{display:flex;gap:3px;height:6px;margin-top:9px}.pgb i{background:var(--ac);border-radius:3px;min-width:3px}.pgb i.a{background:color-mix(in srgb,var(--ac) 45%,var(--bg))}.pgb i.n{background:var(--line)}
+.pglg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin-top:10px}.pglg span{display:inline-flex;align-items:center;gap:5px}.pglg i{width:8px;height:8px;border-radius:50%;background:var(--ac)}.pglg i.a{background:color-mix(in srgb,var(--ac) 55%,var(--bg))}.pglg i.n{background:var(--mut)}.pglg i.o{background:#E0A458}
+.pgn .pgc{margin-top:4px}.pgc{display:block;width:100%;height:auto;overflow:visible}.pgax{position:relative;height:16px;font-size:11px;color:var(--mut);margin-top:6px}.pgax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.pgd{margin-top:24px;border-top:1px solid var(--line)}.pgd>summary{list-style:none;display:flex;justify-content:space-between;padding:14px 2px;font-size:14px;color:var(--m2);cursor:pointer}.pgd>summary::-webkit-details-marker{display:none}.pgd>summary i{font-style:normal;transition:transform .2s}.pgd[open]>summary i{transform:rotate(90deg)}
+.pgbk{color:var(--ac);font-size:15px;padding:4px 0 6px}.pgtt{font:600 26px/1.2 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.02em;margin:2px 0 12px}
+.pgbig{display:flex;align-items:center;gap:14px;margin:0 0 6px}.pgbig>b{font:700 64px/1 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.04em}.pgbig div{font-size:15px;line-height:1.4}.pgbig em{font-size:14px}
+.pglg2{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:8px}
+.pgar{color:var(--mut);padding-top:2px}.pgk{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:6px}.pgq{font-size:20px;line-height:1.35;margin:6px 0 6px;font-weight:500}
+.pghr{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}.pghr span:first-child,.pghr span:last-child{color:var(--mut)}.pghr span:nth-child(2){display:flex;align-items:center;gap:7px}.pghr i{width:8px;height:8px;border-radius:50%}
+.pglk{display:block;color:var(--ac);font-size:14px;padding:10px 0 2px}.pgcv{margin-top:4px}
 </style>
 </head>
 <body>
@@ -329,7 +345,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v47',ROLL=4;
+const VER='v48',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -361,7 +377,7 @@ function fsrs4(m,t,rt){const o={};for(let g=1;g<=4;g++)o[g]=nextMem(m,t,g);
   o[1].i=a;o[2].i=h;o[3].i=n;o[4].i=e;return o}
 /* ---------- estado ---------- */
 let D={rec:{},cards:{},src:{}},L={},DEV='',SY={cfg:null,run:0,again:0,err:'',msg:'',last:0,t:0,cache:{},shas:{},known:new Set(),dirE:null};
-const S={tab:'hoje',sheet:null,rev:null,q:'',tag:'',cf:null,imp:'',impMsg:'',stale:0,sf:null,srcF:'',impSrc:'',impPend:false,pendSrc:'',tm:null};
+const S={pgw:(()=>{try{const v=localStorage.getItem('eco.pgw');return v===null?30:+v}catch(e){return 30}})(),pgm:(()=>{try{return localStorage.getItem('eco.pgm')||'l'}catch(e){return'l'}})(),tab:'hoje',sheet:null,rev:null,q:'',tag:'',cf:null,imp:'',impMsg:'',stale:0,sf:null,srcF:'',impSrc:'',impPend:false,pendSrc:'',tm:null};
 const DEFS={nw:10,rt:0.9,bm:0};
 const setg=k=>{const r=D.rec['s|'+k];return r&&r.v!=null?r.v:DEFS[k]};
 const hash=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
@@ -1040,7 +1056,114 @@ function viewCartoes(){const tg=allTags(),nDr=cardsArr().filter(isDraft).length;
   if(cv==='d'){const ds=cardsArr().length?decks():[];return seg+(ds.length?ds.map(deckHtml).join('')+'<div class="note" style="padding-top:14px">Cada nota vira um baralho (sem nota, a primeira etiqueta), a menos que você mova os cartões ou defina um baralho para a nota. Verde: maduros (intervalo de 21 dias ou mais); azul: em aprendizado. Toque para ver os cartões e revisar só aquele baralho.</div>':'<div class="empty" style="padding:30px 0">Nenhum cartão ainda.</div>')}
   const gq=S.gF?grpQueue(S.gF).length:0;
   return seg+(S.gF?'<div class="chips" style="margin-top:12px"><span class="chip on" data-a="gfclear">baralho: '+esc(grpName(S.gF))+' ×</span><span class="chip" data-a="gren">Renomear</span><span class="chip" data-a="gmv">Mover todos</span></div>'+(gq?'<button class="btn" style="margin:4px 0 6px" data-a="grev">Revisar este baralho ('+gq+')</button>':'')+(freeItems(S.gF).length?'<button class="btn s" style="margin:4px 0 6px" data-a="frev" data-v="'+esc(S.gF)+'">Revisão livre, sem contar ('+freeItems(S.gF).length+')</button>':''):'')+'<input type="search" id="q" placeholder="Buscar cartões" autocomplete="off" value="'+esc(S.q)+'" style="margin-top:14px">'+(S.srcF&&D.src[S.srcF]?'<div class="chips"><span class="chip on" data-a="sfclear">fonte: '+esc(D.src[S.srcF].t)+' ×</span></div>':'')+(nDr?'<div class="chips"><span class="chip '+(S.drF?'on':'')+'" data-a="cdrf">sem resposta ('+nDr+')</span></div>':'')+(tg.length?'<div class="chips"><span class="chip '+(S.tag?'':'on')+'" data-a="ctag" data-v="">todos</span>'+tg.map(t=>'<span class="chip '+(S.tag===t?'on':'')+'" data-a="ctag" data-v="'+esc(t)+'">'+esc(t)+'</span>').join('')+'</div>':'')+'<div id="clist" class="mcg">'+listCards()+'</div>'}
-function viewDados(){return viewDados0()+delSec()}
+function viewDados(){return viewProg()}
+/* ---------- Progresso (geral, assunto, cartão) ---------- */
+let PGC=null;
+function pgHist(){const g=getST();if(PGC&&PGC.g===g)return PGC;
+  const undone=new Set(),evs={},rt=setg('rt');
+  for(const rid in L){const e=L[rid];if(e[0]==='-')undone.add(e[3])}
+  for(const rid in L){const e=L[rid];if(e[0]==='-'||undone.has(rid))continue;(evs[e[0]]||(evs[e[0]]=[])).push([e[1],e[2],rid])}
+  const H={};for(const it in evs){const a=evs[it].sort((x,y)=>x[0]-y[0]||(x[2]<y[2]?-1:1));let m=null,last=null;const o=[];
+    for(const [ts,gr] of a){const day=dkey(ts),t=last?Math.max(0,dnum(day)-dnum(last)):0,f=fsrs4(m,t,rt);o.push({day,g:gr,s:f[gr].s,i:f[gr].i,ps:m?m.s:null,gap:t});m={s:f[gr].s,d:f[gr].d};last=day}
+    H[it]=o}
+  const items=[];cardsArr().forEach(c=>{const n=c.src&&D.src[c.src],sj=n&&n.sj&&sjOk(n.sj)?n.sj:'',pa=sj?sjPath(sj).map(a=>a.id):[];itemsOf(c).forEach(it=>items.push({it,c,sj,pa}))});
+  PGC={g,H,items};return PGC}
+const pgSAt=(P,it,k)=>{const h=P.H[it];if(!h)return null;let s=null;for(const e of h){if(e.day>k)break;s=e.s}return s};
+const pgSet=(P,id)=>P.items.filter(x=>id===''?1:id==='_'?!x.sj:x.pa.includes(id));
+function pgM(P,set,k){let f=0,a=0,n=0;const ss=[];set.forEach(x=>{const s=pgSAt(P,x.it,k);if(s===null)n++;else{ss.push(s);if(s>=21)f++;else a++}});ss.sort((x,y)=>x-y);const L2=ss.length;
+  return{f,a,n,N:set.length,dom:set.length?Math.round(f*100/set.length):0,med:L2?(L2%2?ss[(L2-1)/2]:(ss[L2/2-1]+ss[L2/2])/2):null}}
+function pgRet(P,set,lim){const ids=new Set(set.map(x=>x.it));let t=0,o=0,e=0;P.g.rv.forEach(r=>{if(!r.isNew&&r.day>=lim&&ids.has(r.it)){t++;if(r.g>=2)o++;else e++}});return{p:t?Math.round(o*100/t):null,t,e}}
+const pgR=(P,it)=>{const h=P.H[it];if(!h||!h.length)return null;const e=h[h.length-1];return Rt(Math.max(0,dnum(TODAY())-dnum(e.day)),e.s)};
+const pgD=s=>s==null?'–':s<1?'< 1 d':fmtI(Math.round(s));
+const pgDm=k=>{const a=k.split('-');return(+a[2])+' '+MS[+a[1]-1]};
+const pgName=id=>id==='_'?'Sem assunto':(sjGet(id)||{}).n||'Assunto';
+const pgDelta=(d,u)=>d>0?'<em class="up">+'+d+u+'</em>':d<0?'<em class="dn">'+String(d).replace('-','−')+u+'</em>':'<em>estável</em>';
+function pgQ(it){const c=cardOfItem(it);if(!c)return'';let p;
+  if(c.ty==='c'){const n=it.split('.')[1];p=String(c.f).replace(/\{\{c(\d+)::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g,(_,k,x)=>k===n?'[...]':x)}
+  else if(c.ty==='k'){const n=+it.split('.')[1],s=(c.st||[]).find(y=>y.n===n);p=c.f+(s?' · '+s.t:'')}else p=c.f;
+  return String(p).replace(/\s+/g,' ').trim()}
+const PX=s=>Math.max(4,Math.min(336,4+Math.log(Math.max(1,s))/Math.log(365)*332));
+const pgJ=(str,h)=>{let x=7;for(let i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;x=(x^(x>>>13))*2654435761>>>0;return 4+(x%1000)/1000*(h-8)};
+const pgAxis=()=>'<div class="pgax">'+[[1,'1 dia'],[7,'1 sem'],[21,'21 d · forte'],[90,'3 meses'],[365,'1 ano']].map(([v,l],i)=>'<span style="left:'+(PX(v)/3.4).toFixed(1)+'%'+(i===0?';transform:none':i===4?';transform:translateX(-100%)':'')+'">'+l+'</span>').join('')+'</div>';
+function pgDot(P,x,k){const h=P.H[x.it];const e=h&&h[h.length-1];if(!e)return'';const t=TODAY(),rc=e.g===1&&h.length>1&&dnum(t)-dnum(e.day)<=30;return rc?'#E0A458':e.s>=21?'var(--ac)':'color-mix(in srgb,var(--ac) 55%,var(--bg))'}
+function pgCloud(P,set,h,tap){const t=TODAY();let o='<svg class="pgc" viewBox="0 0 340 '+h+'"><line x1="'+PX(21)+'" x2="'+PX(21)+'" y1="0" y2="'+h+'" stroke="var(--mut)" stroke-dasharray="2 3"/>';
+  if(tap)o+='<rect x="'+PX(21)+'" y="0" width="'+(340-PX(21))+'" height="'+h+'" fill="var(--ac)" opacity=".05"/>';
+  set.forEach(x=>{const s=pgSAt(P,x.it,t);if(s===null)return;o+='<circle cx="'+PX(s).toFixed(1)+'" cy="'+pgJ(x.it,h).toFixed(1)+'" r="'+(tap?4:3.2)+'" fill="'+pgDot(P,x)+'"'+(tap?' stroke="transparent" stroke-width="10" data-a="pgc" data-i="'+esc(x.it)+'"':'')+'/>'});
+  return o+'</svg>'}
+function pgBA(P,set){const t=TODAY(),k0=addD(t,-30),h=44;let o='<svg class="pgc" viewBox="0 0 340 '+h+'">';const b=[],n=[];
+  set.forEach(x=>{const s0=pgSAt(P,x.it,k0),s1=pgSAt(P,x.it,t);if(s0!==null){b.push(s0);o+='<circle cx="'+PX(s0).toFixed(1)+'" cy="'+(2+pgJ(x.it,h/2)*0.9).toFixed(1)+'" r="3" fill="var(--mut)" opacity=".6"/>'}if(s1!==null){n.push(s1);o+='<circle cx="'+PX(s1).toFixed(1)+'" cy="'+(h/2+pgJ(x.it+'*',h/2)*0.9).toFixed(1)+'" r="3" fill="var(--ac)"/>'}});
+  const md=a=>{if(!a.length)return null;a.sort((x,y)=>x-y);const L2=a.length;return L2%2?a[(L2-1)/2]:(a[L2/2-1]+a[L2/2])/2},mb=md(b),mn=md(n);
+  if(mb!==null&&mn!==null&&PX(mn)-PX(mb)>8)o+='<path d="M'+PX(mb).toFixed(1)+' '+h/2+'H'+(PX(mn)-6).toFixed(1)+'" stroke="var(--txt)" stroke-width="2"/><path d="M'+(PX(mn)-7).toFixed(1)+' '+(h/2-5)+'L'+PX(mn).toFixed(1)+' '+h/2+'L'+(PX(mn)-7).toFixed(1)+' '+(h/2+5)+'Z" fill="var(--txt)"/>';
+  return{svg:o+'</svg>',mb,mn}}
+function pgLine(vals,labs){const W=340,H=96,n=vals.length;if(n<2)return'';let lo=Math.min(...vals),hi=Math.max(...vals);lo=Math.max(0,lo-8);hi=Math.min(100,hi+8);const rg=Math.max(1,hi-lo);
+  const p=vals.map((v,i)=>[i*W/(n-1),H-6-(v-lo)*(H-12)/rg]),d=p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(''),l=p[n-1];
+  return'<svg class="pgl" viewBox="0 0 '+W+' '+H+'"><path d="'+d+'L'+W+' '+H+'L0 '+H+'Z" fill="var(--ac)" opacity=".1"/><path d="'+d+'" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/><circle cx="'+l[0]+'" cy="'+l[1].toFixed(1)+'" r="4" fill="var(--ac)"/></svg><div class="pgx">'+labs.map(x=>'<span>'+x+'</span>').join('')+'</div>'}
+function pgSeries(P,set,days,pts){const t=TODAY(),st=Math.max(1,Math.round(days/(pts-1))),v=[],ks=[];for(let i=pts-1;i>=0;i--){const k=addD(t,-Math.min(days,i*st));if(ks.length&&ks[ks.length-1]===k)continue;ks.push(k);v.push(pgM(P,set,k).dom)}return{v,ks}}
+const pgBar=m=>'<div class="pgb">'+(m.f?'<i style="flex:'+m.f+'"></i>':'')+(m.a?'<i class="a" style="flex:'+m.a+'"></i>':'')+(m.n?'<i class="n" style="flex:'+m.n+'"></i>':'')+'</div>';
+const pgStat=(n,l,d)=>'<div><b>'+n+'</b><small>'+l+(d?' · '+d:'')+'</small></div>';
+function pgGroups(P){const g=sjKids('').map(a=>a.id).filter(id=>P.items.some(x=>x.pa[0]===id));if(P.items.some(x=>!x.sj))g.push('_');return g}
+function pgGeral(){const P=pgHist(),t=TODAY(),w=S.pgw===undefined?30:S.pgw,mo=S.pgm||'l';
+  const first=P.g.rv.reduce((a,r)=>r.day<a?r.day:a,t),days=w||Math.max(14,dnum(t)-dnum(first)),k0=addD(t,-days);
+  const all=pgSet(P,''),m=pgM(P,all,t),m0=pgM(P,all,k0),r=pgRet(P,all,addD(t,-days+1)),meta=Math.round(setg('rt')*100),nc=cardsArr().filter(c=>itemsOf(c).length).length;
+  if(!all.length)return'<div class="empty">Sem cartões ainda.<br>O progresso aparece depois das primeiras revisões.</div>'+'<details class="pgd"><summary>Números gerais<i>›</i></summary>'+viewDados0()+'</details>'+delSec();
+  let h='<div class="chips pgch">'+[[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(([v,l])=>'<button class="chip'+(w===v?' on':'')+'" data-a="pgw" data-v="'+v+'">'+l+'</button>').join('')+'</div>';
+  h+='<div class="pgs">'+pgStat(m.dom+'%','domínio',pgDelta(m.dom-m0.dom,''))+pgStat(r.p===null?'–':r.p+'%','acerto','<em class="'+(r.p!==null&&r.p<meta-5?'wa':'up')+'">meta '+meta+'</em>')+pgStat(nc,'cartões')+'</div>';
+  const se=pgSeries(P,all,days,w===30?11:14);
+  h+='<div class="pgh"><span>Domínio</span><small>itens com memória ≥ 21 d</small></div>'+pgLine(se.v,[pgDm(se.ks[0]),pgDm(se.ks[Math.floor(se.ks.length/2)]),'hoje']);
+  h+='<div class="seg pgsg">'+[['l','Lista'],['n','Nuvem'],['b','Antes e agora']].map(([v,l])=>'<div class="opt'+(mo===v?' on':'')+'" data-a="pgm" data-v="'+v+'">'+l+'</div>').join('')+'</div>';
+  const gs=pgGroups(P).map(id=>{const s=pgSet(P,id);return{id,s,m:pgM(P,s,t)}}).sort((a,b)=>a.m.dom-b.m.dom);
+  if(mo==='l'){h+='<div class="pgh"><span>Assuntos · mais fraco primeiro</span></div>'+gs.map(g=>{const d=g.m.dom-pgM(P,g.s,k0).dom;
+    return'<div class="pgr" data-a="pgv" data-v="a" data-i="'+g.id+'"><div class="pgrt"><span>'+esc(pgName(g.id))+'</span><b>'+g.m.dom+'%</b>'+pgDelta(d,'')+'<i>›</i></div>'+pgBar(g.m)+'</div>'}).join('')+
+    '<div class="pglg"><span><i></i>fortes</span><span><i class="a"></i>aprendendo</span><span><i class="n"></i>nunca vistos</span></div>'}
+  else if(mo==='n'){h+='<div class="pgh"><span>Assuntos · cada ponto é um item</span></div>'+gs.map(g=>'<div class="pgn" data-a="pgv" data-v="a" data-i="'+g.id+'"><div class="pgrt"><span>'+esc(pgName(g.id))+'</span><b>'+g.m.dom+'%</b><i>›</i></div>'+pgCloud(P,g.s,34,0)+'</div>').join('')+pgAxis()+
+    '<div class="note">Mais à direita = memória mais longa. Da linha tracejada em diante (21 dias) o item conta como forte. Laranja: errou na última revisão, nos últimos 30 dias. Toque no assunto para abrir.</div>'}
+  else{h+='<div class="pglg"><span><i class="n"></i>há 30 dias</span><span><i></i>hoje</span></div>'+gs.map(g=>{const x=pgBA(P,g.s);
+    return'<div class="pgn" data-a="pgv" data-v="a" data-i="'+g.id+'"><div class="pgrt"><span>'+esc(pgName(g.id))+'</span><small>'+(x.mb===null?(x.mn===null?'sem revisões':'novo no mês · '+pgD(x.mn)):'mediana '+pgD(x.mb)+' → <b>'+pgD(x.mn)+'</b>')+'</small></div>'+x.svg+'</div>'}).join('')+pgAxis()+
+    '<div class="note">A seta mostra quanto a memória típica (mediana) de cada assunto andou no mês. Itens ainda não vistos não aparecem.</div>'}
+  return h+'<details class="pgd"><summary>Números gerais<i>›</i></summary>'+viewDados0()+'</details>'+delSec()}
+function pgSubj(id){const P=pgHist(),t=TODAY(),set=pgSet(P,id),j=id!=='_'&&sjGet(id),par=j&&j.pa&&sjOk(j.pa)?j.pa:'';
+  let h='<button class="pgbk" data-a="pgv" data-v="'+(par?'a':'g')+'" data-i="'+par+'">‹ '+(par?esc(pgName(par)):'Progresso')+'</button><div class="pgtt">'+esc(pgName(id))+'</div>';
+  if(!set.length)return h+'<div class="empty">Nenhum cartão neste assunto.</div>';
+  const m=pgM(P,set,t),m28=pgM(P,set,addD(t,-28)),m30=pgM(P,set,addD(t,-30)),r=pgRet(P,set,addD(t,-29)),d=m.dom-m28.dom;
+  h+='<div class="pgbig"><b>'+m.dom+'%</b><div>de domínio<br>'+(d?'<em class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+Math.abs(d)+' pontos em 4 semanas</em>':'<em>estável em 4 semanas</em>')+'</div></div>'+pgBar(m)+
+   '<div class="pglg2"><span>'+m.f+' fortes</span><span>'+m.a+' aprendendo</span><span>'+m.n+' nunca vistos</span></div>';
+  const seen=set.filter(x=>P.H[x.it]);
+  if(seen.length){h+='<div class="pgh"><span>Os '+seen.length+' itens já vistos</span><small>toque num ponto</small></div>'+pgCloud(P,set,140,1)+pgAxis()+
+    '<div class="pglg"><span><i class="o"></i>errou por último</span><span><i class="a"></i>aprendendo</span><span><i></i>forte</span></div>'}
+  const se=pgSeries(P,set,56,9);h+='<div class="pgh"><span>Domínio · 8 semanas</span></div>'+pgLine(se.v,['8 sem','4 sem','hoje']);
+  const dm=m.med!==null&&m30.med!==null?Math.round(m.med)-Math.round(m30.med):null;
+  h+='<div class="pgs">'+pgStat(r.p===null?'–':r.p+'%','acerto 30 d')+pgStat(pgD(m.med),'memória típica',dm?(dm>0?'+':'−')+Math.abs(dm)+' d':'')+pgStat(r.e,'erros 30 d')+'</div>';
+  if(id!=='_'){const ks=sjKids(id).filter(a=>set.some(x=>x.pa.includes(a.id)));if(ks.length)h+='<div class="pgh"><span>Dentro deste assunto</span></div>'+ks.map(a=>{const mm=pgM(P,pgSet(P,a.id),t);return'<div class="pgr" data-a="pgv" data-v="a" data-i="'+a.id+'"><div class="pgrt"><span>'+esc(a.n)+'</span><b>'+mm.dom+'%</b><i>›</i></div>'+pgBar(mm)+'</div>'}).join('')}
+  const lim=addD(t,-29),er={};P.g.rv.forEach(v=>{if(!v.isNew&&v.g===1&&v.day>=lim)er[v.it]=(er[v.it]||0)+1});
+  const row=x=>{const R=pgR(P,x.it),e=er[x.it]||0;return'<div class="hjr" data-a="pgc" data-i="'+esc(x.it)+'"><div><b>'+esc(pgQ(x.it))+'</b><small>'+(R===null?'nunca visto':(e?e+(e>1?' erros':' erro')+' em 30 d · ':'')+'chance hoje '+Math.round(R*100)+'% · memória '+pgD(pgSAt(P,x.it,t)))+'</small></div><span class="pgar">›</span></div>'};
+  const rt=setg('rt'),wk=seen.filter(x=>er[x.it]||pgR(P,x.it)<rt).sort((a,b)=>(er[b.it]||0)-(er[a.it]||0)||pgR(P,a.it)-pgR(P,b.it)).slice(0,5);
+  if(wk.length)h+='<div class="pgh"><span>Pontos fracos</span><small>erros recentes e chance baixa</small></div>'+wk.map(row).join('');
+  const al=set.slice().sort((a,b)=>{const x=pgR(P,a.it),y=pgR(P,b.it);return(x===null)-(y===null)||(x||0)-(y||0)});
+  return h+'<details class="pgd"><summary>Todos os '+set.length+' itens<i>›</i></summary>'+al.map(row).join('')+'</details>'}
+function pgItem(it){const P=pgHist(),t=TODAY(),hs=P.H[it]||[],c=cardOfItem(it),x=P.items.find(y=>y.it===it),sj=x&&x.sj?x.sj:'',GL=['','Errei','Difícil','Bom','Fácil'],GC=['','#E0A458','var(--m2)','var(--ac)','#C9D4FF'];
+  let h='<button class="pgbk" data-a="pgv" data-v="'+(x?'a':'g')+'" data-i="'+(x?(sj||'_'):'')+'">‹ '+(x?esc(pgName(sj||'_')):'Progresso')+'</button>';
+  if(!c)return h+'<div class="empty">Este cartão não existe mais.</div>';
+  h+='<div class="pgk">'+esc(sj?pgName(sj):'Sem assunto')+(hs.length?' · desde '+pgDm(hs[0].day):'')+'</div><div class="pgq">'+esc(pgQ(it))+'</div>';
+  if(!hs.length)return h+'<div class="note">Ainda não revisado. O progresso aparece depois da primeira revisão.</div><button class="btn s" data-a="cedit" data-i="'+c.id+'">Abrir cartão</button>';
+  const e=hs[hs.length-1],R=pgR(P,it),lp=hs.filter((y,i)=>i&&y.g===1).length,f1=hs.find(y=>y.g>=2),gr=f1&&f1!==e&&f1.s>=.5?Math.round(e.s/f1.s):0;
+  h+='<div class="pgs pg4">'+pgStat(pgD(e.s),'memória',gr>1?'×'+gr:'')+pgStat(Math.round(R*100)+'%','chance hoje')+pgStat(hs.length,hs.length>1?'revisões':'revisão')+pgStat(lp,lp===1?'erro':'erros')+'</div>';
+  if(hs.length>=5){const W=340,Hh=130,f0=dnum(hs[0].day),T=Math.max(1,dnum(t)-f0),X=d=>Math.max(0,d-f0)/T*(W-8)+4;
+    let lo=1;const segs=[];for(let i=0;i<hs.length;i++){const a=dnum(hs[i].day),b=i<hs.length-1?dnum(hs[i+1].day):dnum(t),pts=[];for(let k=0;k<=12;k++){const dd=a+(b-a)*k/12,r=Rt(dd-a,hs[i].s);pts.push([dd,r]);lo=Math.min(lo,r)}segs.push(pts)}
+    lo=Math.min(.7,Math.floor((lo-.03)*20)/20);const Y=r=>6+(1-r)*(Hh-16)/(1-lo),rt=setg('rt');
+    let p='';segs.forEach((s,i)=>{p+=(i?'L':'M')+s.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')});
+    let svg='<svg class="pgl pgcv" viewBox="0 0 '+W+' '+Hh+'"><line x1="0" x2="'+W+'" y1="'+Y(rt).toFixed(1)+'" y2="'+Y(rt).toFixed(1)+'" stroke="var(--mut)" stroke-dasharray="3 4"/><text x="'+W+'" y="'+(Y(rt)+13).toFixed(1)+'" text-anchor="end" fill="var(--mut)" font-size="10">meta '+Math.round(rt*100)+'%</text><path d="'+p+'" fill="none" stroke="var(--ac)" stroke-width="1.8" stroke-linejoin="round"/>';
+    hs.forEach(y=>{svg+='<circle cx="'+X(dnum(y.day)).toFixed(1)+'" cy="'+Y(1).toFixed(1)+'" r="4" fill="'+GC[y.g]+'"/>'});
+    const ls=segs[segs.length-1];svg+='<circle cx="'+X(dnum(t)).toFixed(1)+'" cy="'+Y(ls[ls.length-1][1]).toFixed(1)+'" r="4" fill="var(--txt)"/></svg>';
+    h+='<div class="pgh"><span>Chance de lembrar ao longo do tempo</span></div>'+svg+'<div class="pgx"><span>'+pgDm(hs[0].day)+'</span><span>hoje</span></div>'+
+     '<div class="pglg">'+[1,2,3,4].map(g=>'<span><i style="background:'+GC[g]+'"></i>'+GL[g]+'</span>').join('')+'</div>'+
+     '<div class="note">Cada queda é o esquecimento entre duas revisões; cada acerto empurra a curva para mais longe. O intervalo foi de '+fmtI(hs[0].i)+' para '+fmtI(e.i)+'.</div>'}
+  else h+='<div class="note">Com '+hs.length+(hs.length>1?' revisões':' revisão')+' a curva ainda engana; ela aparece a partir da 5ª. O histórico abaixo mostra cada uma.</div>';
+  const hr=y=>'<div class="pghr"><span>'+pgDm(y.day)+'</span><span><i style="background:'+GC[y.g]+'"></i>'+GL[y.g]+'</span><span>'+fmtI(y.i)+'</span></div>',rv=hs.slice().reverse();
+  h+='<div class="pgh"><span>Histórico</span><small>próximo intervalo</small></div>'+rv.slice(0,8).map(hr).join('')+(rv.length>8?'<details class="pgd" style="margin-top:0;border:0"><summary>Mais '+(rv.length-8)+' revisões<i>›</i></summary>'+rv.slice(8).map(hr).join('')+'</details>':'');
+  return h+'<button class="btn s" data-a="cedit" data-i="'+c.id+'">Abrir cartão</button>'}
+function pgSub(){const p=S.pg;if(p&&p.v==='a')return'Assunto';if(p&&p.v==='c')return'Cartão';const w=S.pgw===undefined?30:S.pgw;return w?'Últimos '+w+' dias':'Desde o início'}
+function viewProg(){const p=S.pg;return p&&p.v==='a'?pgSubj(p.id):p&&p.v==='c'?pgItem(p.it):pgGeral()}
+
 function viewDados0(){const s=stats();
   const mx=Math.max(1,...s.bars.map(b=>b[1]));
   return'<div class="hd">Revisões nos últimos 14 dias</div><div class="fc">'+s.bars.map((b,i)=>'<div class="'+(i===13?'t':'')+'"><i style="height:'+Math.round(b[1]*100/mx)+'%"></i></div>').join('')+'</div>'+
@@ -1066,7 +1189,8 @@ function pvInner(){const f=S.cf;if(!f)return'';const c={ty:f.ty,f:f.f||'',v:f.v|
   return'<div class="cfn'+(f._pv?' b':'')+'"><div class="cfa fr">'+cardFaceC(c,n,s,false,false)+'</div><div class="cfa bk">'+cardFaceC(c,n,s,false,true)+'</div></div>'}
 function pvUpd(){const e=document.getElementById('cfpv');if(e&&S.cf)e.innerHTML=pvInner()}
 function cfStats(f){if(!f.id||!D.cards[f.id])return'';const st=getST().items,its=itemsOf(D.cards[f.id]);let r=0,l=0;its.forEach(it=>{const x=st[it];if(x){r+=x.reps;l+=x.lapses}});
-  return'<div class="cfst"><span>Visto '+r+'x</span><span>'+esc(cstatus(D.cards[f.id]))+'</span><span>Errou '+l+'x</span></div>'}
+  const pi=its.find(it=>st[it]);
+  return'<div class="cfst"><span>Visto '+r+'x</span><span>'+esc(cstatus(D.cards[f.id]))+'</span><span>Errou '+l+'x</span></div>'+(pi?'<button class="pglk" data-a="pgc" data-i="'+esc(pi)+'">Ver progresso deste cartão ›</button>':'')}
 function cfSheet(){const f=S.cf;if(!f)return'';const cz=f.ty==='c',ck=f.ty==='k';
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Cancelar</button><b>'+(f.id?'Editar cartão':'Novo cartão')+'</b><button class="lnk" data-a="csave">Salvar</button></div>'+
   '<div class="seg"><div class="opt '+(f.ty==='b'?'on':'')+'" data-a="cty" data-v="b">Básico</div><div class="opt '+(cz?'on':'')+'" data-a="cty" data-v="c">Cloze</div><div class="opt '+(ck?'on':'')+'" data-a="cty" data-v="k">Cadeia</div></div>'+
@@ -1180,11 +1304,11 @@ function repRate(v){const R=S.rev,cur=revCur();if(!cur||!cur.rep||!R.show)return
 function undo(){const R=S.rev;if(!R||!R.hist.length)return;const h=R.hist.pop();if(h.rid)logUndo(h.rid);R.prev=h.prev||null;R.an=0;R.q=h.snap.q;R.i=h.snap.i;R.done=h.snap.done;R.fin=false;R.show=false;R.full=1}
 /* ---------- render ---------- */
 function render(){if(S.rev&&!S.rev.fin&&!S.sheet&&!document.querySelector('.sheet')&&document.querySelector('.rv .cst')){try{if(revPatch())return}catch(err){S.rev.full=0}}
-  const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],fontes:['Notas',()=>Object.keys(D.src).length+' no total',viewFontes],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Dados',()=>'Desempenho',viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
+  const t=S.tab,T={hoje:['Hoje',()=>{const d=new Date(Date.now()-ROLL*36e5);return WD[d.getDay()]+' · '+pad(d.getDate())+' '+MS[d.getMonth()]},viewHoje],fontes:['Notas',()=>Object.keys(D.src).length+' no total',viewFontes],cartoes:['Cartões',()=>cardsArr().length+' no total',viewCartoes],dados:['Progresso',pgSub,viewDados],ajustes:['Ajustes',()=>'Eco '+VER,viewAjustes]}[t];
   const sc=document.querySelector('main')?document.querySelector('main').scrollTop:0,hs=document.querySelector('.sheet')?document.querySelector('.sheet').scrollTop:0,had=!!document.querySelector('.sheet'),hg=!!document.querySelector('.gvp'),gs=document.getElementById('gvlist')?document.getElementById('gvlist').scrollTop:0;
   document.getElementById('app').innerHTML='<header><div><div class="sub">'+T[1]()+'</div><h1>'+T[0]+'</h1></div>'+(t==='cartoes'?'<button class="ib" data-a="cnew" aria-label="Novo cartão">+</button>':t==='fontes'?'<span style="display:flex;gap:8px"><button class="ib" data-a="gvopen" aria-label="Assuntos" style="display:flex;align-items:center;justify-content:center">'+IC.fold+'</button><button class="ib" data-a="snew" aria-label="Nova nota">+</button></span>':'')+'</header><main>'+T[2]()+'</main><nav class="tabs">'+['hoje','cartoes','fontes','dados','ajustes'].map(k=>'<button class="tab '+(t===k?'on':'')+'" data-a="tab" data-v="'+k+'" aria-label="'+k+'">'+ICON[k]+'</button>').join('')+'</nav>'+sheetHtml()+gvHtml()+abHtml()+(S.rev?revHtml():'');
   if(hg){const gp=document.querySelector('.gvp');if(gp){gp.style.animation='none';const gl=document.getElementById('gvlist');if(gl)gl.scrollTop=gs}}
-  document.querySelector('main').scrollTop=sc;if(had)document.querySelectorAll('.sheet').forEach(e=>{e.style.animation='none';e.scrollTop=S.shTop?0:hs});S.shTop=0;
+  document.querySelector('main').scrollTop=S.pgTop?0:sc;S.pgTop=0;if(had)document.querySelectorAll('.sheet').forEach(e=>{e.style.animation='none';e.scrollTop=S.shTop?0:hs});S.shTop=0;
     const q=document.getElementById('q');if(q&&S.qFocus){S.qFocus=0;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   document.querySelectorAll('.nti').forEach(autoH);if(S.nfocus){S.nfocus=0;const nt=document.querySelector('.nti');if(nt)nt.focus()}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
@@ -1272,7 +1396,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el||!el.dataset.a)return;
   if(el.classList.contains('shade')&&e.target!==el)return;
   const a=el.dataset.a;
-  if(a==='tab'){S.tab=el.dataset.v}
+  if(a==='tab'){if(el.dataset.v==='dados'&&S.tab==='dados'){S.pg=null;S.pgTop=1}S.tab=el.dataset.v}
   else if(a==='ctag'){S.tag=el.dataset.v}
   else if(a==='cview'){const v=el.dataset.v;try{localStorage.setItem('eco.cv',v)}catch(e){}if(v==='d'){S.gF='';S.srcF='';S.drF=false;S.q='';S.tag=''}}
   else if(a==='gopen'){S.gF=el.dataset.v}
@@ -1385,6 +1509,10 @@ document.addEventListener('click',e=>{
   else if(a==='rdcu'){const v=String(S.rdc||'').trim(),d=/^\d+$/.test(v)?+v:0;if(d>=1&&d<=3650)rdAct('ok',d);else{S.rdm='Informe um número inteiro de 1 a 3650 dias.';render()}}
   else if(a==='dayopen'){S.sheet=el.dataset.k===TODAY()?{hjl:'d'}:{day:el.dataset.k}}
   else if(a==='hjl'){S.sheet={hjl:el.dataset.v}}
+  else if(a==='pgv'){S.pg=el.dataset.v==='a'?{v:'a',id:el.dataset.i}:null;S.pgTop=1}
+  else if(a==='pgc'){S.pg={v:'c',it:el.dataset.i};S.tab='dados';S.sheet=null;S.pgTop=1}
+  else if(a==='pgw'){S.pgw=+el.dataset.v;try{localStorage.setItem('eco.pgw',el.dataset.v)}catch(e){}}
+  else if(a==='pgm'){S.pgm=el.dataset.v;try{localStorage.setItem('eco.pgm',el.dataset.v)}catch(e){}}
   else if(a==='rdday'){S.sheet={rday:el.dataset.k}}
   else if(a==='spendall'){S.pendSrc='';S.sheet={pend:1}}
   else if(a==='tmopen'){S.sheet={tm:1};if(SY.cfg){tmLoad()}else S.tm={list:[],msg:'',busy:0,done:''}}
