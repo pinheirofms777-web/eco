@@ -61,7 +61,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 .fd i{display:block;width:20px;background:var(--line);border-radius:5px 5px 2px 2px;min-height:3px;margin:3px 0 4px}
 .fd.t i{background:var(--ac)}.fd.z{cursor:default;opacity:.7}.fd.we span{opacity:.6}
 .fd b{font-size:12px;font-weight:600;color:var(--txt)}.fd small{font-size:9px;text-transform:uppercase;letter-spacing:.04em;height:11px}
-.fd:active:not(.z){background:var(--sel)}
+@media (hover:hover){.fd:active:not(.z){background:var(--sel)}}
 .pb{display:inline-block;min-width:20px;text-align:center;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:8px;background:var(--line);color:var(--txt)}
 .pb.A{background:var(--ac);color:var(--onac)}
 .rdp{border:1px solid var(--line);border-radius:12px;padding:12px;margin:4px 0 10px}
@@ -337,7 +337,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 .hdt{display:flex;gap:6px;margin:2px 0 6px}.hdb{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 2px 9px;text-align:center;color:var(--txt)}.hdb b{display:block;font:600 20px 'Inter Tight','Inter',sans-serif}.hdb span{display:block;font-size:12px;color:var(--mut);margin-top:1px}.hdb small{display:block;font-size:11px;color:var(--mut);opacity:.8}
 .hdb[data-k=r] b{color:var(--r)}.hdb[data-k=f] b{color:var(--g)}.hdb[data-k=l] b{color:var(--ac)}.hdb.on[data-k=r]{border-color:var(--r)}.hdb.on[data-k=f]{border-color:var(--g)}.hdb.on[data-k=l]{border-color:var(--ac)}.hdb.on[data-k=d],.hdb.on[data-k=b]{border-color:var(--txt)}.hdb.off{opacity:.4}
 .hds{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}.hds b{font-size:13px;font-weight:600}.hds span{font-size:12px;color:var(--mut)}
-.hde{display:flex;gap:10px;cursor:pointer;position:relative}.hde.off{opacity:.3}.hde:active{background:var(--sel)}.hdh{width:38px;flex:none;font-size:12px;color:var(--mut);text-align:right;padding-top:3px}
+.hde{display:flex;gap:10px;cursor:pointer;position:relative}.hde.off{opacity:.3}.hdh{width:38px;flex:none;font-size:12px;color:var(--mut);text-align:right;padding-top:3px}
 .hdd{flex:none;width:12px;position:relative}.hdd::before{content:'';position:absolute;left:1px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--m2)}.hdd::after{content:'';position:absolute;left:6px;top:18px;bottom:0;width:1px;background:var(--line)}.hdd.r::before{background:var(--r)}.hdd.b::before{background:var(--txt)}.hdd.f::before{background:var(--g)}.hdd.l::before{background:none;border:1.5px solid var(--ac);border-radius:3px;width:8px;height:8px}
 .hde>div{flex:1;min-width:0;padding-bottom:12px}.hde>div b{display:block;font-weight:400;font-size:15px;line-height:1.35}.hde>div b strong{font-weight:600}.hde>div small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.hde em{font-style:normal;color:var(--txt)}.hde em.r{color:var(--r)}.hde em.f{color:var(--g)}
 .hg i.l1,.hgl i.l1{background:color-mix(in srgb,var(--ac) 28%,var(--panel))}.hg i.l2,.hgl i.l2{background:color-mix(in srgb,var(--ac) 48%,var(--panel))}.hg i.l3,.hgl i.l3{background:color-mix(in srgb,var(--ac) 72%,var(--panel))}.hg i.l4,.hgl i.l4{background:var(--ac)}
@@ -372,7 +372,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v54',ROLL=4;
+const VER='v55',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
