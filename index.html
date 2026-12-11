@@ -334,6 +334,12 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
  .hbl{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px;font-size:15px;color:var(--m2)}.hbl span{cursor:pointer}.hbl em{font-style:normal;color:#E0A458}.hbl>b{font-weight:400;color:var(--mut);padding:4px 0}
 .hqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.hq{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.hq b{display:block;font:600 22px 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.02em}.hq small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.hq i{display:block;font-style:normal;font-size:12px;color:var(--ac);margin-top:1px}.hq i.w{color:#E0A458}
 .hg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hg span{text-align:center;font-size:11px;color:var(--mut);padding-bottom:2px}.hg i{aspect-ratio:1;border-radius:9px;background:var(--panel)}.hg i.x{visibility:hidden}.hg i[data-a]{cursor:pointer}.hg i.t{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.hdt{display:flex;gap:6px;margin:2px 0 6px}.hdb{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 2px 9px;text-align:center;color:var(--txt)}.hdb b{display:block;font:600 20px 'Inter Tight','Inter',sans-serif}.hdb span{display:block;font-size:12px;color:var(--mut);margin-top:1px}.hdb small{display:block;font-size:11px;color:var(--mut);opacity:.8}
+.hdb[data-k=r] b{color:var(--r)}.hdb[data-k=f] b{color:var(--g)}.hdb[data-k=l] b{color:var(--ac)}.hdb.on[data-k=r]{border-color:var(--r)}.hdb.on[data-k=f]{border-color:var(--g)}.hdb.on[data-k=l]{border-color:var(--ac)}.hdb.on[data-k=d],.hdb.on[data-k=b]{border-color:var(--txt)}.hdb.off{opacity:.4}
+.hds{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}.hds b{font-size:13px;font-weight:600}.hds span{font-size:12px;color:var(--mut)}
+.hde{display:flex;gap:10px;cursor:pointer;position:relative}.hde.off{opacity:.3}.hde:active{background:var(--sel)}.hdh{width:38px;flex:none;font-size:12px;color:var(--mut);text-align:right;padding-top:3px}
+.hdd{flex:none;width:12px;position:relative}.hdd::before{content:'';position:absolute;left:1px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--m2)}.hdd::after{content:'';position:absolute;left:6px;top:18px;bottom:0;width:1px;background:var(--line)}.hdd.r::before{background:var(--r)}.hdd.b::before{background:var(--txt)}.hdd.f::before{background:var(--g)}.hdd.l::before{background:none;border:1.5px solid var(--ac);border-radius:3px;width:8px;height:8px}
+.hde>div{flex:1;min-width:0;padding-bottom:12px}.hde>div b{display:block;font-weight:400;font-size:15px;line-height:1.35}.hde>div b strong{font-weight:600}.hde>div small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.hde em{font-style:normal;color:var(--txt)}.hde em.r{color:var(--r)}.hde em.f{color:var(--g)}
 .hg i.l1,.hgl i.l1{background:color-mix(in srgb,var(--ac) 28%,var(--panel))}.hg i.l2,.hgl i.l2{background:color-mix(in srgb,var(--ac) 48%,var(--panel))}.hg i.l3,.hgl i.l3{background:color-mix(in srgb,var(--ac) 72%,var(--panel))}.hg i.l4,.hgl i.l4{background:var(--ac)}
 .hgl{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mut);margin:8px 0 2px}.hgl i{width:10px;height:10px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}.hgl i:not(.l0){border:0}
 .pgch{margin:4px -20px 6px}.pgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}.pgs.pg4{grid-template-columns:repeat(4,1fr)}.pgs b{display:block;font:600 24px 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.02em}.pgs small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.35}
@@ -366,7 +372,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v53',ROLL=4;
+const VER='v54',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -680,7 +686,7 @@ function fold(){const undone=new Set(),evs={};
   for(const it in evs){const a=evs[it].sort((x,y)=>x[0]-y[0]||(x[2]<y[2]?-1:1));
     let m=null,last=null,reps=0,lapses=0,first=null,due=null,ivl=0;
     for(const [ts,g] of a){const day=dkey(ts),t=last?Math.max(0,dnum(day)-dnum(last)):0,o=fsrs4(m,t,rt),isNew=!m;
-      rv.push({day,g,isNew,it});m={s:o[g].s,d:o[g].d};ivl=o[g].i;due=addD(day,ivl);last=day;reps++;if(g===1&&!isNew)lapses++;if(first===null)first=day}
+      rv.push({day,g,isNew,it,ts});m={s:o[g].s,d:o[g].d};ivl=o[g].i;due=addD(day,ivl);last=day;reps++;if(g===1&&!isNew)lapses++;if(first===null)first=day}
     items[it]={s:m.s,d:m.d,last,due,reps,lapses,first,ivl}}
   return{items,rv}}
 const getST=()=>ST||(ST=fold());
@@ -1075,17 +1081,25 @@ function daySheet(k){const t=TODAY(),r=dueOnDay(k),tot=r.reduce((a,x)=>a+x.n,0),
   '<div class="note" style="padding-top:0">'+tot+(tot===1?' item':' itens')+' em '+r.length+(r.length===1?' cartão':' cartões')+'. Toque num cartão para abrir.</div>'+
   (r.length?r.slice(0,200).map(x=>'<div class="cr"><div class="ct" data-a="cedit" data-i="'+x.c.id+'">'+esc(plain(x.c))+(x.n>1?' <span style="color:var(--mut)">· '+x.n+' itens</span>':'')+'</div></div>').join('')+(r.length>200?'<div class="note">Mostrando 200 de '+r.length+'.</div>':''):'<div class="empty" style="padding:30px 0">Nada agendado.</div>')+
   '</div></div>'}
-function hdaySheet(k){const g=getST(),dd=new Date(dnum(k)*864e5),GL=['','Errei','Difícil','Bom','Fácil'],by=new Map();
-  g.rv.forEach(r=>{if(r.day!==k)return;if(!by.has(r.it))by.set(r.it,[]);by.get(r.it).push(r)});
-  const cr=[];by.forEach((l,it)=>{const c=cardOfItem(it),inf=itemInfo(it);if(!c||!inf)return;cr.push('<div class="hjr" data-a="cedit" data-i="'+c.id+'"><div><b>'+esc(inf.p)+'</b><small>'+esc((inf.s?inf.s:'sem nota')+(l[0].isNew?' · novo':''))+'</small></div><i>'+l.map(x=>GL[x.g]||'').join(' · ')+'</i></div>')});
-  const nr=[];Object.keys(D.rec).forEach(key=>{if(!key.startsWith('r|'))return;const r=D.rec[key].v,n=r&&D.src[r.id];if(n&&r.l===k)nr.push('<div class="hjr" data-a="sedit" data-i="'+n.id+'"><div><b>'+esc(n.t||'(sem título)')+'</b><small>'+(r.n>1?r.n+' leituras até aqui':'Leitura')+'</small></div></div>')});
-  const nrv=g.rv.filter(r=>r.day===k).length,ttl=WD[dd.getUTCDay()]+', '+dfmt(k);
-  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+ttl+'</b><span style="width:50px"></span></div>'+
-  '<div class="note" style="padding-top:0">'+nrv+(nrv===1?' revisão':' revisões')+' em '+cr.length+(cr.length===1?' cartão':' cartões')+' · '+nr.length+(nr.length===1?' nota lida':' notas lidas')+'. Toque para abrir.</div>'+
-  (cr.length?'<div class="hdp">Cartões revisados</div>'+cr.slice(0,300).join(''):'')+
-  (nr.length?'<div class="hdp">Notas lidas</div>'+nr.join(''):'')+
-  (cr.length||nr.length?'':'<div class="empty" style="padding:30px 0">Nada registrado neste dia.</div>')+
-  (nr.length?'<div class="note">O app guarda só a data da última leitura de cada nota; uma nota relida depois aparece só no dia mais recente.</div>':'')+
+function hdaySheet(k){const g=getST(),dd=new Date(dnum(k)*864e5),GL=['','Errei','Difícil','Bom','Fácil'],GK=['','r','d','b','f'],f=S.hdf||'';
+  const hm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+  const per=ts=>{const h=new Date(ts).getHours();return h<ROLL?'Madrugada':h<12?'Manhã':h<18?'Tarde':'Noite'};
+  const ev=[];g.rv.forEach(r=>{if(r.day!==k)return;const c=cardOfItem(r.it),inf=itemInfo(r.it);if(!c||!inf)return;ev.push({ts:r.ts,k:GK[r.g],g:r.g,c,inf,nw:r.isNew})});
+  Object.keys(D.rec).forEach(key=>{if(!key.startsWith('r|'))return;const o=D.rec[key],r=o.v,n=r&&D.src[r.id];if(n&&r.l===k)ev.push({ts:o.ts&&dkey(o.ts)===k?o.ts:0,k:'l',n,r})});
+  ev.sort((a,b)=>(a.ts||9e15)-(b.ts||9e15));
+  const cn={r:0,d:0,b:0,f:0,l:0};ev.forEach(e=>cn[e.k]++);const nrv=cn.r+cn.d+cn.b+cn.f,old=ev.filter(e=>e.k!=='l'&&!e.nw),ac=old.length?Math.round(old.filter(e=>e.g>=2).length*100/old.length):null;
+  let sec=0;const tsv=ev.filter(e=>e.k!=='l').map(e=>e.ts).sort((a,b)=>a-b);for(let x=1;x<tsv.length;x++)sec+=Math.min(180,(tsv[x]-tsv[x-1])/1000);const mn=Math.round(sec/60);
+  const top=[nrv+(nrv===1?' revisão':' revisões'),ac===null?'':ac+'% de acerto',mn>=1?'~'+mn+' min':''].filter(Boolean).join(' · ');
+  const T=[['r','Errei'],['d','Difícil'],['b','Bom'],['f','Fácil'],['l','Leitura']];
+  const tl='<div class="hdt">'+T.map(([q,l])=>'<button class="hdb'+(f===q?' on':'')+(f&&f!==q?' off':'')+'" data-a="hdf" data-v="'+q+'" data-k="'+q+'"><b>'+cn[q]+'</b><span>'+l+'</span><small>'+(q==='l'?'&nbsp;':nrv?Math.round(cn[q]*100/nrv)+'%':'0%')+'</small></button>').join('')+'</div>';
+  let body='',cur=null;const grp=[];ev.forEach(e=>{const p=e.ts?per(e.ts):'Sem horário';if(!cur||cur.p!==p){cur={p,l:[]};grp.push(cur)}cur.l.push(e)});
+  grp.forEach(G=>{const cs=G.l.filter(e=>e.k!=='l'),tt=G.l.filter(e=>e.ts).map(e=>e.ts);
+    body+='<div class="hds"><b>'+G.p+'</b><span>'+(tt.length?hm(Math.min(...tt))+(tt.length>1?'–'+hm(Math.max(...tt)):''):'')+(cs.length?' · '+cs.length+(cs.length===1?' cartão':' cartões'):'')+'</span></div>';
+    G.l.forEach(e=>{const dim=f&&f!==e.k?' off':'';
+      if(e.k==='l')body+='<div class="hde'+dim+'" data-a="sedit" data-i="'+e.n.id+'"><span class="hdh">'+(e.ts?hm(e.ts):'')+'</span><span class="hdd l"></span><div><b>Leu a nota <strong>'+esc(e.n.t||'(sem título)')+'</strong></b><small>'+(e.r.n>1?e.r.n+'ª leitura':'Leitura')+'</small></div></div>';
+      else body+='<div class="hde'+dim+'" data-a="cedit" data-i="'+e.c.id+'"><span class="hdh">'+hm(e.ts)+'</span><span class="hdd '+e.k+'"></span><div><b>'+esc(e.inf.p)+'</b><small>'+esc(e.inf.s?e.inf.s:'sem nota')+(e.nw?' · novo':'')+' · <em class="'+e.k+'">'+GL[e.g]+'</em></small></div></div>'})});
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+WD[dd.getUTCDay()]+', '+dfmt(k)+'</b><span style="width:50px"></span></div>'+
+  (ev.length?'<div class="note" style="padding-top:0">'+top+'</div>'+tl+body+(cn.l?'<div class="note" style="margin-top:10px">Leituras guardam só a última vez em que a nota foi lida.</div>':''):'<div class="empty" style="padding:30px 0">Nada registrado neste dia.</div>')+
   '</div></div>'}
 function hjGrid(s){const g=getST(),t=TODAY(),tn=dnum(t),by={};g.rv.forEach(r=>{by[r.day]=(by[r.day]||0)+1});
   let best=0,run=0,prev=null;Object.keys(by).sort().forEach(k=>{run=prev!==null&&dnum(k)-prev===1?run+1:1;prev=dnum(k);if(run>best)best=run});
@@ -1631,7 +1645,8 @@ document.addEventListener('click',e=>{
   else if(a==='rdok'||a==='rdtm'||a==='rdend'){rdAct(a.slice(2))}
   else if(a==='rdin'){rdAct('ok',+el.dataset.v)}
   else if(a==='rdcu'){const v=String(S.rdc||'').trim(),d=/^\d+$/.test(v)?+v:0;if(d>=1&&d<=3650)rdAct('ok',d);else{S.rdm='Informe um número inteiro de 1 a 3650 dias.';render()}}
-  else if(a==='hday'){S.sheet={hd:el.dataset.k}}
+  else if(a==='hday'){S.hdf='';S.sheet={hd:el.dataset.k}}
+  else if(a==='hdf'){S.hdf=S.hdf===el.dataset.v?'':el.dataset.v;const sh=document.querySelector('.sheet'),y=sh?sh.scrollTop:0;render();const s2=document.querySelector('.sheet');if(s2)s2.scrollTop=y;return}
   else if(a==='dayopen'){S.sheet=el.dataset.k===TODAY()?{hjl:'d'}:{day:el.dataset.k}}
   else if(a==='hjl'){S.sheet={hjl:el.dataset.v}}
   else if(a==='pgv'){S.pg=el.dataset.v==='a'?{v:'a',id:el.dataset.i}:null;S.pgTop=1}
