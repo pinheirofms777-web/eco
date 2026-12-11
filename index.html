@@ -333,7 +333,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 .hva{display:block;width:100%;text-align:left;color:var(--ac);font-size:14px;padding:12px 0 4px}
  .hbl{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px;font-size:15px;color:var(--m2)}.hbl span{cursor:pointer}.hbl em{font-style:normal;color:#E0A458}.hbl>b{font-weight:400;color:var(--mut);padding:4px 0}
 .hqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.hq{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.hq b{display:block;font:600 22px 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.02em}.hq small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.hq i{display:block;font-style:normal;font-size:12px;color:var(--ac);margin-top:1px}.hq i.w{color:#E0A458}
-.hg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hg span{text-align:center;font-size:11px;color:var(--mut);padding-bottom:2px}.hg i{aspect-ratio:1;border-radius:9px;background:var(--panel)}.hg i.x{visibility:hidden}.hg i.t{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.hg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hg span{text-align:center;font-size:11px;color:var(--mut);padding-bottom:2px}.hg i{aspect-ratio:1;border-radius:9px;background:var(--panel)}.hg i.x{visibility:hidden}.hg i[data-a]{cursor:pointer}.hg i.t{box-shadow:inset 0 0 0 1.5px var(--ac)}
 .hg i.l1,.hgl i.l1{background:color-mix(in srgb,var(--ac) 28%,var(--panel))}.hg i.l2,.hgl i.l2{background:color-mix(in srgb,var(--ac) 48%,var(--panel))}.hg i.l3,.hgl i.l3{background:color-mix(in srgb,var(--ac) 72%,var(--panel))}.hg i.l4,.hgl i.l4{background:var(--ac)}
 .hgl{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mut);margin:8px 0 2px}.hgl i{width:10px;height:10px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}.hgl i:not(.l0){border:0}
 .pgch{margin:4px -20px 6px}.pgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}.pgs.pg4{grid-template-columns:repeat(4,1fr)}.pgs b{display:block;font:600 24px 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.02em}.pgs small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.35}
@@ -366,7 +366,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v52',ROLL=4;
+const VER='v53',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1075,6 +1075,18 @@ function daySheet(k){const t=TODAY(),r=dueOnDay(k),tot=r.reduce((a,x)=>a+x.n,0),
   '<div class="note" style="padding-top:0">'+tot+(tot===1?' item':' itens')+' em '+r.length+(r.length===1?' cartão':' cartões')+'. Toque num cartão para abrir.</div>'+
   (r.length?r.slice(0,200).map(x=>'<div class="cr"><div class="ct" data-a="cedit" data-i="'+x.c.id+'">'+esc(plain(x.c))+(x.n>1?' <span style="color:var(--mut)">· '+x.n+' itens</span>':'')+'</div></div>').join('')+(r.length>200?'<div class="note">Mostrando 200 de '+r.length+'.</div>':''):'<div class="empty" style="padding:30px 0">Nada agendado.</div>')+
   '</div></div>'}
+function hdaySheet(k){const g=getST(),dd=new Date(dnum(k)*864e5),GL=['','Errei','Difícil','Bom','Fácil'],by=new Map();
+  g.rv.forEach(r=>{if(r.day!==k)return;if(!by.has(r.it))by.set(r.it,[]);by.get(r.it).push(r)});
+  const cr=[];by.forEach((l,it)=>{const c=cardOfItem(it),inf=itemInfo(it);if(!c||!inf)return;cr.push('<div class="hjr" data-a="cedit" data-i="'+c.id+'"><div><b>'+esc(inf.p)+'</b><small>'+esc((inf.s?inf.s:'sem nota')+(l[0].isNew?' · novo':''))+'</small></div><i>'+l.map(x=>GL[x.g]||'').join(' · ')+'</i></div>')});
+  const nr=[];Object.keys(D.rec).forEach(key=>{if(!key.startsWith('r|'))return;const r=D.rec[key].v,n=r&&D.src[r.id];if(n&&r.l===k)nr.push('<div class="hjr" data-a="sedit" data-i="'+n.id+'"><div><b>'+esc(n.t||'(sem título)')+'</b><small>'+(r.n>1?r.n+' leituras até aqui':'Leitura')+'</small></div></div>')});
+  const nrv=g.rv.filter(r=>r.day===k).length,ttl=WD[dd.getUTCDay()]+', '+dfmt(k);
+  return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+ttl+'</b><span style="width:50px"></span></div>'+
+  '<div class="note" style="padding-top:0">'+nrv+(nrv===1?' revisão':' revisões')+' em '+cr.length+(cr.length===1?' cartão':' cartões')+' · '+nr.length+(nr.length===1?' nota lida':' notas lidas')+'. Toque para abrir.</div>'+
+  (cr.length?'<div class="hdp">Cartões revisados</div>'+cr.slice(0,300).join(''):'')+
+  (nr.length?'<div class="hdp">Notas lidas</div>'+nr.join(''):'')+
+  (cr.length||nr.length?'':'<div class="empty" style="padding:30px 0">Nada registrado neste dia.</div>')+
+  (nr.length?'<div class="note">O app guarda só a data da última leitura de cada nota; uma nota relida depois aparece só no dia mais recente.</div>':'')+
+  '</div></div>'}
 function hjGrid(s){const g=getST(),t=TODAY(),tn=dnum(t),by={};g.rv.forEach(r=>{by[r.day]=(by[r.day]||0)+1});
   let best=0,run=0,prev=null;Object.keys(by).sort().forEach(k=>{run=prev!==null&&dnum(k)-prev===1?run+1:1;prev=dnum(k);if(run>best)best=run});
   const win=o=>{let a=0,n=0;for(let i=0;i<30;i++){const c=by[addD(t,-i-o)]||0;if(c){a++;n+=c}}return{a,n,m:a?Math.round(n/a):0}},w=win(0),w0=win(30);
@@ -1086,7 +1098,7 @@ function hjGrid(s){const g=getST(),t=TODAY(),tn=dnum(t),by={};g.rv.forEach(r=>{b
   let mx=1;for(let d=1;d<=nd;d++)mx=Math.max(mx,by[ym+(d<10?'0':'')+d]||0);
   h+='<div class="hgm">'+MESES[mi]+'</div><div class="hg">'+['D','S','T','Q','Q','S','S'].map(x=>'<span>'+x+'</span>').join('');for(let i=0;i<lead;i++)h+='<i class="x"></i>';
   for(let d=1;d<=nd;d++){const k=ym+(d<10?'0':'')+d,n=by[k]||0,fu=dnum(k)>tn,lv=n?Math.min(4,Math.ceil(n*4/mx)):0;
-    h+='<i class="l'+lv+(d===+t.slice(8)?' t':'')+(fu?' f':'')+'" title="'+dfmt(k)+(fu?'':': '+n+(n===1?' revisão':' revisões'))+'"></i>'}
+    h+='<i class="l'+lv+(d===+t.slice(8)?' t':'')+(fu?' f':'')+'"'+(fu?'':' data-a="hday" data-k="'+k+'"')+' title="'+dfmt(k)+(fu?'':': '+n+(n===1?' revisão':' revisões'))+'"></i>'}
   for(let i=(lead+nd)%7;i&&i<7;i++)h+='<i class="x"></i>';
   return h+'</div><div class="hgl">menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> mais</div>'}
 function viewHoje(){const cs=cardsArr();
@@ -1419,7 +1431,7 @@ function render(){if(S.rev&&!S.rev.fin&&!S.sheet&&!document.querySelector('.shee
   document.querySelectorAll('.nti').forEach(autoH);if(S.nfocus){S.nfocus=0;const nt=document.querySelector('.nti');if(nt)nt.focus()}
   if(S.stFocus){const e=document.querySelector('.stp[data-n="'+S.stFocus+'"]');S.stFocus=0;if(e)e.focus()}
   lkHide();hlLinks();S.stale=0;revPost()}
-function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.hjl)return hjlSheet(sh.hjl);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();if(sh.es)return esSheet();if(sh.sj)return sjSheet();if(sh.sje)return sjeSheet();if(sh.sjm)return sjmSheet();if(sh.mv)return mvSheet();return''}
+function sheetHtml(){const sh=S.sheet;if(!sh)return'';if(sh.cf)return cfSheet();if(sh.imp)return impSheet();if(sh.sync)return syncSheet();if(sh.num)return numSheet(sh.num);if(sh.src)return srcSheet();if(sh.pend)return pendSheet();if(sh.day)return daySheet(sh.day);if(sh.hd)return hdaySheet(sh.hd);if(sh.hjl)return hjlSheet(sh.hjl);if(sh.rday)return rdDaySheet(sh.rday);if(sh.acl)return aclSheet();if(sh.ace)return aceSheet();if(sh.acadd)return acaddSheet();if(sh.tm)return tmSheet();if(sh.gren)return grenSheet();if(sh.es)return esSheet();if(sh.sj)return sjSheet();if(sh.sje)return sjeSheet();if(sh.sjm)return sjmSheet();if(sh.mv)return mvSheet();return''}
 /* ---------- ações ---------- */
 function newCf(){return{id:'',ty:'b',f:'',v:'',vh:'',st:[],fw:false,nx:0,tg:S.tag||'',sp:false}}
 function cfSave(){const f=S.cf,ft=f.f.trim(),vh0=f.vh!=null?sanitize(f.vh):'',vt=(f.vh!=null?htmlToText(vh0):f.v).trim(),vh=vt&&/<(b|i|u|s|span|ul|ol|h\d|blockquote)[ >]/i.test(vh0)?vh0:'';
@@ -1619,6 +1631,7 @@ document.addEventListener('click',e=>{
   else if(a==='rdok'||a==='rdtm'||a==='rdend'){rdAct(a.slice(2))}
   else if(a==='rdin'){rdAct('ok',+el.dataset.v)}
   else if(a==='rdcu'){const v=String(S.rdc||'').trim(),d=/^\d+$/.test(v)?+v:0;if(d>=1&&d<=3650)rdAct('ok',d);else{S.rdm='Informe um número inteiro de 1 a 3650 dias.';render()}}
+  else if(a==='hday'){S.sheet={hd:el.dataset.k}}
   else if(a==='dayopen'){S.sheet=el.dataset.k===TODAY()?{hjl:'d'}:{day:el.dataset.k}}
   else if(a==='hjl'){S.sheet={hjl:el.dataset.v}}
   else if(a==='pgv'){S.pg=el.dataset.v==='a'?{v:'a',id:el.dataset.i}:null;S.pgTop=1}
