@@ -230,6 +230,15 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .nbh{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}.nbh span{font-family:'Inter Tight','Inter',sans-serif;font-weight:600;font-size:16px;line-height:1.2}
 .nbh i,.nbt i{flex:none;font-style:normal;font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 .nbm{flex:1;display:flex;align-items:center;justify-content:center;min-height:84px}.nbz{font-size:12px;color:var(--mut)}
+.nbrd{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:14px;cursor:pointer}
+.nbrd>div{flex:1;min-width:0}.nbrd small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.nbrd b{display:block;font-weight:500;font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nbrd span:not(.nbla){display:block;font-size:12px;color:var(--mut);margin-top:1px}
+.nbls{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 16px;margin-top:12px}
+.nbl{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer}.nbl+.nbl{border-top:1px solid var(--line)}
+.nblt{flex:1;min-width:0}.nblt>span{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500}.nblt i{font-style:normal;font-size:11px;color:var(--mut)}
+.nblt small{display:block;font-size:12px;color:var(--mut);margin-top:1px}.nblt em{font-style:normal;color:var(--m2)}
+.nblm{flex:none;width:50px}.nblm .nbg{width:50px;height:32px}.nbla{color:var(--mut);flex:none}
+.nbac{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-top:12px;font-size:15px;cursor:pointer}.nbac small{font-size:13px;color:var(--mut)}
 .nbi{font-size:12px;color:var(--mut);line-height:1.45}.nbi b{font-weight:500;color:var(--txt)}.nbi em{font-style:normal;color:var(--ac)}
 svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height:auto;aspect-ratio:340/320;overflow:hidden}
 .nbg line{stroke:var(--ac);stroke-opacity:.35;stroke-width:1}.nbg.big line{stroke-width:1.4}
@@ -385,7 +394,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v56',ROLL=4;
+const VER='v57',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -991,9 +1000,21 @@ function nbSvg(notes,G,w,h,big){const set=new Set(notes.map(s=>s.id)),E=G.E.filt
 function nbCard(id,G){const ns=nbNotes(id);if(!ns.length&&id===SJ0)return'';const a=id===SJ0?null:sjGet(id),pr=a?sjPr(id):'',es=ns.filter(s=>s.es==='n').length,r=nbSvg(ns,G,150,78,0);
   const lig=r.E+(r.E===1?' ligação':' ligações'),sol=ns.length?(r.solo?' · <b>'+r.solo+(r.solo===1?' solta':' soltas')+'</b>':' · todas ligadas'):'';
   return'<div class="nbk" data-a="nbopen" data-v="'+esc(id)+'"><div class="nbh"><span>'+esc(a?a.n:'Sem assunto')+'</span>'+(pr?'<i>'+pr+'</i>':'')+'</div><div class="nbm">'+(r.svg||'<span class="nbz">nenhuma nota</span>')+'</div><div class="nbi">'+ns.length+(ns.length===1?' nota':' notas')+(es?' · <em>'+es+' a estudar</em>':'')+'</div><div class="nbi">'+lig+sol+'</div></div>'}
-function nbGrid(){const G=lkGraph(),ks=sjKids('').map(a=>a.id).concat([SJ0]),cs=ks.map(id=>nbCard(id,G)).filter(Boolean);
-  if(!sjArr().length)return'<div class="empty" style="padding:24px 0">Nenhum assunto ainda. Crie assuntos pela gaveta (ícone de pasta) e coloque as notas neles.</div>'+'<div class="nbw">'+cs.join('')+'</div>';
-  return'<div class="nbw">'+cs.join('')+'</div><div class="note" style="padding-top:12px">Cada ponto é uma nota e cada linha, uma ligação [[ ]] entre duas notas. Ponto maior: nota mais citada. Círculo vazio: nota solta, sem nenhuma ligação.</div>'}
+const NBBIG=4;
+function nbRow(id,G){const ns=nbNotes(id);if(!ns.length&&id===SJ0)return'';const a=id===SJ0?null:sjGet(id),pr=a?sjPr(id):'',es=ns.filter(s=>s.es==='n').length,r=nbSvg(ns,G,50,32,0);
+  const sub=!ns.length?'nenhuma nota':ns.length+(ns.length===1?' nota':' notas')+(r.E?' · '+r.E+(r.E===1?' ligação':' ligações'):'')+(r.solo?(ns.length===1?' · solta':' · '+r.solo+(r.solo===1?' solta':' soltas')):'')+(es?' · <em>'+es+' a estudar</em>':'');
+  return'<div class="nbl" data-a="nbopen" data-v="'+esc(id)+'"><div class="nblt"><span>'+esc(a?a.n:'Sem assunto')+(pr?'<i>'+pr+'</i>':'')+'</span><small>'+sub+'</small></div><div class="nblm">'+(r.svg||'')+'</div><span class="nbla">›</span></div>'}
+function nbRead(){const t=TODAY(),r=rdArr().sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0)[0];if(!r)return'';const s=D.src[r.id];if(!s)return'';
+  const nc=cardsArr().filter(c=>c.src===r.id).length,d=dnum(r.due)-dnum(t),wd=WDS[new Date(dnum(r.due)*864e5).getUTCDay()];
+  const quando=d<=0?'hoje':d===1?'amanhã':wd+' '+r.due.slice(8,10)+'/'+r.due.slice(5,7);
+  return'<div class="nbrd" data-a="sedit" data-i="'+esc(r.id)+'"><div><small>'+(d<=0?'Para reler hoje':'Próxima releitura')+'</small><b>'+esc(s.t||'(sem título)')+'</b><span>'+[s.sj&&sjOk(s.sj)?esc(sjTrail(s.sj)):'',quando,nc?nc+(nc===1?' cartão':' cartões'):''].filter(Boolean).join(' · ')+'</span></div><span class="nbla">›</span></div>'}
+function nbGrid(){const G=lkGraph(),ks=sjKids('').map(a=>a.id).concat([SJ0]);
+  if(!sjArr().length){const cs=ks.map(id=>nbCard(id,G)).filter(Boolean);return'<div class="empty" style="padding:24px 0">Nenhum assunto ainda. Crie assuntos pela gaveta (ícone de pasta) e coloque as notas neles.</div>'+'<div class="nbw">'+cs.join('')+'</div>'+nbAc()}
+  const big=ks.filter(id=>nbNotes(id).length>=NBBIG),sm=ks.filter(id=>nbNotes(id).length<NBBIG);
+  const cs=big.map(id=>nbCard(id,G)).filter(Boolean),rs=sm.map(id=>nbRow(id,G)).filter(Boolean);
+  return nbRead()+(cs.length?'<div class="nbw">'+cs.join('')+'</div>':'')+(rs.length?'<div class="nbls">'+rs.join('')+'</div>':'')+nbAc()+
+  '<div class="note" style="padding-top:10px;text-align:center">'+(cs.length?'Cada ponto é uma nota e cada linha, uma ligação [[ ]]. Círculo vazio: nota solta.':'A constelação grande aparece quando o assunto tiver '+NBBIG+' ou mais notas.')+'</div>'}
+function nbAc(){const na=acN(),n=na.filter(i=>i.es==='n').length;return'<div class="nbac" data-a="acopen"><span>Acervo</span><small>'+(na.length?n+' de '+na.length+' a estudar':'a estudar')+' ›</small></div>'}
 function nbHead(){const id=S.nsj,G=lkGraph(),ns=nbNotes(id),r=nbSvg(ns,G,340,320,1),a=id===SJ0?null:sjGet(id),kids=a?sjKids(id):[];
   return'<div class="nbb"><button class="lnk" data-a="nbback">‹ Assuntos</button></div><div class="nbt"><b>'+esc(a?a.n:'Sem assunto')+'</b>'+(a&&sjPr(id)?'<i>'+sjPr(id)+'</i>':'')+'</div><div class="nbi" style="margin:2px 2px 0">'+ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+(r.solo?' · '+r.solo+(r.solo===1?' solta':' soltas'):'')+'</div>'+
   (kids.length?'<div class="chips" style="margin-top:10px">'+kids.map(k=>'<span class="chip" data-a="nbopen" data-v="'+k.id+'">'+esc(k.n)+' · '+sjCnt(k.id)+'</span>').join('')+'</div>':'')+
@@ -1048,7 +1069,8 @@ function noteList(){const q=(S.nq||'').trim().toLowerCase();if(!q&&nvGet()==='a'
   let h=blk('Para reler hoje',a.filter(s=>due.has(s.id)),1)+blk('Fixadas',pins);
   buck.forEach((arr,b)=>{h+=blk(b,arr)});return h}
 function viewFontes(){const np=cardsArr().filter(c=>c.pd).length,na=acN();
-  return'<div class="sr acc" data-a="acopen" style="margin-top:6px"><span>Acervo<small>'+(na.length?na.filter(i=>i.es==='n').length+' de '+na.length+' ainda a estudar':'Inventário do que você precisa estudar')+'</small></span><span>›</span></div>'+(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:14px"></div>')+
+  const av=nvGet()==='a';
+  return(av?'':'<div class="sr acc" data-a="acopen" style="margin-top:6px"><span>Acervo<small>'+(na.length?na.filter(i=>i.es==='n').length+' de '+na.length+' ainda a estudar':'Inventário do que você precisa estudar')+'</small></span><span>›</span></div>')+(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:'+(av?6:14)+'px"></div>')+
   '<input type="search" id="nq" placeholder="Buscar nas notas" value="'+esc(S.nq||'')+'" autocapitalize="off">'+(nvGet()==='a'?'<div class="seg" style="margin-top:12px"><div class="opt on" data-a="nview" data-v="a">Assuntos</div><div class="opt" data-a="nview" data-v="r">Recentes</div></div>'+(S.nsj&&(sjOk(S.nsj)||S.nsj===SJ0)?nbHead():''):'<div class="seg" style="margin-top:12px"><div class="opt" data-a="nview" data-v="a">Assuntos</div><div class="opt on" data-a="nview" data-v="r">Recentes</div></div><div class="sr" data-a="sjflt" style="margin-top:4px"><span>Assunto<small>'+(S.nsj&&sjOk(S.nsj)?esc(sjTrail(S.nsj)):S.nsj===SJ0?'Sem assunto':'Todas as notas')+'</small></span><span>›</span></div>')+'<div id="nlist">'+noteList()+'</div>'+
   '<div class="nbt"><button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen" style="margin-top:12px">Mapas do Trama</button></div>'}
 const IC={fold:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',undo:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',dots:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',chk:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
