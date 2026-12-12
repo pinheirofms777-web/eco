@@ -360,8 +360,21 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 .pglk{display:block;color:var(--ac);font-size:14px;padding:10px 0 2px}.pgcv{margin-top:4px}
 .rdq{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;margin:10px 0}.rdq small{display:block;font-size:12px;color:var(--mut);margin-bottom:8px}.rdq>div{display:flex;gap:8px}.rdq .btn{padding:11px;font-size:14px;margin:0}.rdq .btn.s{flex:0 0 34%}.rdq.e{margin-top:16px}
 .hb .btn+.btn{margin-top:8px}
-.hgm{font:600 15px 'Inter Tight','Inter',system-ui,sans-serif;text-transform:capitalize;margin:2px 2px 8px}.hg i.f{opacity:.45}
-@media (min-width:768px) and (min-height:560px){.hqs{grid-template-columns:repeat(4,1fr)}.hg{gap:8px}.hg i{border-radius:10px;aspect-ratio:2/1}.hgl{justify-content:flex-end}.pgw{max-width:640px}.pgch{margin:4px 0 6px}.tab[data-v=dados]::after{content:'Progresso'}}
+.hgm{font:600 15px 'Inter Tight','Inter',system-ui,sans-serif;text-transform:capitalize;margin:2px 2px 8px}
+.hbs{font-size:13px;color:var(--mut);margin-top:3px}
+.hbk{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:14px 0 0}
+.hba{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.hbk+.hba{border-top:0}.hba small{display:block;font-size:12px;color:var(--mut);margin-top:1px}.hba>span:last-child{color:var(--mut)}
+.hqs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 4px;gap:0}
+.hq{flex:1;min-width:0;background:none;border:0;border-radius:0;padding:0 4px;text-align:center}.hq+.hq{border-left:1px solid var(--line)}
+.hq b{font-size:20px}.hq small{font-size:11px;line-height:1.25}.hq i{font-size:11px}
+.hgh{display:flex;justify-content:space-between;align-items:baseline}.hgh .hgl{margin:0}
+.hg{gap:8px}.hg i{aspect-ratio:auto;height:34px;position:relative;display:flex;align-items:center;justify-content:center;font-style:normal}
+.hg i em{font-style:normal;font-size:12px;color:var(--mut)}
+.hg i.l1 em,.hg i.l2 em{color:var(--m2)}.hg i.l3 em,.hg i.l4 em{color:var(--bg)}
+.hg i.f{background:color-mix(in srgb,var(--bg) 60%,var(--panel))}.hg i.f em{opacity:.6}.hg i.f.v em{opacity:1;color:var(--m2)}
+.hg i b{position:absolute;top:-5px;right:-4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:color-mix(in srgb,var(--ac) 32%,var(--panel));color:var(--txt);font:600 10px/16px 'Inter',system-ui,sans-serif;text-align:center}
+@media (min-width:768px) and (min-height:560px){.hg{gap:8px}.hg i{border-radius:10px;height:auto;aspect-ratio:2/1}.hg i em{font-size:13px}.hgl{justify-content:flex-end}.pgw{max-width:640px}.pgch{margin:4px 0 6px}.tab[data-v=dados]::after{content:'Progresso'}}
 </style>
 </head>
 <body>
@@ -372,7 +385,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v55',ROLL=4;
+const VER='v56',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -926,6 +939,13 @@ function nextBlock(q,t){const tot=q.due.length+q.nw.length;let lab,det,it;
     if(nx===null)return'';const d=dnum(nx)-dnum(t);lab=d===1?'Amanhã':'Em '+d+' dias';det=n+(n>1?' itens':' item')+' · '+WD[new Date(dnum(nx)*864e5).getUTCDay()].toLowerCase()+', '+dfmt(nx);it=first}
   const inf=itemInfo(it);
   return'<div class="nx"><span>Próxima revisão</span><b>'+lab+'</b><p>'+det+'</p>'+(inf?'<p class="pv">'+esc(inf.p)+(inf.s?'<br><em>'+esc(inf.s)+'</em>':'')+'</p>':'')+'</div>'}
+function nextInfo(t){const st=getST().items;let nx=null,n=0,first=null;cardsArr().forEach(c=>itemsOf(c).forEach(i=>{const s=st[i];if(!s||s.due<=t)return;if(nx===null||s.due<nx){nx=s.due;n=1;first=i}else if(s.due===nx)n++}));
+  if(nx===null)return null;const d=dnum(nx)-dnum(t),inf=itemInfo(first);return{lab:d===1?'amanhã':'em '+d+' dias',n,sub:inf&&inf.s?inf.s:''}}
+function hjEmpty(q,t,s,acts){const ni=nextInfo(t);
+  return'<div class="hb"><div class="hbt"><b>Em dia</b><span>'+s.today+(s.today===1?' feito hoje':' feitos hoje')+'</span></div>'+
+  (ni?'<div class="hbs">Próxima revisão '+ni.lab+' · '+ni.n+(ni.n>1?' itens':' item')+(ni.sub?' · '+esc(ni.sub):'')+'</div>':'')+
+  (q.nwAll?'<div class="hbs">Há '+q.nwAll+(q.nwAll>1?' cartões novos':' cartão novo')+' além do limite diário ou do orçamento.</div>':'')+
+  (acts.length?'<div class="hbk">Dá para fazer agora</div>'+acts.join(''):'')+'</div>'}
 const pinGet=id=>{const r=D.rec['p|'+id];return !!(r&&r.v)};
 function putPin(id,on){D.rec['p|'+id]={v:on?1:null,ts:Date.now()};mark('rec')}
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -1101,20 +1121,23 @@ function hdaySheet(k){const g=getST(),dd=new Date(dnum(k)*864e5),GL=['','Errei',
   return'<div class="shade" data-a="close"><div class="sheet tall" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+WD[dd.getUTCDay()]+', '+dfmt(k)+'</b><span style="width:50px"></span></div>'+
   (ev.length?'<div class="note" style="padding-top:0">'+top+'</div>'+tl+body+(cn.l?'<div class="note" style="margin-top:10px">Leituras guardam só a última vez em que a nota foi lida.</div>':''):'<div class="empty" style="padding:30px 0">Nada registrado neste dia.</div>')+
   '</div></div>'}
-function hjGrid(s){const g=getST(),t=TODAY(),tn=dnum(t),by={};g.rv.forEach(r=>{by[r.day]=(by[r.day]||0)+1});
+function hjGrid(s,nd){const g=getST(),t=TODAY(),tn=dnum(t),by={};g.rv.forEach(r=>{by[r.day]=(by[r.day]||0)+1});
   let best=0,run=0,prev=null;Object.keys(by).sort().forEach(k=>{run=prev!==null&&dnum(k)-prev===1?run+1:1;prev=dnum(k);if(run>best)best=run});
   const win=o=>{let a=0,n=0;for(let i=0;i<30;i++){const c=by[addD(t,-i-o)]||0;if(c){a++;n+=c}}return{a,n,m:a?Math.round(n/a):0}},w=win(0),w0=win(30);
   const dif=w0.a&&w.a?w.m-w0.m:null,meta=Math.round(setg('rt')*100);
   const blk=(n,l,d,c)=>'<div class="hq"><b>'+n+'</b><small>'+l+'</small>'+(d?'<i'+(c?' class="w"':'')+'>'+d+'</i>':'')+'</div>';
   let h='<div class="hqs">'+blk(s.streak,'dias seguidos','recorde '+Math.max(best,s.streak))+blk(w.a+'/30','dias ativos',Math.round(w.a*100/30)+'%')+
-    blk(w.m,'revisões por dia de estudo',dif===null?'':(dif>0?'+':'')+dif+' vs 30 dias antes')+blk(s.ret===null?'–':s.ret+'%','acerto 30 d','meta '+meta,s.ret!==null&&s.ret<meta-5)+'</div>';
-  const ym=t.slice(0,8),mi=+t.slice(5,7)-1,nd=new Date(Date.UTC(+t.slice(0,4),mi+1,0)).getUTCDate(),lead=new Date(dnum(ym+'01')*864e5).getUTCDay();
-  let mx=1;for(let d=1;d<=nd;d++)mx=Math.max(mx,by[ym+(d<10?'0':'')+d]||0);
-  h+='<div class="hgm">'+MESES[mi]+'</div><div class="hg">'+['D','S','T','Q','Q','S','S'].map(x=>'<span>'+x+'</span>').join('');for(let i=0;i<lead;i++)h+='<i class="x"></i>';
-  for(let d=1;d<=nd;d++){const k=ym+(d<10?'0':'')+d,n=by[k]||0,fu=dnum(k)>tn,lv=n?Math.min(4,Math.ceil(n*4/mx)):0;
-    h+='<i class="l'+lv+(d===+t.slice(8)?' t':'')+(fu?' f':'')+'"'+(fu?'':' data-a="hday" data-k="'+k+'"')+' title="'+dfmt(k)+(fu?'':': '+n+(n===1?' revisão':' revisões'))+'"></i>'}
-  for(let i=(lead+nd)%7;i&&i<7;i++)h+='<i class="x"></i>';
-  return h+'</div><div class="hgl">menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> mais</div>'}
+    blk(w.m,'revisões/dia',dif===null?'':(dif>0?'+':'')+dif+' vs 30 d')+blk(s.ret===null?'–':s.ret+'%','acerto 30 d','meta '+meta,s.ret!==null&&s.ret<meta)+'</div>';
+  const ym=t.slice(0,8),mi=+t.slice(5,7)-1,dm=new Date(Date.UTC(+t.slice(0,4),mi+1,0)).getUTCDate(),lead=new Date(dnum(ym+'01')*864e5).getUTCDay();
+  let mx=1;for(let d=1;d<=dm;d++)mx=Math.max(mx,by[ym+(d<10?'0':'')+d]||0);
+  const hgl='<div class="hgl">menos <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> mais</div>';
+  h+='<div class="hgh"><div class="hgm">'+MESES[mi]+'</div>'+hgl+'</div><div class="hg">'+['D','S','T','Q','Q','S','S'].map(x=>'<span>'+x+'</span>').join('');for(let i=0;i<lead;i++)h+='<i class="x"></i>';
+  const fcd=i=>i===0?(nd||0):((s.fc&&s.fc[i])||0);
+  for(let d=1;d<=dm;d++){const k=ym+(d<10?'0':'')+d,n=by[k]||0,off=dnum(k)-tn,fu=off>0,lv=n?Math.min(4,Math.ceil(n*4/mx)):0,v=off>=0?fcd(off):0;
+    const ttl=dfmt(k)+(fu?'':': '+n+(n===1?' revisão':' revisões'))+(v?' · '+v+(v===1?' item a revisar':' itens a revisar'):'');
+    h+='<i class="l'+(fu?0:lv)+(off===0?' t':'')+(fu?' f':'')+(v?' v':'')+'"'+(fu?(v?' data-a="dayopen" data-k="'+k+'"':''):' data-a="hday" data-k="'+k+'"')+' title="'+ttl+'"><em>'+d+'</em>'+(v?'<b>'+v+'</b>':'')+'</i>'}
+  for(let i=(lead+dm)%7;i&&i<7;i++)h+='<i class="x"></i>';
+  return h+'</div>'}
 function viewHoje(){const cs=cardsArr();
   if(!cs.length&&!rdDue().length&&!acNext())return'<div class="empty">Nenhum cartão ainda.<br>Crie um ou importe um arquivo para começar.</div><button class="btn" data-a="cnew">Novo cartão</button><button class="btn s" data-a="impopen">Importar cartões</button>';
   const q=queue(),s=stats(),nd=q.due.length,nn=q.nw.length,tot=nd+nn,t=TODAY();
@@ -1124,14 +1147,23 @@ function viewHoje(){const cs=cardsArr();
   if(N){const sh=al,show=sh.slice(0,4);
     h+='<div class="hb"><div class="hbt"><b>'+N+(N>1?' itens':' item')+(mn>0?' · ~'+mn+' min':'')+'</b><span>'+s.today+(s.today===1?' feito':' feitos')+'</span></div>'+
     '<div class="hbl">'+[nd?'<span data-a="hjl" data-v="d">'+nd+' de hoje'+(late?' <em>('+late+(late>1?' atrasadas':' atrasada')+')</em>':'')+'</span>':'',nn?'<span data-a="hjl" data-v="n">'+nn+(nn>1?' novos':' novo')+'</span>':'',rd.length?'<span data-a="hjl" data-v="r">'+rd.length+(rd.length>1?' leituras':' leitura')+'</span>':''].filter(Boolean).join('<b>·</b>')+'</div>'+
-    (tot?'<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' cartões':' cartão')+'</button>':'')+(rd.length?'<button class="btn'+(tot?' s':'')+'" data-a="rdrun">Ler '+(rd.length>1?rd.length+' leituras':'1 leitura')+'</button>':'')+'</div>'+hjGrid(s);
+    (tot?'<button class="btn" data-a="rstart">Revisar '+tot+(tot>1?' cartões':' cartão')+'</button>':'')+(rd.length?'<button class="btn'+(tot?' s':'')+'" data-a="rdrun">Ler '+(rd.length>1?rd.length+' leituras':'1 leitura')+'</button>':'')+'</div>'+hjGrid(s,nd);
     if(show.length)h+='<div class="hdp">'+(tot?'Na fila':'Hoje')+'</div>'+show.map(x=>hjRow(x,1)).join('')+(sh.length?'<button class="hva" data-a="hjl" data-v="a">Ver todos os '+N+' ›</button>':'');
-  }else h+=nextBlock(q,t)+hjGrid(s);
+  }
+  const nxa=acNext(),np=cs.filter(c=>c.pd).length,ndr=cs.filter(isDraft).length,fr=freeItems('').length;
+  if(!N){const ha=(a,l,sm)=>'<div class="hba" data-a="'+a+'"'+(a==='frev'?' data-v=""':'')+'><span>'+l+'<small>'+sm+'</small></span><span>›</span></div>',acts=[];
+    if(ndr)acts.push(ha('cdrgo','Responder '+ndr+(ndr>1?' perguntas sem resposta':' pergunta sem resposta'),'completa o cartão para entrar na revisão'));
+    if(np)acts.push(ha('spendall','Aprovar '+np+(np>1?' cartões':' cartão'),'aguardando aprovação'));
+    if(nxa)acts.push(ha('acopen','Próximo do acervo',esc(notePr(nxa)+' · '+(nxa.t||'(sem título)'))));
+    if(fr)acts.push(ha('frev','Revisão livre','não conta para a agenda'));
+    h+=hjEmpty(q,t,s,acts)+hjGrid(s,nd);
+  }else{
   if(!tot){h+='<div class="note" style="font-size:14px;color:var(--txt);padding:6px 0 4px">Nada para revisar agora.'+(q.nwAll?' Há '+q.nwAll+' cartão(ões) novo(s) além do limite diário ou do orçamento.':'')+'</div>'}
-  if(freeItems('').length)h+='<button class="btn s" data-a="frev" data-v="">Revisão livre aleatória (não conta)</button>';
-  const nxa=acNext();if(nxa)h+='<div class="sr" data-a="acopen"><span>Próximo do acervo<small>'+esc(notePr(nxa)+' · '+nxa.t)+'</small></span><span>›</span></div>';
-  const np=cs.filter(c=>c.pd).length;if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
-  const ndr=cs.filter(isDraft).length;if(ndr)h+='<div class="sr" data-a="cdrgo"><span>Perguntas sem resposta</span><span>'+ndr+' ›</span></div>';
+  if(fr)h+='<button class="btn s" data-a="frev" data-v="">Revisão livre aleatória (não conta)</button>';
+  if(nxa)h+='<div class="sr" data-a="acopen"><span>Próximo do acervo<small>'+esc(notePr(nxa)+' · '+nxa.t)+'</small></span><span>›</span></div>';
+  if(np)h+='<div class="sr" data-a="spendall"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>';
+  if(ndr)h+='<div class="sr" data-a="cdrgo"><span>Perguntas sem resposta</span><span>'+ndr+' ›</span></div>';
+  }
   if(q.bud){const b=q.bud,tm=tmGet(),r1=n=>Math.max(0,Math.round(n));h+='<div class="rdp"><div class="cm" style="font-size:13px;color:var(--txt);margin:0 0 4px">Orçamento de hoje: '+b.bm+' min · já gastos ~'+r1(b.sp)+' min</div><div class="cm">Para hoje ~'+r1(b.dueMin)+' min · leituras ~'+r1(b.rdMn)+' min · novos '+q.nw.length+' (~'+r1(q.nw.length*tm.n/60)+' min)</div>'+(b.over?'<div class="cm" style="color:var(--txt);margin-top:4px">As revisões vencidas já passam do orçamento: novos e leituras ficam para outro dia.</div>':'')+'</div>'}
   const fc=s.fc.slice();fc[0]=nd;const mx=Math.max(1,...fc);
   h+='<div class="hd">Próximos 30 dias</div><div class="fcs"><div class="fcr">'+fc.map((n,i)=>{const k=addD(t,i),dt=new Date((dnum(t)+i)*864e5),wd=dt.getUTCDay(),dm=dt.getUTCDate();
