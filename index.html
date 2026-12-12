@@ -237,6 +237,12 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .nbmb button{background:none;border:1px solid var(--line);color:var(--m2);border-radius:8px;padding:3px 10px;font-size:13px;cursor:pointer}.nbmb button.on{color:var(--ac);border-color:var(--ac)}
 .nbmp .nbbig{margin-top:6px;border:0;padding:0;background:none}
 .nbmb .mz{display:none}@media (hover:hover){.nbmb .mz{display:inline-block}}
+.nbfs{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.nbfh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 6px 10px}.nbfh b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbfm{flex:1;min-height:0;margin-top:6px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;display:flex}
+.nbfm svg.nbg.big{width:100%;height:100%;aspect-ratio:auto!important}
+.nbw2{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:24px;align-items:start}
+.nbside{position:sticky;top:12px;margin-top:14px}
 .nbrd{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:14px;cursor:pointer}
 .nbrd>div{flex:1;min-width:0}.nbrd small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .nbrd b{display:block;font-weight:500;font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nbrd span:not(.nbla){display:block;font-size:12px;color:var(--mut);margin-top:1px}
@@ -401,7 +407,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v58',ROLL=4;
+const VER='v59',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -996,14 +1002,14 @@ function nbSvg(notes,G,w,h,big){const set=new Set(notes.map(s=>s.id)),E=G.E.filt
   const cap=big?150:14,shown=lk.slice(0,cap),sh=new Set(shown.map(s=>s.id)),E2=E.filter(([a,b])=>sh.has(a)&&sh.has(b)),so=solo.slice(0,big?100:6),ids=shown.map(s=>s.id).concat(so.map(s=>s.id)).sort();
   if(!ids.length)return{svg:'',E:E.length,solo:solo.length};
   const P=nbLayout(ids,E2,big?w-90:w,big?h-44:h),pi=new Map(ids.map((id,i)=>[id,big?[P[i][0]+45,P[i][1]+10]:P[i].slice()]));
-  if(big)pi.forEach((p,id)=>{const o=NBP[S.nsj+'|'+id];if(o&&isFinite(o[0])&&isFinite(o[1])){p[0]=o[0];p[1]=o[1]}});
+  if(big)pi.forEach((p,id)=>{const o=NBP[S.nsj+'|'+id];if(o&&isFinite(o[0])&&isFinite(o[1])){p[0]=o[0]*w/340;p[1]=o[1]*h/320}});
   const f=n=>n.toFixed(1),tt=s=>esc((s.t||'(sem título)').slice(0,22)),t2=(s,x)=>{const ws=(s.t||'(sem título)').trim().split(/\s+/);let a='',i=0;while(i<ws.length&&(a+' '+ws[i]).trim().length<=16){a=(a+' '+ws[i]).trim();i++}if(!a){a=ws[0].slice(0,15)+'…';i=1}let b=ws.slice(i).join(' ');if(b.length>16)b=b.slice(0,15).trim()+'…';return'<tspan x="'+x+'">'+esc(a)+'</tspan>'+(b?'<tspan x="'+x+'" dy="1.15em">'+esc(b)+'</tspan>':'')};
   let ln=E2.map(([a,b])=>{const p=pi.get(a),q=pi.get(b);return'<line x1="'+f(p[0])+'" y1="'+f(p[1])+'" x2="'+f(q[0])+'" y2="'+f(q[1])+'"'+(big?' data-a1="'+a+'" data-b1="'+b+'"':'')+'/>'}).join('');
   let cs='',tx='';
   shown.forEach(s=>{const p=pi.get(s.id),r=Math.min(big?10:6.5,(big?3.2:2.6)+(G.cit.get(s.id)||0)*(big?1.2:.9));cs+='<circle class="nbd" cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+r.toFixed(1)+'"'+(big?' data-n="'+s.id+'"':'')+'/>';if(big)tx+='<text x="'+f(p[0])+'" y="'+f(p[1]+r+12)+'" data-t="'+s.id+'" data-r="'+r.toFixed(1)+'">'+t2(s,f(p[0]))+'</text>'});
   so.forEach(s=>{const p=pi.get(s.id),r=big?4:2.8;cs+='<circle class="nbs" cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+r+'"'+(big?' data-n="'+s.id+'"':'')+'/>';if(big)tx+='<text class="s" x="'+f(p[0])+'" y="'+f(p[1]+r+12)+'" data-t="'+s.id+'" data-r="'+r+'">'+t2(s,f(p[0]))+'</text>'});
   const v=big?nbV():null;
-  return{svg:'<svg class="nbg'+(big?' big':'')+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet"'+(big?' role="img" aria-label="Mapa das ligações deste assunto"':' aria-hidden="true"')+'>'+(big?'<g class="nbv" transform="'+nbT(v)+'" style="--k:'+(1/v.k).toFixed(3)+'">':'')+'<g class="nbe">'+ln+'</g>'+cs+tx+(big?'</g>':'')+'</svg>',E:E.length,solo:solo.length}}
+  return{svg:'<svg class="nbg'+(big?' big':'')+'" viewBox="0 0 '+w+' '+h+'"'+(big?' style="aspect-ratio:'+w+'/'+h+'"':'')+' preserveAspectRatio="xMidYMid meet"'+(big?' role="img" aria-label="Mapa das ligações deste assunto"':' aria-hidden="true"')+'>'+(big?'<g class="nbv" transform="'+nbT(v)+'" style="--k:'+(1/v.k).toFixed(3)+'">':'')+'<g class="nbe">'+ln+'</g>'+cs+tx+(big?'</g>':'')+'</svg>',E:E.length,solo:solo.length}}
 function nbCard(id,G){const ns=nbNotes(id);if(!ns.length&&id===SJ0)return'';const a=id===SJ0?null:sjGet(id),pr=a?sjPr(id):'',es=ns.filter(s=>s.es==='n').length,r=nbSvg(ns,G,150,78,0);
   const lig=r.E+(r.E===1?' ligação':' ligações'),sol=ns.length?(r.solo?' · <b>'+r.solo+(r.solo===1?' solta':' soltas')+'</b>':' · todas ligadas'):'';
   return'<div class="nbk" data-a="nbopen" data-v="'+esc(id)+'"><div class="nbh"><span>'+esc(a?a.n:'Sem assunto')+'</span>'+(pr?'<i>'+pr+'</i>':'')+'</div><div class="nbm">'+(r.svg||'<span class="nbz">nenhuma nota</span>')+'</div><div class="nbi">'+ns.length+(ns.length===1?' nota':' notas')+(es?' · <em>'+es+' a estudar</em>':'')+'</div><div class="nbi">'+lig+sol+'</div></div>'}
@@ -1023,18 +1029,27 @@ function nbGrid(){const G=lkGraph(),ks=sjKids('').map(a=>a.id).concat([SJ0]);
   '<div class="note" style="padding-top:10px;text-align:center">'+(cs.length?'Cada ponto é uma nota e cada linha, uma ligação [[ ]]. Círculo vazio: nota solta.':'A constelação grande aparece quando o assunto tiver '+NBBIG+' ou mais notas.')+'</div>'}
 function nbAc(){const na=acN(),n=na.filter(i=>i.es==='n').length;return'<div class="nbac" data-a="acopen"><span>Acervo</span><small>'+(na.length?n+' de '+na.length+' a estudar':'a estudar')+' ›</small></div>'}
 const nmoGet=()=>{try{return JSON.parse(localStorage.getItem('eco.nmo')||'{}')||{}}catch(e){return{}}};
-function nbMapOpen(id,n){const o=nmoGet();return id in o?!!o[id]:n>=NBBIG}
-function nbInside(){const id=S.nsj,G=lkGraph(),ns=nbNotes(id).slice().sort((x,y)=>(y.ed||y.cr||0)-(x.ed||x.cr||0)),a=id===SJ0?null:sjGet(id),kids=a?sjKids(id):[],r=nbSvg(ns,G,340,320,1);
+function nbMapOpen(id,n){const o=nmoGet();return id in o?!!o[id]:true}
+const NBWQ='(min-width:768px) and (min-height:560px)',nbWide=()=>{try{return matchMedia(NBWQ).matches}catch(e){return false}};
+try{matchMedia(NBWQ).addEventListener('change',()=>{if(S.nsj){S.nbfs=0;NBV=null;render()}})}catch(e){}
+function nbHelpOn(){let hp=S.nbh;try{if(!localStorage.getItem('eco.nmh')){hp=true;S.nbh=true;localStorage.setItem('eco.nmh','1')}}catch(e){}return hp}
+const NBHT='<div class="note" style="padding:4px 2px 0">Toque em um ponto para abrir a nota. Arraste o fundo para mover o mapa, arraste um ponto para reposicioná-lo e use dois dedos (ou a roda do mouse) para aproximar.</div>';
+function nbInside(){const id=S.nsj,G=lkGraph(),ns=nbNotes(id).slice().sort((x,y)=>(y.ed||y.cr||0)-(x.ed||x.cr||0)),a=id===SJ0?null:sjGet(id),kids=a?sjKids(id):[],wd=nbWide(),fs=!wd&&S.nbfs;
+  const r=nbSvg(ns,G,wd?420:340,wd?340:(fs?520:140),1),nm=esc(a?a.n:'Sem assunto');
   const t=TODAY(),due=new Set();ns.forEach(s=>{const q=rdGet(s.id);if(q&&!q.x&&q.due<=t)due.add(s.id)});
   const cnt=ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+(r.solo?' · '+r.solo+(r.solo===1?' solta':' soltas'):'');
-  let h='<div class="nbb"><button class="lnk" data-a="nbback">‹ Assuntos</button></div><div class="nbt"><b>'+esc(a?a.n:'Sem assunto')+'</b>'+(a&&sjPr(id)?'<i>'+sjPr(id)+'</i>':'')+'</div><div class="nbi" style="margin:2px 2px 0">'+cnt+'</div>'+
+  let h='<div class="nbb"><button class="lnk" data-a="nbback">‹ Assuntos</button></div><div class="nbt"><b>'+nm+'</b>'+(a&&sjPr(id)?'<i>'+sjPr(id)+'</i>':'')+'</div><div class="nbi" style="margin:2px 2px 0">'+cnt+'</div>'+
   (kids.length?'<div class="chips" style="margin-top:10px">'+kids.map(k=>'<span class="chip" data-a="nbopen" data-v="'+k.id+'">'+esc(k.n)+' · '+sjCnt(k.id)+'</span>').join('')+'</div>':'');
   h+=ns.length?'<div class="ngb nbin">'+ns.map(s=>noteRow(s,due.has(s.id),id)).join('')+'</div>':'<div class="empty" style="padding:24px 0">Nenhuma nota neste assunto.</div>';
-  if(r.svg){if(nbMapOpen(id,ns.length)){let hp=S.nbh;try{if(!localStorage.getItem('eco.nmh')){hp=true;S.nbh=true;localStorage.setItem('eco.nmh','1')}}catch(e){}
-      h+='<div class="nbmp"><div class="nbmh"><span>Mapa</span><span class="nbmb"><button data-a="nbhelp" aria-label="Ajuda"'+(hp?' class="on"':'')+'>?</button><button class="mz" data-a="nbz" data-v="out" aria-label="Afastar">−</button><button class="mz" data-a="nbz" data-v="in" aria-label="Aproximar">+</button><button data-a="nbz" data-v="rs">Ajustar</button><button data-a="nbmap" aria-label="Recolher o mapa">⌃</button></span></div>'+
-      (hp?'<div class="note" style="padding:4px 2px 0">Toque em um ponto para abrir a nota. Arraste o fundo para mover o mapa, arraste um ponto para reposicioná-lo e use dois dedos para aproximar.</div>':'')+'<div class="nbbig">'+r.svg+'</div></div>'}
-    else h+='<div class="nbmc" data-a="nbmap"><span>Mapa</span><small>'+ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+' ⌄</small></div>'}
-  return h+'<button class="btn s" data-a="snew" style="margin-top:12px">Nova nota em '+esc(a?a.n:'Sem assunto')+'</button>'}
+  const nbtn='<button class="btn s" data-a="snew" style="margin-top:12px">Nova nota em '+nm+'</button>',zb='<button class="mz" data-a="nbz" data-v="out" aria-label="Afastar">−</button><button class="mz" data-a="nbz" data-v="in" aria-label="Aproximar">+</button>';
+  if(wd){if(!r.svg)return h+nbtn;const hp=nbHelpOn();
+    return'<div class="nbw2"><div>'+h+nbtn+'</div><div class="nbmp nbside"><div class="nbmh"><span>Mapa</span><span class="nbmb"><button data-a="nbhelp" aria-label="Ajuda"'+(hp?' class="on"':'')+'>?</button>'+zb+'<button data-a="nbz" data-v="rs">Ajustar</button></span></div>'+(hp?NBHT:'')+'<div class="nbbig">'+r.svg+'</div></div></div>'}
+  if(!r.svg)return h+nbtn;
+  const row='<div class="nbmc" data-a="nbmap"><span>Mapa</span><small>'+ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+' ⌄</small></div>';
+  if(fs){const hp=nbHelpOn();
+    return h+row+nbtn+'<div class="nbfs"><div class="nbfh"><button class="lnk" data-a="nbfs">Fechar</button><b>'+nm+'</b><span class="nbmb"><button data-a="nbhelp" aria-label="Ajuda"'+(hp?' class="on"':'')+'>?</button><button data-a="nbz" data-v="rs">Ajustar</button></span></div>'+(hp?NBHT:'')+'<div class="nbfm">'+r.svg+'</div></div>'}
+  if(!nbMapOpen(id,ns.length))return h+row+nbtn;
+  return h+'<div class="nbmp"><div class="nbmh"><span>Mapa</span><span class="nbmb"><button data-a="nbfs">Ampliar</button><button data-a="nbmap" aria-label="Recolher o mapa">⌃</button></span></div><div class="nbbig">'+r.svg+'</div></div>'+nbtn}
 function nbHead(){const id=S.nsj,G=lkGraph(),ns=nbNotes(id),r=nbSvg(ns,G,340,320,1),a=id===SJ0?null:sjGet(id),kids=a?sjKids(id):[];
   return'<div class="nbb"><button class="lnk" data-a="nbback">‹ Assuntos</button></div><div class="nbt"><b>'+esc(a?a.n:'Sem assunto')+'</b>'+(a&&sjPr(id)?'<i>'+sjPr(id)+'</i>':'')+'</div><div class="nbi" style="margin:2px 2px 0">'+ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+(r.solo?' · '+r.solo+(r.solo===1?' solta':' soltas'):'')+'</div>'+
   (kids.length?'<div class="chips" style="margin-top:10px">'+kids.map(k=>'<span class="chip" data-a="nbopen" data-v="'+k.id+'">'+esc(k.n)+' · '+sjCnt(k.id)+'</span>').join('')+'</div>':'')+
@@ -1067,8 +1082,8 @@ document.addEventListener('pointermove',e=>{const sv=NBI.sv,p=NBI.ps.get(e.point
   else if(m.t==='pinch'){const ps=[...NBI.ps.values()];if(ps.length<2)return;const a=ps[0],b=ps[1],d=Math.hypot(a.x-b.x,a.y-b.y),mid=nbVb(sv,(a.x+b.x)/2,(a.y+b.y)/2);
     v.k=Math.max(.5,Math.min(6,m.k0*d/m.d0));v.x=mid.x-m.w.x*v.k;v.y=mid.y-m.w.y*v.k;nbApply(sv)}});
 function nbUp(e){const sv=NBI.sv;if(!sv||!NBI.ps.has(e.pointerId))return;const m=NBI.m;NBI.ps.delete(e.pointerId);
-  if(m&&m.t==='node'&&e.type==='pointerup'){if(!m.moved){NBI.m=null;NBI.ps.clear();openNote(m.id);render();return}
-    NBP[S.nsj+'|'+m.id]=[+m.wx.toFixed(1),+m.wy.toFixed(1)];try{const ks=Object.keys(NBP);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete NBP[k]);localStorage.setItem('eco.nvp',JSON.stringify(NBP))}catch(_){}}
+  if(m&&m.t==='node'&&e.type==='pointerup'){if(!m.moved){NBI.m=null;NBI.ps.clear();S.nbfs=0;openNote(m.id);render();return}
+    const vb=sv.viewBox.baseVal;NBP[S.nsj+'|'+m.id]=[+(m.wx*340/vb.width).toFixed(1),+(m.wy*320/vb.height).toFixed(1)];try{const ks=Object.keys(NBP);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete NBP[k]);localStorage.setItem('eco.nvp',JSON.stringify(NBP))}catch(_){}}
   nbStart(sv)}
 document.addEventListener('pointerup',nbUp);document.addEventListener('pointercancel',nbUp);
 document.addEventListener('wheel',e=>{const sv=e.target.closest&&e.target.closest('svg.nbg.big');if(!sv)return;e.preventDefault();nbZoom(sv,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false});
@@ -1660,9 +1675,10 @@ document.addEventListener('click',e=>{
   else if(a==='sjpick'){clearTimeout(S.ast);const id=saveSf();if(id===null)return;S.sjBack={src:1};S.sheet={sj:{m:'n'}}}
   else if(a==='nview'){try{localStorage.setItem('eco.nv',el.dataset.v)}catch(e){}S.nsj='';S.pgTop=1}
   else if(a==='nbopen'){S.nsj=el.dataset.v;NBV=null;S.pgTop=1}
-  else if(a==='nbback'){S.nsj='';NBV=null;S.pgTop=1}
+  else if(a==='nbback'){S.nsj='';NBV=null;S.nbfs=0;S.pgTop=1}
   else if(a==='nbmap'){const n=nbNotes(S.nsj).length,o=nmoGet();o[S.nsj]=!nbMapOpen(S.nsj,n);try{localStorage.setItem('eco.nmo',JSON.stringify(o))}catch(e){}NBV=null}
   else if(a==='nbhelp'){S.nbh=!S.nbh}
+  else if(a==='nbfs'){S.nbfs=!S.nbfs;NBV=null}
   else if(a==='nbz'){const sv=document.querySelector('svg.nbg.big');if(!sv)return;const t=el.dataset.v;if(t==='rs'){const v=nbV();v.x=0;v.y=0;v.k=1;nbApply(sv)}else nbZoom(sv,t==='in'?1.5:1/1.5);return}
   else if(a==='sjflt'){S.sjBack=null;S.sheet={sj:{m:'f'}}}
   else if(a==='sjback'){S.sheet=S.sjBack||null}
