@@ -230,6 +230,13 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .nbh{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}.nbh span{font-family:'Inter Tight','Inter',sans-serif;font-weight:600;font-size:16px;line-height:1.2}
 .nbh i,.nbt i{flex:none;font-style:normal;font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 .nbm{flex:1;display:flex;align-items:center;justify-content:center;min-height:84px}.nbz{font-size:12px;color:var(--mut)}
+.nbin{margin-top:14px}
+.nbmc{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-top:12px;font-size:15px;cursor:pointer}.nbmc small{font-size:13px;color:var(--mut)}
+.nbmp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:12px}
+.nbmh{display:flex;justify-content:space-between;align-items:center;padding:2px 4px;font-size:15px}.nbmb{display:flex;gap:6px}
+.nbmb button{background:none;border:1px solid var(--line);color:var(--m2);border-radius:8px;padding:3px 10px;font-size:13px;cursor:pointer}.nbmb button.on{color:var(--ac);border-color:var(--ac)}
+.nbmp .nbbig{margin-top:6px;border:0;padding:0;background:none}
+.nbmb .mz{display:none}@media (hover:hover){.nbmb .mz{display:inline-block}}
 .nbrd{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:14px;cursor:pointer}
 .nbrd>div{flex:1;min-width:0}.nbrd small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .nbrd b{display:block;font-weight:500;font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nbrd span:not(.nbla){display:block;font-size:12px;color:var(--mut);margin-top:1px}
@@ -394,7 +401,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v57',ROLL=4;
+const VER='v58',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -990,11 +997,11 @@ function nbSvg(notes,G,w,h,big){const set=new Set(notes.map(s=>s.id)),E=G.E.filt
   if(!ids.length)return{svg:'',E:E.length,solo:solo.length};
   const P=nbLayout(ids,E2,big?w-90:w,big?h-44:h),pi=new Map(ids.map((id,i)=>[id,big?[P[i][0]+45,P[i][1]+10]:P[i].slice()]));
   if(big)pi.forEach((p,id)=>{const o=NBP[S.nsj+'|'+id];if(o&&isFinite(o[0])&&isFinite(o[1])){p[0]=o[0];p[1]=o[1]}});
-  const f=n=>n.toFixed(1),tt=s=>esc((s.t||'(sem título)').slice(0,22));
+  const f=n=>n.toFixed(1),tt=s=>esc((s.t||'(sem título)').slice(0,22)),t2=(s,x)=>{const ws=(s.t||'(sem título)').trim().split(/\s+/);let a='',i=0;while(i<ws.length&&(a+' '+ws[i]).trim().length<=16){a=(a+' '+ws[i]).trim();i++}if(!a){a=ws[0].slice(0,15)+'…';i=1}let b=ws.slice(i).join(' ');if(b.length>16)b=b.slice(0,15).trim()+'…';return'<tspan x="'+x+'">'+esc(a)+'</tspan>'+(b?'<tspan x="'+x+'" dy="1.15em">'+esc(b)+'</tspan>':'')};
   let ln=E2.map(([a,b])=>{const p=pi.get(a),q=pi.get(b);return'<line x1="'+f(p[0])+'" y1="'+f(p[1])+'" x2="'+f(q[0])+'" y2="'+f(q[1])+'"'+(big?' data-a1="'+a+'" data-b1="'+b+'"':'')+'/>'}).join('');
   let cs='',tx='';
-  shown.forEach(s=>{const p=pi.get(s.id),r=Math.min(big?10:6.5,(big?3.2:2.6)+(G.cit.get(s.id)||0)*(big?1.2:.9));cs+='<circle class="nbd" cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+r.toFixed(1)+'"'+(big?' data-n="'+s.id+'"':'')+'/>';if(big)tx+='<text x="'+f(p[0])+'" y="'+f(p[1]+r+12)+'" data-t="'+s.id+'" data-r="'+r.toFixed(1)+'">'+tt(s)+'</text>'});
-  so.forEach(s=>{const p=pi.get(s.id),r=big?4:2.8;cs+='<circle class="nbs" cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+r+'"'+(big?' data-n="'+s.id+'"':'')+'/>';if(big)tx+='<text class="s" x="'+f(p[0])+'" y="'+f(p[1]+r+12)+'" data-t="'+s.id+'" data-r="'+r+'">'+tt(s)+'</text>'});
+  shown.forEach(s=>{const p=pi.get(s.id),r=Math.min(big?10:6.5,(big?3.2:2.6)+(G.cit.get(s.id)||0)*(big?1.2:.9));cs+='<circle class="nbd" cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+r.toFixed(1)+'"'+(big?' data-n="'+s.id+'"':'')+'/>';if(big)tx+='<text x="'+f(p[0])+'" y="'+f(p[1]+r+12)+'" data-t="'+s.id+'" data-r="'+r.toFixed(1)+'">'+t2(s,f(p[0]))+'</text>'});
+  so.forEach(s=>{const p=pi.get(s.id),r=big?4:2.8;cs+='<circle class="nbs" cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+r+'"'+(big?' data-n="'+s.id+'"':'')+'/>';if(big)tx+='<text class="s" x="'+f(p[0])+'" y="'+f(p[1]+r+12)+'" data-t="'+s.id+'" data-r="'+r+'">'+t2(s,f(p[0]))+'</text>'});
   const v=big?nbV():null;
   return{svg:'<svg class="nbg'+(big?' big':'')+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet"'+(big?' role="img" aria-label="Mapa das ligações deste assunto"':' aria-hidden="true"')+'>'+(big?'<g class="nbv" transform="'+nbT(v)+'" style="--k:'+(1/v.k).toFixed(3)+'">':'')+'<g class="nbe">'+ln+'</g>'+cs+tx+(big?'</g>':'')+'</svg>',E:E.length,solo:solo.length}}
 function nbCard(id,G){const ns=nbNotes(id);if(!ns.length&&id===SJ0)return'';const a=id===SJ0?null:sjGet(id),pr=a?sjPr(id):'',es=ns.filter(s=>s.es==='n').length,r=nbSvg(ns,G,150,78,0);
@@ -1015,6 +1022,19 @@ function nbGrid(){const G=lkGraph(),ks=sjKids('').map(a=>a.id).concat([SJ0]);
   return nbRead()+(cs.length?'<div class="nbw">'+cs.join('')+'</div>':'')+(rs.length?'<div class="nbls">'+rs.join('')+'</div>':'')+nbAc()+
   '<div class="note" style="padding-top:10px;text-align:center">'+(cs.length?'Cada ponto é uma nota e cada linha, uma ligação [[ ]]. Círculo vazio: nota solta.':'A constelação grande aparece quando o assunto tiver '+NBBIG+' ou mais notas.')+'</div>'}
 function nbAc(){const na=acN(),n=na.filter(i=>i.es==='n').length;return'<div class="nbac" data-a="acopen"><span>Acervo</span><small>'+(na.length?n+' de '+na.length+' a estudar':'a estudar')+' ›</small></div>'}
+const nmoGet=()=>{try{return JSON.parse(localStorage.getItem('eco.nmo')||'{}')||{}}catch(e){return{}}};
+function nbMapOpen(id,n){const o=nmoGet();return id in o?!!o[id]:n>=NBBIG}
+function nbInside(){const id=S.nsj,G=lkGraph(),ns=nbNotes(id).slice().sort((x,y)=>(y.ed||y.cr||0)-(x.ed||x.cr||0)),a=id===SJ0?null:sjGet(id),kids=a?sjKids(id):[],r=nbSvg(ns,G,340,320,1);
+  const t=TODAY(),due=new Set();ns.forEach(s=>{const q=rdGet(s.id);if(q&&!q.x&&q.due<=t)due.add(s.id)});
+  const cnt=ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+(r.solo?' · '+r.solo+(r.solo===1?' solta':' soltas'):'');
+  let h='<div class="nbb"><button class="lnk" data-a="nbback">‹ Assuntos</button></div><div class="nbt"><b>'+esc(a?a.n:'Sem assunto')+'</b>'+(a&&sjPr(id)?'<i>'+sjPr(id)+'</i>':'')+'</div><div class="nbi" style="margin:2px 2px 0">'+cnt+'</div>'+
+  (kids.length?'<div class="chips" style="margin-top:10px">'+kids.map(k=>'<span class="chip" data-a="nbopen" data-v="'+k.id+'">'+esc(k.n)+' · '+sjCnt(k.id)+'</span>').join('')+'</div>':'');
+  h+=ns.length?'<div class="ngb nbin">'+ns.map(s=>noteRow(s,due.has(s.id),id)).join('')+'</div>':'<div class="empty" style="padding:24px 0">Nenhuma nota neste assunto.</div>';
+  if(r.svg){if(nbMapOpen(id,ns.length)){let hp=S.nbh;try{if(!localStorage.getItem('eco.nmh')){hp=true;S.nbh=true;localStorage.setItem('eco.nmh','1')}}catch(e){}
+      h+='<div class="nbmp"><div class="nbmh"><span>Mapa</span><span class="nbmb"><button data-a="nbhelp" aria-label="Ajuda"'+(hp?' class="on"':'')+'>?</button><button class="mz" data-a="nbz" data-v="out" aria-label="Afastar">−</button><button class="mz" data-a="nbz" data-v="in" aria-label="Aproximar">+</button><button data-a="nbz" data-v="rs">Ajustar</button><button data-a="nbmap" aria-label="Recolher o mapa">⌃</button></span></div>'+
+      (hp?'<div class="note" style="padding:4px 2px 0">Toque em um ponto para abrir a nota. Arraste o fundo para mover o mapa, arraste um ponto para reposicioná-lo e use dois dedos para aproximar.</div>':'')+'<div class="nbbig">'+r.svg+'</div></div>'}
+    else h+='<div class="nbmc" data-a="nbmap"><span>Mapa</span><small>'+ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+' ⌄</small></div>'}
+  return h+'<button class="btn s" data-a="snew" style="margin-top:12px">Nova nota em '+esc(a?a.n:'Sem assunto')+'</button>'}
 function nbHead(){const id=S.nsj,G=lkGraph(),ns=nbNotes(id),r=nbSvg(ns,G,340,320,1),a=id===SJ0?null:sjGet(id),kids=a?sjKids(id):[];
   return'<div class="nbb"><button class="lnk" data-a="nbback">‹ Assuntos</button></div><div class="nbt"><b>'+esc(a?a.n:'Sem assunto')+'</b>'+(a&&sjPr(id)?'<i>'+sjPr(id)+'</i>':'')+'</div><div class="nbi" style="margin:2px 2px 0">'+ns.length+(ns.length===1?' nota':' notas')+' · '+r.E+(r.E===1?' ligação':' ligações')+(r.solo?' · '+r.solo+(r.solo===1?' solta':' soltas'):'')+'</div>'+
   (kids.length?'<div class="chips" style="margin-top:10px">'+kids.map(k=>'<span class="chip" data-a="nbopen" data-v="'+k.id+'">'+esc(k.n)+' · '+sjCnt(k.id)+'</span>').join('')+'</div>':'')+
@@ -1032,7 +1052,7 @@ function nbHit(sv,cx,cy){const w=nbWorld(sv,cx,cy),v=nbV(),m=sv.getScreenCTM(),p
 function nbMove(sv,id,x,y){const c=sv.querySelector('circle[data-n="'+id+'"]');if(!c)return;c.setAttribute('cx',x.toFixed(1));c.setAttribute('cy',y.toFixed(1));
   sv.querySelectorAll('line[data-a1="'+id+'"]').forEach(l=>{l.setAttribute('x1',x.toFixed(1));l.setAttribute('y1',y.toFixed(1))});
   sv.querySelectorAll('line[data-b1="'+id+'"]').forEach(l=>{l.setAttribute('x2',x.toFixed(1));l.setAttribute('y2',y.toFixed(1))});
-  const t=sv.querySelector('text[data-t="'+id+'"]');if(t){t.setAttribute('x',x.toFixed(1));t.setAttribute('y',(y+(+t.dataset.r)+12/nbV().k).toFixed(1))}}
+  const t=sv.querySelector('text[data-t="'+id+'"]');if(t){t.setAttribute('x',x.toFixed(1));t.querySelectorAll('tspan').forEach(sp=>sp.setAttribute('x',x.toFixed(1)));t.setAttribute('y',(y+(+t.dataset.r)+12/nbV().k).toFixed(1))}}
 function nbStart(sv){const ps=[...NBI.ps.values()];
   if(ps.length>=2){const a=ps[0],b=ps[1],v=nbV(),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},w=nbWorld(sv,mid.x,mid.y);NBI.m={t:'pinch',d0:Math.max(Math.hypot(a.x-b.x,a.y-b.y),1),k0:v.k,w}}
   else if(ps.length===1){const p=ps[0],c=NBI.hit?nbHit(sv,p.x,p.y):null;NBI.hit=0;
@@ -1052,9 +1072,9 @@ function nbUp(e){const sv=NBI.sv;if(!sv||!NBI.ps.has(e.pointerId))return;const m
   nbStart(sv)}
 document.addEventListener('pointerup',nbUp);document.addEventListener('pointercancel',nbUp);
 document.addEventListener('wheel',e=>{const sv=e.target.closest&&e.target.closest('svg.nbg.big');if(!sv)return;e.preventDefault();nbZoom(sv,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false});
-function noteRow(s,hot){const pv=(s.x||'').replace(LKRE,'$1').replace(/\s+/g,' ').slice(0,140),ts=s.ed||s.cr||0,k=dkey(ts),d=dnum(TODAY())-dnum(k);let ds;
+function noteRow(s,hot,skip){const pv=(s.x||'').replace(LKRE,'$1').replace(/\s+/g,' ').slice(0,140),ts=s.ed||s.cr||0,k=dkey(ts),d=dnum(TODAY())-dnum(k);let ds;
   if(d<=0){const dt=new Date(ts);ds=pad(dt.getHours())+':'+pad(dt.getMinutes())}else if(d<=6)ds=WD[new Date(dnum(k)*864e5).getUTCDay()].split('-')[0].toLowerCase();else ds=k.split('-').reverse().join('/');
-  return'<div class="nrw" data-a="sedit" data-i="'+s.id+'"><div class="nrt"><span class="nrn">'+esc(s.t||'(sem título)')+'</span>'+(hot?'<span class="ler">Ler</span>':'')+'</div><div class="nrs"><b>'+ds+'</b>'+(s.es==='n'?'<span class="nsj" style="color:var(--m2)">a estudar</span>':'')+(s.sj&&sjOk(s.sj)?'<span class="nsj">'+esc(sjGet(s.sj).n)+'</span>':'')+esc(pv)+'</div></div>'}
+  return'<div class="nrw" data-a="sedit" data-i="'+s.id+'"><div class="nrt"><span class="nrn">'+esc(s.t||'(sem título)')+'</span>'+(hot?'<span class="ler">Ler</span>':'')+'</div><div class="nrs"><b>'+ds+'</b>'+(s.es==='n'?'<span class="nsj" style="color:var(--m2)">a estudar</span>':'')+(s.sj&&sjOk(s.sj)&&s.sj!==skip?'<span class="nsj">'+esc(sjGet(s.sj).n)+'</span>':'')+esc(pv)+'</div></div>'}
 function noteList(){const q=(S.nq||'').trim().toLowerCase();if(!q&&nvGet()==='a'&&!(S.nsj&&(sjOk(S.nsj)||S.nsj===SJ0)))return nbGrid();let a=Object.values(D.src).sort((x,y)=>(y.ed||y.cr||0)-(x.ed||x.cr||0));
   if(q)a=a.filter(s=>(s.t+' '+(s.x||'')).toLowerCase().includes(q));
   if(S.nsj===SJ0)a=a.filter(s=>!(s.sj&&sjOk(s.sj)));else if(S.nsj&&sjOk(S.nsj)){const ds=sjDesc(S.nsj);a=a.filter(s=>s.sj&&ds.has(s.sj))}else if(!q)a=a.filter(s=>!(s.es==='n'&&!(s.x||'').trim()));
@@ -1070,6 +1090,7 @@ function noteList(){const q=(S.nq||'').trim().toLowerCase();if(!q&&nvGet()==='a'
   buck.forEach((arr,b)=>{h+=blk(b,arr)});return h}
 function viewFontes(){const np=cardsArr().filter(c=>c.pd).length,na=acN();
   const av=nvGet()==='a';
+  if(av&&S.nsj&&(sjOk(S.nsj)||S.nsj===SJ0))return(np?'<div class="sr" data-a="spendall" style="margin-top:6px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'')+nbInside();
   return(av?'':'<div class="sr acc" data-a="acopen" style="margin-top:6px"><span>Acervo<small>'+(na.length?na.filter(i=>i.es==='n').length+' de '+na.length+' ainda a estudar':'Inventário do que você precisa estudar')+'</small></span><span>›</span></div>')+(np?'<div class="sr" data-a="spendall" style="margin-top:14px"><span>Cartões aguardando aprovação</span><span>'+np+' ›</span></div>':'<div style="height:'+(av?6:14)+'px"></div>')+
   '<input type="search" id="nq" placeholder="Buscar nas notas" value="'+esc(S.nq||'')+'" autocapitalize="off">'+(nvGet()==='a'?'<div class="seg" style="margin-top:12px"><div class="opt on" data-a="nview" data-v="a">Assuntos</div><div class="opt" data-a="nview" data-v="r">Recentes</div></div>'+(S.nsj&&(sjOk(S.nsj)||S.nsj===SJ0)?nbHead():''):'<div class="seg" style="margin-top:12px"><div class="opt" data-a="nview" data-v="a">Assuntos</div><div class="opt on" data-a="nview" data-v="r">Recentes</div></div><div class="sr" data-a="sjflt" style="margin-top:4px"><span>Assunto<small>'+(S.nsj&&sjOk(S.nsj)?esc(sjTrail(S.nsj)):S.nsj===SJ0?'Sem assunto':'Todas as notas')+'</small></span><span>›</span></div>')+'<div id="nlist">'+noteList()+'</div>'+
   '<div class="nbt"><button class="btn" data-a="snew" style="margin-top:12px">Nova nota</button><button class="btn s" data-a="tmopen" style="margin-top:12px">Mapas do Trama</button></div>'}
@@ -1640,6 +1661,8 @@ document.addEventListener('click',e=>{
   else if(a==='nview'){try{localStorage.setItem('eco.nv',el.dataset.v)}catch(e){}S.nsj='';S.pgTop=1}
   else if(a==='nbopen'){S.nsj=el.dataset.v;NBV=null;S.pgTop=1}
   else if(a==='nbback'){S.nsj='';NBV=null;S.pgTop=1}
+  else if(a==='nbmap'){const n=nbNotes(S.nsj).length,o=nmoGet();o[S.nsj]=!nbMapOpen(S.nsj,n);try{localStorage.setItem('eco.nmo',JSON.stringify(o))}catch(e){}NBV=null}
+  else if(a==='nbhelp'){S.nbh=!S.nbh}
   else if(a==='nbz'){const sv=document.querySelector('svg.nbg.big');if(!sv)return;const t=el.dataset.v;if(t==='rs'){const v=nbV();v.x=0;v.y=0;v.k=1;nbApply(sv)}else nbZoom(sv,t==='in'?1.5:1/1.5);return}
   else if(a==='sjflt'){S.sjBack=null;S.sheet={sj:{m:'f'}}}
   else if(a==='sjback'){S.sheet=S.sjBack||null}
