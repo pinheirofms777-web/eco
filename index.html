@@ -407,7 +407,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v59',ROLL=4;
+const VER='v60',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -816,8 +816,26 @@ async function syncLog(){let ch=0;
       if(s===null){if(n===2)throw 409;continue}
       for(const rid in all)SY.known.add(rid);SY.shas[m+'.json']=s;SY.dirE=null;break}}
   if(ch){DIRTY.log=1;ST=null}return ch}
+function resumo(){const t=TODAY(),q=queue(),s=stats(),g=getST(),by={};g.rv.forEach(r=>{by[r.day]=1});
+  const days=Object.keys(by).filter(k=>dnum(t)-dnum(k)<=120).sort(),ra=rdArr(),rd=[rdDue().length];
+  for(let i=1;i<7;i++){const k=addD(t,i);rd.push(ra.filter(r=>r.due===k).length)}
+  const due=[q.due.length];for(let i=1;i<7;i++)due.push((s.fc&&s.fc[i])||0);
+  return{v:1,day:t,today:s.today||0,days,due,rd,nw:q.nw.length}}
+async function gistPush(){if(!SY.cfg)return;const sm=resumo(),key=jstr(sm);let last='';try{last=localStorage.getItem('eco.gsm')||''}catch(e){}
+  if(key===last&&SY.gok)return;const body=jstr(Object.assign({at:new Date().toISOString()},sm));
+  let id='';try{id=localStorage.getItem('eco.gid')||''}catch(e){}
+  for(let n=0;n<2;n++){
+    if(!id){const r=await GH('GET','/gists?per_page=100');if(!r.ok){SY.gerr=r.status===403||r.status===404?'O token não tem a permissão Gists (leitura e escrita).':errTxt(r.status);return}
+      const g=(await r.json()).find(x=>x&&x.description==='eco-resumo'&&x.files&&x.files['eco-resumo.json']);
+      if(g)id=g.id;else{const c=await GH('POST','/gists',{description:'eco-resumo',public:false,files:{'eco-resumo.json':{content:body}}});if(!c.ok){SY.gerr=c.status===403||c.status===404?'O token não tem a permissão Gists (leitura e escrita).':errTxt(c.status);return}
+        const j=await c.json();id=j.id;try{localStorage.setItem('eco.gid',id);localStorage.setItem('eco.gsm',key)}catch(e){}SY.gok=Date.now();SY.gerr='';return}
+      try{localStorage.setItem('eco.gid',id)}catch(e){}}
+    const p=await GH('PATCH','/gists/'+id,{files:{'eco-resumo.json':{content:body}}});
+    if(p.status===404){id='';try{localStorage.removeItem('eco.gid')}catch(e){}continue}
+    if(!p.ok){SY.gerr=p.status===403?'O token não tem a permissão Gists (leitura e escrita).':errTxt(p.status);return}
+    try{localStorage.setItem('eco.gsm',key)}catch(e){}SY.gok=Date.now();SY.gerr='';return}}
 async function sync(){if(!SY.cfg||!navigator.onLine)return;if(SY.run){SY.again=1;return}SY.run=1;let ch=0;
-  try{ch|=await syncRec();ch|=await syncLog();SY.last=Date.now();SY.err='';if(ch){await flush();safeRefresh()}}
+  try{ch|=await syncRec();ch|=await syncLog();SY.last=Date.now();SY.err='';if(ch){await flush();safeRefresh()}try{await gistPush()}catch(e){SY.gerr=errTxt(e)}}
   catch(e){SY.err=errTxt(e);if(DIRTY.rec||DIRTY.log)await flush()}
   finally{SY.run=0;if(SY.again){SY.again=0;sync()}}}
 function safeRefresh(){if(S.rev||S.sheet||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){S.stale=1;return}render()}
@@ -1430,7 +1448,7 @@ function impSheet(){return'<div class="shade" data-a="close"><div class="sheet t
   '<button class="btn" data-a="impgo">Importar</button><button class="btn s" data-a="impfile">Escolher arquivo</button></div></div>'}
 function syncSheet(){const c=SY.cfg,fx=t=>'<div class="note" style="padding:0 0 10px">'+t+'</div>';
   return'<div class="shade" data-a="close"><div class="sheet" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>Sincronização</b><span style="width:50px"></span></div>'+
-  (c?fx('Conectado a <b>'+esc(c.repo)+'</b> · app '+VER+'.<br>'+(SY.run?'Sincronizando…':SY.last?'Última sincronização: '+new Date(SY.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizou neste acesso.'))+(SY.err?'<div class="note" style="color:var(--r);padding:0 0 10px">'+SY.err+'</div>':'')+'<div class="sr" data-a="syncnow"><span>Sincronizar agora</span><span>↻</span></div><div class="sr" data-a="syncoff"><span style="color:var(--r)">Desconectar este aparelho</span><span>›</span></div>'
+  (c?fx('Conectado a <b>'+esc(c.repo)+'</b> · app '+VER+'.<br>'+(SY.run?'Sincronizando…':SY.last?'Última sincronização: '+new Date(SY.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizou neste acesso.'))+(SY.err?'<div class="note" style="color:var(--r);padding:0 0 10px">'+SY.err+'</div>':'')+fx('Widget do iPhone: '+(SY.gerr?'<span style="color:var(--r)">'+SY.gerr+'</span>':SY.gok?'resumo enviado às '+new Date(SY.gok).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.':'resumo ainda não enviado neste acesso.'))+'<div class="sr" data-a="syncnow"><span>Sincronizar agora</span><span>↻</span></div><div class="sr" data-a="syncoff"><span style="color:var(--r)">Desconectar este aparelho</span><span>›</span></div>'
   :fx('Repositório privado do GitHub (dono/nome). O Eco guarda os dados na pasta eco/ dele.')+'<input type="text" id="sr_repo" value="'+esc(SY.vr||'pinheirofms777-web/rastro-dados')+'" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="note" style="padding:0 0 4px">Token de acesso (fica só neste aparelho)</div><input type="password" id="sr_tok" value="'+esc(SY.vt||'')+'" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false">'+(SY.msg?'<div class="note">'+SY.msg+'</div>':'')+'<button class="btn" data-a="syncon">Conectar e sincronizar</button>')+'<div class="note">app '+VER+'</div></div></div>'}
 function numSheet(k){const nw=k==='nw',bm=k==='bm',vals=bm?[0,10,15,20,30,45,60,90]:nw?[0,5,10,15,20,30,50]:[80,85,90,95];const cur=bm?setg('bm'):nw?setg('nw'):Math.round(setg('rt')*100);
   return'<div class="shade" data-a="close"><div class="sheet" data-stop><div class="grab"></div><div class="sh"><button class="lnk" data-a="close">Fechar</button><b>'+(bm?'Orçamento diário':nw?'Novos por dia':'Retenção desejada')+'</b><span style="width:50px"></span></div><div class="chips" style="flex-wrap:wrap;margin:0;padding:0">'+vals.map(v=>'<span class="chip '+(v===cur?'on':'')+'" data-a="setv" data-k="'+k+'" data-v="'+v+'">'+(bm&&!v?'Sem limite':v)+(nw||bm?(bm&&v?' min':''):'%')+'</span>').join('')+'</div><div class="note">'+(bm?'Tempo total que você quer gastar por dia. Vencidas têm prioridade; depois vêm as leituras; o que sobrar vira itens novos. O tempo por item é medido neste aparelho (revisões) e estimado pelo tamanho do texto (leituras). 0 desliga o orçamento.':nw?'0 pausa a introdução de itens novos. As vencidas continuam aparecendo.':'Retenção maior encurta os intervalos e aumenta o número de revisões. 90% é o padrão do algoritmo. Mudar recalcula as próximas datas de todos os itens.')+'</div></div></div>'}
@@ -1804,7 +1822,10 @@ if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
   try{DEV=(await DB.get('dev'))||'';if(!DEV){DEV=Math.random().toString(36).slice(2,5).padEnd(3,'0');await DB.set('dev',DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,5).padEnd(3,'0')}
   try{const c=await DB.get('cfg');if(c&&c.repo&&c.tok)SY.cfg=c}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  S.day0=TODAY();rebuildCards();render();if(SY.cfg)sync()})();
+  S.day0=TODAY();rebuildCards();render();hashGo();if(SY.cfg)sync()})();
+function hashGo(){const h=location.hash;if(h!=='#revisar'&&h!=='#ler')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(S.rev)return;S.sheet=null;S.sf=null;S.tab='hoje';if(h==='#revisar'){revStart();if(!S.rev){const r=rdDue()[0];if(r){openNote(r.id);S.rdq=r.id;S.rdRun=1}}}else{const r=rdDue()[0];if(r){openNote(r.id);S.rdq=r.id;S.rdRun=1}}render()}
+addEventListener('hashchange',hashGo);
 </script>
 </body>
 </html>
