@@ -453,7 +453,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v77',ROLL=4;
+const VER='v78',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1100,12 +1100,16 @@ function inkHtml(f){inkOpen(f.id);const ed=INKDEV;
   '<div class="ivp'+(ed&&IK.zw?' zw':'')+'" id="ivp"><canvas id="ivc"></canvas><canvas id="ivo"></canvas><div class="ivpg" id="ivpg"></div>'+(ed?'<button class="ivadd" data-ik="add"'+(IK.pages.length>=IMAXP?' disabled':'')+'>'+(IK.pages.length>=IMAXP?'Limite de '+IMAXP+' páginas':'+ Página')+'</button><div class="ivst" id="nst">'+inkHint()+'</div>':'')+
   (ed&&IK.zw?'<div class="izw" id="izw"><div class="izg" aria-label="Arraste para aumentar ou diminuir a área de escrita"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4"/><path d="M8 15l4 4 4-4"/></svg></span></div><div class="izb"><button data-ik="zl" aria-label="Voltar trecho">◀</button><button data-ik="zr" aria-label="Avançar trecho">▶</button><button data-ik="zu" aria-label="Linha de cima">▲</button><button data-ik="zd" aria-label="Linha de baixo">▼</button><button data-ik="zn">↵ Nova linha</button><span class="gr"></span><button data-ik="zm" aria-label="Menos ampliação">−</button><button data-ik="zp" aria-label="Mais ampliação">+</button><button data-ik="z">Fechar</button></div><div class="izc"><canvas id="izc" style="height:'+IZ.H+'px"></canvas><canvas id="izo" style="height:'+IZ.H+'px"></canvas></div></div>':'')+'</div>'}
 /* traço: pontos suavizados (Catmull-Rom) e contorno preenchido de largura variável, montado uma vez em unidades da página (Path2D) e reaproveitado em qualquer zoom */
-function inkSmooth(p){if(p.length<3)return p;const o=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c,L=Math.hypot(c[0]-b[0],c[1]-b[1]),n=Math.min(14,Math.floor(L/.7));
+/* v78: tira o tremor fino da ponta (menor que ~0,1 mm), que no zoom alto deixava o traço serrilhado; pontos espaçados (zoom normal) não mudam */
+function inkDen(p){const N=p.length;if(N<4)return p;const S=new Float64Array(N);for(let i=1;i<N;i++)S[i]=S[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);const sg=.8,W=2.2,o=[p[0]];
+  for(let i=1;i<N-1;i++){let x=0,y=0,z=0,t=0;const e=Math.min(1,Math.min(S[i],S[N-1]-S[i])/W);for(let j=i;j>=0&&S[i]-S[j]<=W;j--){const d=S[i]-S[j],w=Math.exp(-d*d/(2*sg*sg));x+=p[j][0]*w;y+=p[j][1]*w;z+=p[j][2]*w;t+=w}for(let j=i+1;j<N&&S[j]-S[i]<=W;j++){const d=S[j]-S[i],w=Math.exp(-d*d/(2*sg*sg));x+=p[j][0]*w;y+=p[j][1]*w;z+=p[j][2]*w;t+=w}
+    o.push([p[i][0]+(x/t-p[i][0])*e,p[i][1]+(y/t-p[i][1])*e,z/t])}o.push(p[N-1]);return o}
+function inkSmooth(p){p=inkDen(p);if(p.length<3)return p;const o=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c,L=Math.hypot(c[0]-b[0],c[1]-b[1]),n=Math.min(24,Math.floor(L/.45));
   for(let j=1;j<=n;j++){const t=j/(n+1),t2=t*t,t3=t2*t,f=(q,r,s,u)=>.5*(2*r+(-q+s)*t+(2*q-5*r+4*s-u)*t2+(-q+3*r-3*s+u)*t3);o.push([f(a[0],b[0],c[0],d[0]),f(a[1],b[1],c[1],d[1]),b[2]+(c[2]-b[2])*t])}o.push(c)}return o}
-function inkW(k,p){const w=k.w||(IPY[k.y]||IPY.f).w[k.s]||2.5;return k.y==='b'?w*(.88+.12*p):k.y==='r'?w*(.18+1.7*Math.pow(p,1.25)):w*(.38+.9*p)}
+function inkW(k,p){const w=k.w||(IPY[k.y]||IPY.f).w[k.s]||2.5;return k.y==='b'?w*(.88+.12*p):k.y==='r'?w*(.18+1.7*Math.pow(p,1.25)):w*(.62+.55*p)}
 function inkGeo(k,live){const p=inkSmooth(k.pts),P=new Path2D(),N=p.length;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const bb=(x,y,m)=>{if(x-m<x0)x0=x-m;if(y-m<y0)y0=y-m;if(x+m>x1)x1=x+m;if(y+m>y1)y1=y+m};
   if(k.t==='h'){const m=IHW[k.s]/2;P.moveTo(p[0][0],p[0][1]);if(N===1)P.lineTo(p[0][0]+.1,p[0][1]);p.forEach(q=>{P.lineTo(q[0],q[1]);bb(q[0],q[1],m)})}
-  else{const r=new Float64Array(N),nf=k.n||0;let pe=p[0][2];for(let i=0;i<N;i++){pe=i?pe*.55+p[i][2]*.45:p[i][2];r[i]=Math.max(.12,inkW(k,pe)/2)}
+  else{const r=new Float64Array(N),nf=k.n||0;let pe=p[0][2];for(let i=0;i<N;i++){pe=i?pe*.75+p[i][2]*.25:p[i][2];r[i]=Math.max(.28,inkW(k,pe)/2)}
     if(k.y!=='b'&&N>6){const n=Math.min(10,Math.floor(N/4));for(let i=0;i<n;i++){const f=.4+.6*Math.sin(i/n*Math.PI/2);if(!(nf&1))r[i]*=f;if(!(nf&2))r[N-1-i]*=Math.max(f,.55)}}
     /* v72: contorno em faixas (poucos subcaminhos) com normais por ponto; círculos só nas pontas e nas curvas fechadas, em vez de um círculo por ponto */
     const nx=new Float64Array(N),ny=new Float64Array(N);let lx=0,ly=-1,got=0;
