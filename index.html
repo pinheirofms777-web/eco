@@ -453,7 +453,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v78',ROLL=4;
+const VER='v79',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -937,7 +937,7 @@ function izPaint(){const c=izGeo();if(!c||!IK.zr)return;const D=Math.min(deviceP
   g.fillStyle='rgba(91,140,255,.08)';g.fillRect(w*.72,0,w*.28,h);g.strokeStyle=izLine();g.lineWidth=1;
   if(IK.bg!=='b'){for(let y=Math.ceil(z.y/ILS)*ILS;y<z.y+IZ.RH;y+=ILS){g.beginPath();g.moveTo(0,(y-z.y)*Z+.5);g.lineTo(w,(y-z.y)*Z+.5);g.stroke()}if(IK.bg==='g')for(let x=Math.ceil(z.x/ILS)*ILS;x<z.x+IZ.W;x+=ILS){g.beginPath();g.moveTo((x-z.x)*Z+.5,0);g.lineTo((x-z.x)*Z+.5,h);g.stroke()}}
   g.setTransform(D*Z,0,0,D*Z,-z.x*Z*D,-z.y*Z*D);const pg=IK.pages[z.i]||[],box=[z.x-20,z.y-20,z.x+IZ.W+20,z.y+IZ.RH+20],vis=k=>{const b=inkBBox(k);return b[2]>box[0]&&b[0]<box[2]&&b[3]>box[1]&&b[1]<box[3]};
-  pg.forEach(k=>{if(k.t==='h'&&vis(k))inkStroke(g,k,1)});pg.forEach(k=>{if(k.t!=='h'&&vis(k))inkStroke(g,k,1)})}
+  inkHL(g,pg.filter(k=>k.t==='h'&&vis(k)),[0,0,c.width,c.height]);pg.forEach(k=>{if(k.t!=='h'&&vis(k))inkStroke(g,k,1)})}
 function izDown(e){if(!inkOk(e)||IKD||e.button>0)return;if(e.pointerType==='touch'&&!IK.f)return;e.preventDefault();const c=e.currentTarget,r=c.getBoundingClientRect(),z=IK.zr;try{c.setPointerCapture(e.pointerId)}catch(_){}if(IK.pop){IK.pop='';inkTbRef()}
   const mp=ev=>[z.x+(ev.clientX-r.left)/IZ.Z,z.y+(ev.clientY-r.top)/IZ.Z,inkPr(ev)],p=mp(e);
   if(IK.t==='e'){IKD={cv:c,r,i:z.i,id:e.pointerId,e:1,del:[],lp:p,mp,z:1,ov:document.getElementById('izo')};inkErase(IKD,p);if(IK.em==='p')inkEcur(IKD,p);return}
@@ -1004,7 +1004,7 @@ function ivPaint(R,bare){const c=document.getElementById('ivc');if(!c||!IK.pages
       for(let k=y0;k<=y1;k++){const y=Math.round((T+k*ILS*s)*D)/D+.5/D;g.moveTo(Math.max(L,R[0]),y);g.lineTo(Math.min(L+PW,R[2]),y)}
       if(IK.bg==='g'){const x0=Math.max(1,Math.ceil((IV.x+R[0]/s)/ILS)),x1=Math.min(Math.floor(IW/ILS),Math.floor((IV.x+R[2]/s)/ILS));for(let k=x0;k<=x1;k++){const x=Math.round((L+k*ILS*s)*D)/D+.5/D;g.moveTo(x,Math.max(T,R[1]));g.lineTo(x,Math.min(T+PH,R[3]))}}g.stroke()}
     if(!bare){g.setTransform(D*s,0,0,D*s,D*L,D*T);const vx0=IV.x+R[0]/s-2,vx1=IV.x+R[2]/s+2,vy0=IV.y-ivTop(i)+R[1]/s-2,vy1=IV.y-ivTop(i)+R[3]/s+2,pg=IK.pages[i],vis=k=>{const b=inkBBox(k);return b[2]>vx0&&b[0]<vx1&&b[3]>vy0&&b[1]<vy1};
-      pg.forEach(k=>{if(k.t==='h'&&vis(k))inkStroke(g,k,1)});pg.forEach(k=>{if(k.t!=='h'&&vis(k))inkStroke(g,k,1)})}
+      inkHL(g,pg.filter(k=>k.t==='h'&&vis(k)),[R[0]*D,R[1]*D,(R[2]-R[0])*D,(R[3]-R[1])*D]);pg.forEach(k=>{if(k.t!=='h'&&vis(k))inkStroke(g,k,1)})}
     g.restore();g.setTransform(D,0,0,D,0,0);
     if(!bare&&IK.zw&&IK.zr&&IK.zr.i===i&&INKDEV){const z=IK.zr,bx=L+z.x*s,by=T+z.y*s,bw=IZ.W*s,bh=IZ.RH*s;g.fillStyle='rgba(91,140,255,.08)';g.fillRect(bx,by,bw,bh);g.strokeStyle='#5B8CFF';g.lineWidth=2;g.strokeRect(bx,by,bw,bh);g.fillStyle='#5B8CFF';g.beginPath();g.arc(bx+bw,by+bh,10,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
     if(!bare&&ISEL&&ISEL.i===i&&!(IKD&&IKD.l==='d')){const b=ISEL.bb=inkBB(ISEL.ks),bx=L+b[0]*s,by=T+b[1]*s,bw=(b[2]-b[0])*s,bh=(b[3]-b[1])*s;g.save();g.setLineDash([6,5]);g.lineWidth=1.5;g.strokeStyle='#5B8CFF';g.fillStyle='rgba(91,140,255,.07)';g.fillRect(bx,by,bw,bh);g.strokeRect(bx,by,bw,bh);g.setLineDash([]);g.fillStyle='#5B8CFF';g.beginPath();g.arc(bx+bw,by+bh,9,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.restore()}}
@@ -1125,6 +1125,13 @@ function inkGeo(k,live){const p=inkSmooth(k.pts),P=new Path2D(),N=p.length;let x
     run(s0,N-1)}
   if(!live){k._pp=k.pts;k._ph=P;k._bb=[x0,y0,x1,y1]}else k._lb=[x0,y0,x1,y1];return P}
 function inkBBox(k){if(k._pp!==k.pts||!k._bb)inkGeo(k);return k._bb}
+/* v79: marca-texto numa camada própria, aplicada de uma vez com transparência: onde passa duas vezes (ou a ponta encosta e volta) não fica mais escuro */
+let IHLC=null;
+function inkHL(g,hs,R){if(!hs.length)return;const c=g.canvas;if(!IHLC)IHLC=document.createElement('canvas');if(IHLC.width<c.width||IHLC.height<c.height){IHLC.width=Math.max(IHLC.width,c.width);IHLC.height=Math.max(IHLC.height,c.height)}
+  const x=Math.max(0,Math.floor(R[0])),y=Math.max(0,Math.floor(R[1])),w=Math.min(c.width,Math.ceil(R[0]+R[2]))-x,h=Math.min(c.height,Math.ceil(R[1]+R[3]))-y;if(w<=0||h<=0)return;const l=IHLC.getContext('2d');
+  l.setTransform(1,0,0,1,0,0);l.clearRect(x,y,w,h);l.save();l.beginPath();l.rect(x,y,w,h);l.clip();l.setTransform(g.getTransform());l.lineCap='round';l.lineJoin='round';
+  hs.forEach(k=>{const P=k._pp===k.pts&&k._ph?k._ph:inkGeo(k);l.strokeStyle=typeof k.c==='string'?k.c:HLS[k.c]||HLS[0];l.lineWidth=IHW[k.s];l.stroke(P)});l.restore();
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.35;g.drawImage(IHLC,x,y,w,h,x,y,w,h);g.restore()}
 function inkStroke(g,k,sc,live){if(!k.pts||!k.pts.length)return;const P=live?inkGeo(k,1):(k._pp===k.pts&&k._ph?k._ph:inkGeo(k));g.save();if(sc!==1)g.scale(sc,sc);
   if(k.t==='h'){g.globalAlpha=.35;g.lineCap='round';g.lineJoin='round';g.strokeStyle=typeof k.c==='string'?k.c:HLS[k.c]||HLS[0];g.lineWidth=IHW[k.s];g.stroke(P)}else{g.fillStyle=inkCol(k.c);g.fill(P,'nonzero')}g.restore()}
 function inkBind(){if(!IK.pages)return;const c=document.getElementById('ivc');if(!c)return;
@@ -1146,6 +1153,7 @@ function inkLive(){const d=IKD;if(!d||d.e||d.l||d.zb)return;d.raf=0;if(!d.ov)ret
 function inkUp(e){const d=IKD;if(!d||e.pointerId!==d.id)return;IKD=null;if(d.raf)cancelAnimationFrame(d.raf);if(d.l){inkLassoUp(d);return}
   if(!d.e&&d.f&&d.raw){const l=d.k.pts[d.k.pts.length-1],a=d.raw;if(Math.hypot(a[0]-l[0],a[1]-l[1])>.3)d.k.pts.push([a[0],a[1],l[2]])}
   if(d.e){inkEcur(d,null);if(d.cut){IK.undo.push({i:d.i,pgs:[d.pg0,IK.pages[d.i].slice()]});IK.redo=[];inkSave();inkTbRef()}else if(d.del.length){IK.undo.push({i:d.i,del:d.del});IK.redo=[];inkSave();inkTbRef()}ivNow();return}
+  if(d.k.t==='h'){let L=0;const q=d.k.pts;for(let i=1;i<q.length;i++)L+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);if(L<3){if(d.ov){const g=d.ov.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,d.ov.width,d.ov.height)}return}}
   IK.pages[d.i].push(d.k);IK.undo.push({i:d.i,add:d.k});IK.redo=[];ivDirty(d.i,inkBBox(d.k));
   if(d.ov){const g=d.ov.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,d.ov.width,d.ov.height)}d.bc=null;
   if(d.z){izPaint();izAdv(d.k)}ivNow();inkSave();inkTbRef()}
