@@ -452,7 +452,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v75',ROLL=4;
+const VER='v76',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1019,33 +1019,45 @@ function ivMap(i,r){return ev=>[IV.x+(ev.clientX-r.left)/IV.s,IV.y+(ev.clientY-r
 window.ivScr=(i,x,y)=>{const c=document.getElementById('ivc'),r=c.getBoundingClientRect();return[r.left+(x-IV.x)*IV.s,r.top+(ivTop(i)+y-IV.y)*IV.s]};
 function inkOk(e){return e.pointerType==='pen'||e.pointerType==='mouse'||(IK.f&&e.pointerType==='touch')}
 /* gestos de dedo: 1 dedo rola (com inércia), 2 dedos aproximam/afastam e rolam */
-function ivGStart(){const ps=[...IVP.values()],r=document.getElementById('ivc').getBoundingClientRect();if(!ps.length){IVG=null;return}
+function ivGStart(ps){ps=ps||[...IVP.values()];const r=document.getElementById('ivc').getBoundingClientRect();if(!ps.length){IVG=null;return}
   const cx=ps.reduce((a,p)=>a+p.x,0)/ps.length-r.left,cy=ps.reduce((a,p)=>a+p.y,0)/ps.length-r.top,d=ps.length>1?Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y):0;
-  IVG={n:ps.length,cx,cy,d,z:IV.z,dx:IV.x+cx/IV.s,dy:IV.y+cy/IV.s,t:performance.now(),vx:0,vy:0,lx:cx,ly:cy,mv:IVG?IVG.mv:0,r,t0:IVG?IVG.t0:performance.now(),sx:IVG?IVG.sx:cx,sy:IVG?IVG.sy:cy}}
-function ivGMove(){const g=IVG;if(!g)return;const ps=[...IVP.values()],r=g.r,cx=ps.reduce((a,p)=>a+p.x,0)/ps.length-r.left,cy=ps.reduce((a,p)=>a+p.y,0)/ps.length-r.top;
+  IVG={n:ps.length,ids:ps.map(p=>p.id).join(','),cx,cy,d,z:IV.z,dx:IV.x+cx/IV.s,dy:IV.y+cy/IV.s,t:performance.now(),vx:0,vy:0,lx:cx,ly:cy,mv:IVG?IVG.mv:0,r,t0:IVG?IVG.t0:performance.now(),sx:IVG?IVG.sx:cx,sy:IVG?IVG.sy:cy,ex:cx+r.left,ey:cy+r.top}}
+function ivGMove(ps){const g=IVG;if(!g)return;ps=ps||[...IVP.values()];const r=g.r,cx=ps.reduce((a,p)=>a+p.x,0)/ps.length-r.left,cy=ps.reduce((a,p)=>a+p.y,0)/ps.length-r.top;
   if(Math.hypot(cx-g.sx,cy-g.sy)>10)g.mv=1;
-  if(g.n>1&&ps.length>1){const d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);IV.z=Math.max(IZMIN,Math.min(IZMAX,g.z*d/Math.max(1,g.d)));IV.s=ivFit()*IV.z}
-  IV.x=g.dx-cx/IV.s;IV.y=g.dy-cy/IV.s;const t=performance.now(),dt=Math.max(1,t-g.t);g.vx=.8*((cx-g.lx)/dt)+.2*g.vx;g.vy=.8*((cy-g.ly)/dt)+.2*g.vy;g.lx=cx;g.ly=cy;g.t=t;ivClamp();ivCam()}
+  if(g.n>1&&ps.length>1&&g.d>20){const d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);IV.z=Math.max(IZMIN,Math.min(IZMAX,g.z*d/g.d));IV.s=ivFit()*IV.z}
+  IV.x=g.dx-cx/IV.s;IV.y=g.dy-cy/IV.s;const t=performance.now(),dt=Math.max(1,t-g.t);g.vx=.8*((cx-g.lx)/dt)+.2*g.vx;g.vy=.8*((cy-g.ly)/dt)+.2*g.vy;g.lx=cx;g.ly=cy;g.ex=cx+r.left;g.ey=cy+r.top;g.t=t;ivClamp();ivCam()}
+/* v76: dedos pelos eventos de toque (lista completa e confiável a cada evento); um dedo "preso" não deixa mais a pinça enlouquecer */
+function ivTouch(e){if(e.cancelable)e.preventDefault();const ts=[...e.targetTouches].filter(t=>t.touchType!=='stylus').map(t=>({x:t.clientX,y:t.clientY,id:t.identifier}));
+  if(IKD&&IKD.zb)return;
+  if(IKD&&!IKD.touch&&ts.length)return;
+  const draw=IK.f&&INKDEV&&!IK.zw;
+  if(draw&&ts.length<=1&&(!IVG||IVG.n<2)){if(!ts.length&&IVG)ivGEnd(e);return}
+  if(IKD&&IKD.touch){IKD=null;const o=document.getElementById('ivo');o.getContext('2d').setTransform(1,0,0,1,0,0);o.getContext('2d').clearRect(0,0,o.width,o.height)}
+  if(!ts.length){ivGEnd(e);return}
+  cancelAnimationFrame(IVI);IVP.clear();
+  if(!IVG||IVG.ids!==ts.map(p=>p.id).join(','))ivGStart(ts);else ivGMove(ts)}
+function ivGEnd(e){const g=IVG;IVG=null;if(!g)return;
+  if(g.n===1&&!g.mv&&performance.now()-g.t0<350&&IK.zw&&IK.zr&&INKDEV){const q=ivHit(g.ex,g.ey,g.r);if(q){IK.zr={i:q.i,x:q.x-IZ.W*.1,y:Math.round(q.y/ILS)*ILS-IZ.RH*.72};izClamp();izPaint();ivReq()}}
+  else if(e.type!=='touchcancel'&&e.type!=='pointercancel'&&g.n===1&&Math.hypot(g.vx,g.vy)>.25)ivInertia(g.vx,g.vy);
+  ivSave();if(IVF.blur||(IVF.dc&&IVF.dc.s!==IV.s))ivReq()}
 function ivInertia(vx,vy){cancelAnimationFrame(IVI);let t=performance.now();const step=()=>{const n=performance.now(),dt=n-t;t=n;IV.x-=vx*dt/IV.s;IV.y-=vy*dt/IV.s;ivClamp();ivNow();const f=Math.pow(.995,dt);vx*=f;vy*=f;if(Math.hypot(vx,vy)>.02)IVI=requestAnimationFrame(step)};IVI=requestAnimationFrame(step)}
-function ivDown(e){const c=e.currentTarget,r=c.getBoundingClientRect();
-  if(e.pointerType==='touch'&&IKD&&!IKD.touch)return;
+function ivDown(e){const c=e.currentTarget,r=c.getBoundingClientRect(),tch=e.pointerType==='touch';
+  if(tch&&IKD&&!IKD.touch)return;
   const q=ivHit(e.clientX,e.clientY,r);
-  if(INKDEV&&IK.zw&&IK.zr&&q&&q.i===IK.zr.i&&!IKD){const z=IK.zr,hd=Math.hypot(q.x-(z.x+IZ.W),q.y-(z.y+IZ.RH))*IV.s<26,inb=q.x>=z.x&&q.x<=z.x+IZ.W&&q.y>=z.y&&q.y<=z.y+IZ.RH;
-    if(hd||inb){e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}IKD={id:e.pointerId,zb:hd?'s':'m',cx:e.clientX,cy:e.clientY,x:z.x,y:z.y,w:IZ.W};return}}
-  const gesture=e.pointerType==='touch'?!(IK.f&&INKDEV&&!IK.zw&&!IVP.size):!INKDEV||IK.zw;
-  if(gesture){e.preventDefault();cancelAnimationFrame(IVI);if(IKD&&IKD.touch){IKD=null;const o=document.getElementById('ivo');o.getContext('2d').clearRect(0,0,o.width,o.height)}try{c.setPointerCapture(e.pointerId)}catch(_){}IVP.set(e.pointerId,{x:e.clientX,y:e.clientY,tp:e.pointerType});ivGStart();return}
-  if(IKD||e.button>0)return;e.preventDefault();if(IVP.size){IVP.clear();IVG=null}cancelAnimationFrame(IVI);if(!q)return;try{c.setPointerCapture(e.pointerId)}catch(_){}
+  if(INKDEV&&IK.zw&&IK.zr&&q&&q.i===IK.zr.i&&!IKD&&(!tch||!IVG)){const z=IK.zr,hd=Math.hypot(q.x-(z.x+IZ.W),q.y-(z.y+IZ.RH))*IV.s<26,inb=q.x>=z.x&&q.x<=z.x+IZ.W&&q.y>=z.y&&q.y<=z.y+IZ.RH;
+    if(hd||inb){e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}IKD={id:e.pointerId,zb:hd?'s':'m',cx:e.clientX,cy:e.clientY,x:z.x,y:z.y,w:IZ.W,touch:tch};return}}
+  if(tch){if(!(IK.f&&INKDEV&&!IK.zw)||(IVG&&IVG.n>1)||IKD)return}
+  else if(!INKDEV||IK.zw){e.preventDefault();cancelAnimationFrame(IVI);try{c.setPointerCapture(e.pointerId)}catch(_){}IVP.set(e.pointerId,{x:e.clientX,y:e.clientY,id:e.pointerId});ivGStart();return}
+  if(IKD||e.button>0)return;e.preventDefault();cancelAnimationFrame(IVI);if(!q)return;try{c.setPointerCapture(e.pointerId)}catch(_){}
   if(IK.pop){IK.pop='';inkTbRef()}
   const mp=ivMap(q.i,r),p=mp(e);
   if(IK.t==='l'){inkLassoDown(q.i,p,e,mp);return}
-  if(IK.t==='e'){IKD={i:q.i,id:e.pointerId,e:1,del:[],lp:p,mp,touch:e.pointerType==='touch',ov:document.getElementById('ivo')};inkErase(IKD,p);if(IK.em==='p')inkEcur(IKD,p);return}
-  IKD={i:q.i,id:e.pointerId,ov:document.getElementById('ivo'),pr:[],mp,touch:e.pointerType==='touch',k:{t:IK.t,c:IK.t==='h'?IK.hc:IK.c,s:IK.t==='h'?IK.hs:IK.s,y:IK.y,w:IK.t==='h'?0:inkWNow(),pts:[p]}};inkLive()}
-function ivMoveH(e){if(IVP.has(e.pointerId)){e.preventDefault();IVP.set(e.pointerId,{x:e.clientX,y:e.clientY,tp:e.pointerType});ivGMove();return}
+  if(IK.t==='e'){IKD={i:q.i,id:e.pointerId,e:1,del:[],lp:p,mp,touch:tch,ov:document.getElementById('ivo')};inkErase(IKD,p);if(IK.em==='p')inkEcur(IKD,p);return}
+  IKD={i:q.i,id:e.pointerId,ov:document.getElementById('ivo'),pr:[],mp,touch:tch,k:{t:IK.t,c:IK.t==='h'?IK.hc:IK.c,s:IK.t==='h'?IK.hs:IK.s,y:IK.y,w:IK.t==='h'?0:inkWNow(),pts:[p]}};inkLive()}
+function ivMoveH(e){if(IVP.has(e.pointerId)){e.preventDefault();IVP.set(e.pointerId,{x:e.clientX,y:e.clientY,id:e.pointerId});ivGMove();return}
   const d=IKD;if(d&&d.zb&&e.pointerId===d.id){e.preventDefault();const z=IK.zr,ob=izBoxB(),dx=(e.clientX-d.cx)/IV.s,dy=(e.clientY-d.cy)/IV.s;ivDirty(z.i,ob);if(d.zb==='s'){IZ.W=Math.max(110,Math.min(700,d.w+dx));izGeo()}else{z.x=d.x+dx;z.y=d.y+dy}d.mv=1;izClamp();izPaint();ivDirty(z.i,izBoxB());return}
   inkMove(e)}
-function ivUpH(e){if(IVP.has(e.pointerId)){const g=IVG,one=IVP.size===1;IVP.delete(e.pointerId);
-    if(one&&g){if(!g.mv&&performance.now()-g.t0<350&&IK.zw&&IK.zr&&INKDEV){const q=ivHit(e.clientX,e.clientY,g.r);if(q){const ch=q.i!==IK.zr.i;IK.zr={i:q.i,x:q.x-IZ.W*.1,y:Math.round(q.y/ILS)*ILS-IZ.RH*.72};izClamp();izPaint();ivReq()}}
-      else if(e.type!=='pointercancel'&&g.n===1&&Math.hypot(g.vx,g.vy)>.25)ivInertia(g.vx,g.vy);IVG=null;ivSave();if(IVF.blur||(IVF.dc&&IVF.dc.s!==IV.s))ivReq()}else{IVG=null;ivGStart()}return}
+function ivUpH(e){if(IVP.has(e.pointerId)){IVP.delete(e.pointerId);if(!IVP.size)ivGEnd(e);else{IVG=null;ivGStart()}return}
   const d=IKD;if(d&&d.zb&&e.pointerId===d.id){IKD=null;if(d.zb==='s')izSave();return}
   inkUp(e)}
 function ivWheel(e){e.preventDefault();const r=e.currentTarget.getBoundingClientRect();if(e.ctrlKey||e.metaKey){ivZoomAt(IV.z*Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);ivSave()}else{IV.x+=e.deltaX/IV.s;IV.y+=e.deltaY/IV.s;ivClamp();ivCam()}}
@@ -1111,7 +1123,7 @@ function inkBBox(k){if(k._pp!==k.pts||!k._bb)inkGeo(k);return k._bb}
 function inkStroke(g,k,sc,live){if(!k.pts||!k.pts.length)return;const P=live?inkGeo(k,1):(k._pp===k.pts&&k._ph?k._ph:inkGeo(k));g.save();if(sc!==1)g.scale(sc,sc);
   if(k.t==='h'){g.globalAlpha=.35;g.lineCap='round';g.lineJoin='round';g.strokeStyle=typeof k.c==='string'?k.c:HLS[k.c]||HLS[0];g.lineWidth=IHW[k.s];g.stroke(P)}else{g.fillStyle=inkCol(k.c);g.fill(P,'nonzero')}g.restore()}
 function inkBind(){if(!IK.pages)return;const c=document.getElementById('ivc');if(!c)return;
-  if(!c._b){c._b=1;c.addEventListener('pointerdown',ivDown);c.addEventListener('pointermove',ivMoveH);c.addEventListener('pointerup',ivUpH);c.addEventListener('pointercancel',ivUpH);c.addEventListener('wheel',ivWheel,{passive:false});c.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});c.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});c.addEventListener('contextmenu',e=>e.preventDefault())}
+  if(!c._b){c._b=1;c.addEventListener('pointerdown',ivDown);c.addEventListener('pointermove',ivMoveH);c.addEventListener('pointerup',ivUpH);c.addEventListener('pointercancel',ivUpH);c.addEventListener('wheel',ivWheel,{passive:false});['touchstart','touchmove','touchend','touchcancel'].forEach(t=>c.addEventListener(t,ivTouch,{passive:false}));c.addEventListener('contextmenu',e=>e.preventDefault())}
   ivLayout();const zc=document.getElementById('izc');
   if(zc&&INKDEV){if(!IK.zr||IK.zr.i>=IK.pages.length)izInit(ivCur());izBind();if(!zc._b){zc._b=1;zc.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});zc.addEventListener('pointerdown',izDown);zc.addEventListener('pointermove',inkMove);zc.addEventListener('pointerup',inkUp);zc.addEventListener('pointercancel',inkUp)}izPaint();ivReq();ivShow()}}
 function inkMove(e){const d=IKD;if(!d||e.pointerId!==d.id)return;e.preventDefault();let evs=[];try{evs=e.getCoalescedEvents?e.getCoalescedEvents():[]}catch(_){}if(!evs.length)evs=[e];
