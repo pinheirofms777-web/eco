@@ -453,7 +453,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v79',ROLL=4;
+const VER='v80',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -880,7 +880,7 @@ function inkHas(id){const v=inkGet(id);return!!(v&&v.pg.some(p=>p&&p.length))}
 function inkDec(s){let m=/^([PH]);([^;]*);(\d);([a-z]?):(.*)$/.exec(s||''),k,q=10,pm=99;
   if(m)k={t:m[1].toLowerCase(),c:/^#[0-9a-f]{6}$/i.test(m[2])?m[2]:+m[2]||0,s:+m[3],y:m[4]||'f',r:m[5]};
   else{m=/^([ph])(\d)(\d):(.*)$/.exec(s||'');if(!m)return null;k={t:m[1],c:+m[2],s:+m[3],y:'f',r:m[4]};q=1;pm=9}
-  const pts=[];let x=0,y=0;k.r.split(' ').forEach(z=>{const a=z.split(',');if(a.length<3){if(/^W\d+$/.test(z))k.w=+z.slice(1)/100;else if(/^N[0-3]$/.test(z))k.n=+z.slice(1);return}if(pts.length){x+=+a[0];y+=+a[1]}else{x=+a[0];y=+a[1]}pts.push([x/q,y/q,Math.max(0,Math.min(1,+a[2]/pm))])});delete k.r;k.pts=pts;return pts.length?k:null}
+  const pts=[];let x=0,y=0;k.r.split(' ').forEach(z=>{const a=z.split(',');if(a.length<3){if(/^W\d+$/.test(z))k.w=+z.slice(1)/100;else if(/^N[0-7]$/.test(z))k.n=+z.slice(1);return}if(pts.length){x+=+a[0];y+=+a[1]}else{x=+a[0];y=+a[1]}pts.push([x/q,y/q,Math.max(0,Math.min(1,+a[2]/pm))])});delete k.r;k.pts=pts;return pts.length?k:null}
 function inkEnc(k){let px=0,py=0;return k.t.toUpperCase()+';'+k.c+';'+k.s+';'+(k.t==='p'?k.y||'f':'')+':'+(k.w?'W'+Math.round(k.w*100)+' ':'')+(k.n?'N'+k.n+' ':'')+k.pts.map((p,i)=>{const x=Math.round(p[0]*10),y=Math.round(p[1]*10),o=i?(x-px)+','+(y-py):x+','+y;px=x;py=y;return o+','+Math.round(p[2]*99)}).join(' ')}
 function inkOpen(id){if(IK.id===id&&IK.pages)return;ISEL=null;IK.zr=null;IK.id=id;IK.undo=[];IK.redo=[];IK.pop='';const v=inkGet(id);IK.bg=v&&IBG[v.bg]?v.bg:'l';IK.pc=v&&IPAP.includes(v.pc)?v.pc:'';IK.pages=v?v.pg.map(p=>(p||[]).map(inkDec).filter(Boolean)):[];if(!IK.pages.length)IK.pages=[[]]}
 function inkSave(){if(!IK.id||!IK.pages)return;INK[IK.id]={v:{pg:IK.pages.map(p=>p.map(inkEnc)),bg:IK.bg,pc:IK.pc},ts:Date.now()};mark('ink')}
@@ -912,9 +912,9 @@ function inkRdp(P,eps){const N=P.length;if(N<3)return P.map(q=>q.slice());const 
 function inkDense(P,st){const o=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/st);for(let j=1;j<n;j++){const t=j/n;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t])}o.push(b)}return o}
 function inkEraseP(d,p){const pg=IK.pages[d.i],R=IER[IK.es]||9;if(!d.pg0)d.pg0=pg.slice();let hit=0;
   for(let j=pg.length-1;j>=0;j--){const k=pg[j],hw=k.t==='h'?IHW[k.s]/2:inkW(k,.6)/2,b=inkBBox(k),m=R+hw;if(p[0]<b[0]-m||p[0]>b[2]+m||p[1]<b[1]-m||p[1]>b[3]+m)continue;
-    const q=inkDense(inkSmooth(k.pts),.8),rr=Math.pow(R+hw*.6,2),N=q.length;let any=0;const keep=q.map(t=>{const o=(t[0]-p[0])*(t[0]-p[0])+(t[1]-p[1])*(t[1]-p[1])>=rr;if(!o)any=1;return o});if(!any)continue;
+    const q=inkDense(inkPre(k)?k.pts:inkSmooth(k.pts),.8),rr=Math.pow(R+hw*.6,2),N=q.length;let any=0;const keep=q.map(t=>{const o=(t[0]-p[0])*(t[0]-p[0])+(t[1]-p[1])*(t[1]-p[1])>=rr;if(!o)any=1;return o});if(!any)continue;
     const parts=[];let st=-1;for(let a=0;a<=N;a++){if(a<N&&keep[a]){if(st<0)st=a}else if(st>=0){if(a-st>=2)parts.push([st,a-1]);st=-1}}
-    const nf=k.n||0,np=parts.map(([a,z])=>{const o={t:k.t,c:k.c,s:k.s,y:k.y,pts:inkRdp(q.slice(a,z+1),.12)},f=(a===0?nf&1:1)|(z===N-1?nf&2:2);if(k.w)o.w=k.w;if(f)o.n=f;return o});
+    const nf=k.n||0,np=parts.map(([a,z])=>{const o={t:k.t,c:k.c,s:k.s,y:k.y,pts:inkRdp(q.slice(a,z+1),.05)},f=((a===0?nf&1:1)|(z===N-1?nf&2:2))|4;if(k.w)o.w=k.w;if(f)o.n=f;return o});
     pg.splice(j,1,...np);ivDirty(d.i,b);hit=1}
   if(hit){d.cut=1;if(IK.zw)izPaint()}}
 function inkEcur(d,p){const o=d.ov;if(!o)return;const g=o.getContext('2d'),D=ivD();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,o.width,o.height);if(!p)return;let s,ox,oy;if(d.z){s=IZ.Z;ox=-IK.zr.x*s;oy=-IK.zr.y*s}else{s=IV.s;ox=-IV.x*s;oy=(ivTop(d.i)-IV.y)*s}
@@ -1107,7 +1107,9 @@ function inkDen(p){const N=p.length;if(N<4)return p;const S=new Float64Array(N);
 function inkSmooth(p){p=inkDen(p);if(p.length<3)return p;const o=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c,L=Math.hypot(c[0]-b[0],c[1]-b[1]),n=Math.min(24,Math.floor(L/.45));
   for(let j=1;j<=n;j++){const t=j/(n+1),t2=t*t,t3=t2*t,f=(q,r,s,u)=>.5*(2*r+(-q+s)*t+(2*q-5*r+4*s-u)*t2+(-q+3*r-3*s+u)*t3);o.push([f(a[0],b[0],c[0],d[0]),f(a[1],b[1],c[1],d[1]),b[2]+(c[2]-b[2])*t])}o.push(c)}return o}
 function inkW(k,p){const w=k.w||(IPY[k.y]||IPY.f).w[k.s]||2.5;return k.y==='b'?w*(.88+.12*p):k.y==='r'?w*(.18+1.7*Math.pow(p,1.25)):w*(.62+.55*p)}
-function inkGeo(k,live){const p=inkSmooth(k.pts),P=new Path2D(),N=p.length;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const bb=(x,y,m)=>{if(x-m<x0)x0=x-m;if(y-m<y0)y0=y-m;if(x+m>x1)x1=x+m;if(y+m>y1)y1=y+m};
+/* v80: pedaços cortados pela borracha já guardam a curva suavizada; suavizar de novo (Catmull-Rom com pontos de espaçamento desigual) criava pontas que saíam do traço */
+function inkPre(k){return!!(k.n&&!k.lv)}
+function inkGeo(k,live){const p=inkPre(k)?k.pts:inkSmooth(k.pts),P=new Path2D(),N=p.length;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const bb=(x,y,m)=>{if(x-m<x0)x0=x-m;if(y-m<y0)y0=y-m;if(x+m>x1)x1=x+m;if(y+m>y1)y1=y+m};
   if(k.t==='h'){const m=IHW[k.s]/2;P.moveTo(p[0][0],p[0][1]);if(N===1)P.lineTo(p[0][0]+.1,p[0][1]);p.forEach(q=>{P.lineTo(q[0],q[1]);bb(q[0],q[1],m)})}
   else{const r=new Float64Array(N),nf=k.n||0;let pe=p[0][2];for(let i=0;i<N;i++){pe=i?pe*.75+p[i][2]*.25:p[i][2];r[i]=Math.max(.28,inkW(k,pe)/2)}
     if(k.y!=='b'&&N>6){const n=Math.min(10,Math.floor(N/4));for(let i=0;i<n;i++){const f=.4+.6*Math.sin(i/n*Math.PI/2);if(!(nf&1))r[i]*=f;if(!(nf&2))r[N-1-i]*=Math.max(f,.55)}}
@@ -1147,9 +1149,9 @@ function inkLive(){const d=IKD;if(!d||d.e||d.l||d.zb)return;d.raf=0;if(!d.ov)ret
   let s,ox,oy;if(d.z){s=IZ.Z;ox=-IK.zr.x*s;oy=-IK.zr.y*s}else{s=IV.s;ox=-IV.x*s;oy=(ivTop(d.i)-IV.y)*s}
   /* v72: a parte já estável do traço vai para uma camada guardada; a cada quadro só a ponta é recalculada */
   if(K.t!=='h'&&n-(d.dn||0)>28){if(!d.bc){d.bc=document.createElement('canvas');d.bc.width=o.width;d.bc.height=o.height;d.dn=0}const a=Math.max(0,d.dn-3),b=n-10,q=d.bc.getContext('2d');
-    q.setTransform(D*s,0,0,D*s,D*ox,D*oy);inkStroke(q,{t:K.t,c:K.c,s:K.s,y:K.y,w:K.w,n:(d.dn?1:0)|2,pts:K.pts.slice(a,b+1)},1,1);d.dn=b}
+    q.setTransform(D*s,0,0,D*s,D*ox,D*oy);inkStroke(q,{t:K.t,c:K.c,s:K.s,y:K.y,w:K.w,lv:1,n:(d.dn?1:0)|2,pts:K.pts.slice(a,b+1)},1,1);d.dn=b}
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,o.width,o.height);if(d.bc)g.drawImage(d.bc,0,0);g.setTransform(D*s,0,0,D*s,D*ox,D*oy);
-  const tail=d.bc?K.pts.slice(Math.max(0,d.dn-3)):K.pts;inkStroke(g,{t:K.t,c:K.c,s:K.s,y:K.y,w:K.w,n:d.bc?1:0,pts:d.pr.length?tail.concat(d.pr):tail},1,1)}
+  const tail=d.bc?K.pts.slice(Math.max(0,d.dn-3)):K.pts;inkStroke(g,{t:K.t,c:K.c,s:K.s,y:K.y,w:K.w,lv:1,n:d.bc?1:0,pts:d.pr.length?tail.concat(d.pr):tail},1,1)}
 function inkUp(e){const d=IKD;if(!d||e.pointerId!==d.id)return;IKD=null;if(d.raf)cancelAnimationFrame(d.raf);if(d.l){inkLassoUp(d);return}
   if(!d.e&&d.f&&d.raw){const l=d.k.pts[d.k.pts.length-1],a=d.raw;if(Math.hypot(a[0]-l[0],a[1]-l[1])>.3)d.k.pts.push([a[0],a[1],l[2]])}
   if(d.e){inkEcur(d,null);if(d.cut){IK.undo.push({i:d.i,pgs:[d.pg0,IK.pages[d.i].slice()]});IK.redo=[];inkSave();inkTbRef()}else if(d.del.length){IK.undo.push({i:d.i,del:d.del});IK.redo=[];inkSave();inkTbRef()}ivNow();return}
