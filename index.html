@@ -247,6 +247,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .ivp .isb{position:absolute}
 .sheet.inkm>.ivp~*:not(.izw){display:none!important}
 .itb .ipw{width:280px}.itb .ipw .iwpv{width:100%;height:40px;display:block;margin:2px 0}.itb .ipw .iwv{flex:1.4;text-align:center;font-size:15px;font-weight:600;color:var(--txt);align-self:center}.itb .ipw input[type=range]{width:100%;margin:8px 0 4px;accent-color:#5B8CFF;height:28px}.itb .ipw .ipt:last-child{font-size:11px;line-height:1.35}
+.ivp .izw{position:absolute;left:0;right:0;bottom:0;z-index:4;margin:0;border:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -10px 28px rgba(0,0,0,.35);background:var(--panel);padding:0 10px 10px}.ivp.zw .ivadd,.ivp.zw .ivst{display:none}
 .inkm .izg{height:32px;margin:-2px 0 2px;cursor:ns-resize}.izg span{width:72px;height:26px;border-radius:13px;background:var(--sel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--m2)}.izg.on span{background:#5B8CFF;border-color:#5B8CFF;color:#fff}
 .itb{z-index:10}.itb .ipop{z-index:11}
 .ipn{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--mut);pointer-events:none}
@@ -452,7 +453,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v76',ROLL=4;
+const VER='v77',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -923,7 +924,7 @@ const IZMH=90,IZ={W:330,H:210,Z:2,RH:100,LM:60};try{const w=+localStorage.getIte
 function izSave(){try{localStorage.setItem('eco.izw',Math.round(IZ.W));localStorage.setItem('eco.izh',Math.round(IZ.H))}catch(e){}}
 function izDrag(el,f,end){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId)}catch(_){}const st=f(e,null);const mv=ev=>{ev.preventDefault();f(ev,st)},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);if(end)end()};el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
 function izBind(){const zc=document.getElementById('izc');if(zc&&!zc._pz){zc._pz=1;let Q=null;const dd=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);zc.addEventListener('touchstart',e=>{if(e.touches.length===2&&e.touches[0].touchType!=='stylus'&&e.touches[1].touchType!=='stylus')Q={d:dd(e.touches),w:IZ.W}},{passive:false});zc.addEventListener('touchmove',e=>{if(!Q||e.touches.length<2)return;e.preventDefault();IZ.W=Math.max(110,Math.min(700,Q.w*Q.d/dd(e.touches)));izGeo();izClamp();izPaint();ivReq()},{passive:false});zc.addEventListener('touchend',e=>{if(Q&&e.touches.length<2){Q=null;izSave()}})}
-  const gb=document.querySelector('.izg');if(gb&&!gb._b){gb._b=1;izDrag(gb,(e,st)=>{if(!st){gb.classList.add('on');const v=document.getElementById('ivp'),zw=document.getElementById('izw'),sh=zw&&zw.closest('.sheet');let mx=IZ.H;if(v&&sh){const sb=Math.min(innerHeight,sh.getBoundingClientRect().bottom)-(parseFloat(getComputedStyle(sh).paddingBottom)||0);mx=sb-v.getBoundingClientRect().top-240-8-(zw.offsetHeight-IZ.H)}return{y:e.clientY,h:IZ.H,mx:Math.max(IZMH,mx)}}IZ.H=Math.round(Math.max(IZMH,Math.min(st.mx,st.h-(e.clientY-st.y))));izGeo();izClamp();izPaint();if(!IZ.lr)IZ.lr=requestAnimationFrame(()=>{IZ.lr=0;ivLayout()})},()=>{gb.classList.remove('on');izSave();ivLayout();ivShow()})}}
+  const gb=document.querySelector('.izg');if(gb&&!gb._b){gb._b=1;izDrag(gb,(e,st)=>{if(!st){gb.classList.add('on');const v=document.getElementById('ivp'),zw=document.getElementById('izw'),sh=zw&&zw.closest('.sheet');let mx=IZ.H;if(v&&sh){const sb=Math.min(innerHeight,sh.getBoundingClientRect().bottom)-(parseFloat(getComputedStyle(sh).paddingBottom)||0);mx=IV.h-140-(zw.offsetHeight-IZ.H)}return{y:e.clientY,h:IZ.H,mx:Math.max(IZMH,mx)}}IZ.H=Math.round(Math.max(IZMH,Math.min(st.mx,st.h-(e.clientY-st.y))));izGeo();izClamp();izPaint();const zw=document.getElementById('izw');IV.ph=zw?zw.offsetHeight:0;if(!IZ.lr)IZ.lr=requestAnimationFrame(()=>{IZ.lr=0;ivClamp();ivShow();ivReq()})},()=>{gb.classList.remove('on');izSave();ivClamp();ivShow();ivReq()})}}
 function izGeo(){const c=document.getElementById('izc');if(c&&c.clientWidth){IZ.Z=c.clientWidth/IZ.W;IZ.RH=IZ.H/IZ.Z}return c}
 function izInit(i){izGeo();const ri=i!=null?i:0;IK.zr={i:ri,x:IZ.LM,y:Math.max(0,3*ILS-IZ.RH*.72)}}
 function izClamp(){const z=IK.zr;if(!z)return;if(z.x<0)z.x=0;if(z.x>IW-IZ.W)z.x=IW-IZ.W;if(z.y<0)z.y=0;if(z.y>IH-IZ.RH)z.y=IH-IZ.RH}
@@ -956,13 +957,13 @@ const IVP=new Map();let IVG=null,IVI=0,IVR=0;
 function ivFit(){return Math.max(.05,(IV.w-24)/IW)}
 function ivTop(i){return i*(IH+IGAP)}
 function ivDocH(){return IK.pages.length*(IH+IGAP)-IGAP}
-function ivClamp(){const s=IV.s,vw=IV.w/s,vh=IV.h/s,m=12/s;if(vw>=IW+2*m)IV.x=-(vw-IW)/2;else IV.x=Math.max(-m,Math.min(IW+m-vw,IV.x));const H=ivDocH()+70/s;if(vh>=H+2*m)IV.y=-m;else IV.y=Math.max(-m,Math.min(H+m-vh,IV.y))}
+function ivClamp(){const s=IV.s,vw=IV.w/s,vh=IV.h/s,m=12/s;if(vw>=IW+2*m)IV.x=-(vw-IW)/2;else IV.x=Math.max(-m,Math.min(IW+m-vw,IV.x));const H=ivDocH()+(70+(IK.zw?IV.ph||0:0))/s;if(vh>=H+2*m)IV.y=-m;else IV.y=Math.max(-m,Math.min(H+m-vh,IV.y))}
 function ivSave(){try{localStorage.setItem('eco.inkpz',+IV.z.toFixed(3))}catch(e){}}
 function ivZoomAt(nz,fx,fy){nz=Math.max(IZMIN,Math.min(IZMAX,nz));if(fx==null){fx=IV.w/2;fy=IV.h/2}const dx=IV.x+fx/IV.s,dy=IV.y+fy/IV.s;IV.z=nz;IV.s=ivFit()*nz;IV.x=dx-fx/IV.s;IV.y=dy-fy/IV.s;ivClamp();ivCam();const l=document.getElementById('ipzl');if(l)l.textContent=Math.round(nz*100)+'%'}
 function inkZoom(nz){ivZoomAt(nz);ivSave()}
 function ivLayout(){const v=document.getElementById('ivp');if(!v||!IK.pages)return;const sh=v.closest('.sheet');if(sh&&sh.classList.contains('inkm'))sh.scrollTop=0;
   const z=document.getElementById('izw'),sr=sh?sh.getBoundingClientRect():{bottom:innerHeight},vr=v.getBoundingClientRect(),pb=sh?parseFloat(getComputedStyle(sh).paddingBottom)||0:0;
-  const h=Math.max(220,Math.round(Math.min(innerHeight,sr.bottom)-vr.top-pb-(z?z.offsetHeight+8:0)));v.style.height=h+'px';IV.w=v.clientWidth;IV.h=h;
+  const h=Math.max(220,Math.round(Math.min(innerHeight,sr.bottom)-vr.top-pb));IV.ph=z?z.offsetHeight:0;v.style.height=h+'px';IV.w=v.clientWidth;IV.h=h;
   const fresh=IV.id!==IK.id;IV.s=ivFit()*IV.z;if(fresh){IV.id=IK.id;IV.x=0;IV.y=-12/IV.s}ivClamp();
   ['ivc','ivo'].forEach(id=>{const c=document.getElementById(id),D=Math.min(devicePixelRatio||1,3);if(c&&(c.width!==Math.round(IV.w*D)||c.height!==Math.round(h*D))){c.width=Math.round(IV.w*D);c.height=Math.round(h*D)}});IVF.full=1;ivNow()}
 function inkPaperCol(){return IK.pc||getComputedStyle(document.documentElement).getPropertyValue('--panel').trim()||'#181B21'}
@@ -1012,7 +1013,7 @@ function ivPaint(R,bare){const c=document.getElementById('ivc');if(!c||!IK.pages
 function izBoxB(){const z=IK.zr;if(!z)return null;const m=16/IV.s;return[z.x-m,z.y-m,z.x+IZ.W+m,z.y+IZ.RH+m]}
 function ivCur(){let cur=0,best=1e9;for(let i=0;i<IK.pages.length;i++){const T=(ivTop(i)-IV.y)*IV.s,m=Math.abs(T+IH*IV.s/2-IV.h/2);if(m<best){best=m;cur=i}}return cur}
 function ivShow(){const z=IK.zr;if(!z)return;const s=IV.s,T=(ivTop(z.i)+z.y-IV.y)*s,B=T+IZ.RH*s,Lx=(z.x-IV.x)*s,R=Lx+IZ.W*s;let ch=0;
-  if(T<8||B>IV.h-8){IV.y=ivTop(z.i)+z.y-IV.h*.3/s;ch=1}if(Lx<8||R>IV.w-8){IV.x=z.x+IZ.W/2-IV.w/2/s;ch=1}if(ch){ivClamp();ivCam()}}
+  const VH=IV.h-(IV.ph||0);if(T<8||B>VH-8){IV.y=ivTop(z.i)+z.y-(B-T>VH*.7?8:VH*.3)/s;ch=1}if(Lx<8||R>IV.w-8){IV.x=z.x+IZ.W/2-IV.w/2/s;ch=1}if(ch){ivClamp();ivCam()}}
 function ivHit(cx,cy,r){const x=IV.x+(cx-r.left)/IV.s,y=IV.y+(cy-r.top)/IV.s,i=Math.floor(y/(IH+IGAP)),py=y-ivTop(i);if(i<0||i>=IK.pages.length||x<0||x>IW||py<0||py>IH)return null;return{i,x,y:py}}
 function inkPr(e){return Math.max(0,Math.min(1,e.pointerType==='pen'&&e.pressure>0?Math.pow(e.pressure,.8):.5))}
 function ivMap(i,r){return ev=>[IV.x+(ev.clientX-r.left)/IV.s,IV.y+(ev.clientY-r.top)/IV.s-ivTop(i),inkPr(ev)]}
@@ -1096,8 +1097,8 @@ function inkPick(){const sv=document.getElementById('isv'),hu=document.getElemen
 function inkHint(){return IK.zw?'Escreva no painel; toque na página para levar a caixa azul.':IK.f?'Dedo ligado: um dedo escreve; dois dedos rolam e dão zoom.':'Pencil escreve · um dedo rola · dois dedos dão zoom'}
 function inkHtml(f){inkOpen(f.id);const ed=INKDEV;
   return(ed?'<div class="itb" id="itb">'+inkTb()+'</div>':'<div class="note">Para escrever à mão, abra esta nota no iPad. Um dedo rola, dois dedos dão zoom.</div>')+
-  '<div class="ivp" id="ivp"><canvas id="ivc"></canvas><canvas id="ivo"></canvas><div class="ivpg" id="ivpg"></div>'+(ed?'<button class="ivadd" data-ik="add"'+(IK.pages.length>=IMAXP?' disabled':'')+'>'+(IK.pages.length>=IMAXP?'Limite de '+IMAXP+' páginas':'+ Página')+'</button><div class="ivst" id="nst">'+inkHint()+'</div>':'')+'</div>'+
-  (ed&&IK.zw?'<div class="izw" id="izw"><div class="izg" aria-label="Arraste para aumentar ou diminuir a área de escrita"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4"/><path d="M8 15l4 4 4-4"/></svg></span></div><div class="izb"><button data-ik="zl" aria-label="Voltar trecho">◀</button><button data-ik="zr" aria-label="Avançar trecho">▶</button><button data-ik="zu" aria-label="Linha de cima">▲</button><button data-ik="zd" aria-label="Linha de baixo">▼</button><button data-ik="zn">↵ Nova linha</button><span class="gr"></span><button data-ik="zm" aria-label="Menos ampliação">−</button><button data-ik="zp" aria-label="Mais ampliação">+</button><button data-ik="z">Fechar</button></div><div class="izc"><canvas id="izc" style="height:'+IZ.H+'px"></canvas><canvas id="izo" style="height:'+IZ.H+'px"></canvas></div></div>':'')}
+  '<div class="ivp'+(ed&&IK.zw?' zw':'')+'" id="ivp"><canvas id="ivc"></canvas><canvas id="ivo"></canvas><div class="ivpg" id="ivpg"></div>'+(ed?'<button class="ivadd" data-ik="add"'+(IK.pages.length>=IMAXP?' disabled':'')+'>'+(IK.pages.length>=IMAXP?'Limite de '+IMAXP+' páginas':'+ Página')+'</button><div class="ivst" id="nst">'+inkHint()+'</div>':'')+
+  (ed&&IK.zw?'<div class="izw" id="izw"><div class="izg" aria-label="Arraste para aumentar ou diminuir a área de escrita"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4"/><path d="M8 15l4 4 4-4"/></svg></span></div><div class="izb"><button data-ik="zl" aria-label="Voltar trecho">◀</button><button data-ik="zr" aria-label="Avançar trecho">▶</button><button data-ik="zu" aria-label="Linha de cima">▲</button><button data-ik="zd" aria-label="Linha de baixo">▼</button><button data-ik="zn">↵ Nova linha</button><span class="gr"></span><button data-ik="zm" aria-label="Menos ampliação">−</button><button data-ik="zp" aria-label="Mais ampliação">+</button><button data-ik="z">Fechar</button></div><div class="izc"><canvas id="izc" style="height:'+IZ.H+'px"></canvas><canvas id="izo" style="height:'+IZ.H+'px"></canvas></div></div>':'')+'</div>'}
 /* traço: pontos suavizados (Catmull-Rom) e contorno preenchido de largura variável, montado uma vez em unidades da página (Path2D) e reaproveitado em qualquer zoom */
 function inkSmooth(p){if(p.length<3)return p;const o=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c,L=Math.hypot(c[0]-b[0],c[1]-b[1]),n=Math.min(14,Math.floor(L/.7));
   for(let j=1;j<=n;j++){const t=j/(n+1),t2=t*t,t3=t2*t,f=(q,r,s,u)=>.5*(2*r+(-q+s)*t+(2*q-5*r+4*s-u)*t2+(-q+3*r-3*s+u)*t3);o.push([f(a[0],b[0],c[0],d[0]),f(a[1],b[1],c[1],d[1]),b[2]+(c[2]-b[2])*t])}o.push(c)}return o}
