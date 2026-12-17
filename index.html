@@ -440,7 +440,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v68',ROLL=4;
+const VER='v69',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -914,8 +914,8 @@ function izDown(e){if(!inkOk(e)||IKD||e.button>0)return;if(e.pointerType==='touc
   if(IK.t==='l'){IK.t='p';inkTbRef()}
   IKD={cv:c,r,i:z.i,id:e.pointerId,ov:document.getElementById('izo'),pr:[],z:1,mp,k:{t:IK.t,c:IK.t==='h'?IK.hc:IK.c,s:IK.t==='h'?IK.hs:IK.s,y:IK.y,pts:[p]}};inkLive()}
 let IZT=null;
-function izTapDown(e){if(!IK.zw||e.pointerType!=='touch'||IK.f)return;IZT={x:e.clientX,y:e.clientY,t:Date.now(),cv:e.currentTarget}}
-function izTapUp(e){const t=IZT;IZT=null;if(!t||e.pointerType!=='touch'||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||Date.now()-t.t>400)return;const r=t.cv.getBoundingClientRect(),sc=IW/r.width,x=(e.clientX-r.left)*sc,y=(e.clientY-r.top)*sc,i=+t.cv.dataset.p,ch=IK.zr.i!==i;
+function izTapDown(e){if(!IK.zw||e.button>0)return;IZT={x:e.clientX,y:e.clientY,t:Date.now(),cv:e.currentTarget}}
+function izTapUp(e){const t=IZT;IZT=null;if(!t||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||Date.now()-t.t>400)return;const r=t.cv.getBoundingClientRect(),sc=IW/r.width,x=(e.clientX-r.left)*sc,y=(e.clientY-r.top)*sc,i=+t.cv.dataset.p,ch=IK.zr.i!==i;
   IK.zr={i,x:x-IZ.W*.1,y:Math.round(y/ILS)*ILS-IZ.RH*.72};izClamp();if(ch)render();else izPaint()}
 /* laço (v64) */
 let ISEL=null;
@@ -969,7 +969,7 @@ function inkPick(){const sv=document.getElementById('isv'),hu=document.getElemen
 function inkHtml(f){inkOpen(f.id);const ed=INKDEV;
   return(ed?'<div class="itb" id="itb">'+inkTb()+'</div>':'<div class="note">Para escrever à mão, abra esta nota no iPad.</div>')+
   '<div class="ipw" id="ipw"><div class="ipz" style="width:'+(IK.pz*100).toFixed(1)+'%">'+IK.pages.map((p,i)=>'<div class="ipg"><canvas data-p="'+i+'"></canvas><canvas class="ov"></canvas>'+(ed&&IK.zw&&IK.zr&&IK.zr.i===i?'<div class="izr"><i class="izh"></i></div>':'')+'<span class="ipn">'+(i+1)+'</span></div>').join('')+'</div></div>'+
-  (ed?(IK.pages.length<IMAXP?'<button class="btn s" data-ik="add">+ Página</button>':'<div class="note">Limite de '+IMAXP+' páginas por nota.</div>'):'')+(ed&&IK.zw?'<div class="izw" id="izw"><div class="izg" aria-label="Arraste para mudar a altura"><i></i></div><div class="izb"><button data-ik="zl" aria-label="Voltar trecho">◀</button><button data-ik="zr" aria-label="Avançar trecho">▶</button><button data-ik="zu" aria-label="Linha de cima">▲</button><button data-ik="zd" aria-label="Linha de baixo">▼</button><button data-ik="zn">↵ Nova linha</button><span class="gr"></span><button data-ik="zm" aria-label="Menos ampliação">−</button><button data-ik="zp" aria-label="Mais ampliação">+</button><button data-ik="z">Fechar</button></div><div class="izc"><canvas id="izc"></canvas><canvas id="izo"></canvas></div></div>':'')+'<div class="note" id="nst">'+(ed?(IK.f?'Dedo ligado: um dedo escreve; role a página fora do papel.':'Só a Apple Pencil escreve; o dedo rola a página.'):'')+'</div>'}
+  (ed?(IK.pages.length<IMAXP?'<button class="btn s" data-ik="add">+ Página</button>':'<div class="note">Limite de '+IMAXP+' páginas por nota.</div>'):'')+(ed&&IK.zw?'<div class="izw" id="izw"><div class="izg" aria-label="Arraste para mudar a altura"><i></i></div><div class="izb"><button data-ik="zl" aria-label="Voltar trecho">◀</button><button data-ik="zr" aria-label="Avançar trecho">▶</button><button data-ik="zu" aria-label="Linha de cima">▲</button><button data-ik="zd" aria-label="Linha de baixo">▼</button><button data-ik="zn">↵ Nova linha</button><span class="gr"></span><button data-ik="zm" aria-label="Menos ampliação">−</button><button data-ik="zp" aria-label="Mais ampliação">+</button><button data-ik="z">Fechar</button></div><div class="izc"><canvas id="izc"></canvas><canvas id="izo"></canvas></div></div>':'')+'<div class="note" id="nst">'+(ed?(IK.zw?'Com a ampliação aberta, a escrita é só no painel; toque na página para levar a caixa azul.':IK.f?'Dedo ligado: um dedo escreve; role a página fora do papel.':'Só a Apple Pencil escreve; o dedo rola a página.'):'')+'</div>'}
 function inkPaper(cv,sc){const cs=getComputedStyle(document.documentElement),L=hexL(IK.pc),ln=L===null?(cs.getPropertyValue('--line').trim()||'#272B33'):L>.35?'rgba(0,0,0,.13)':'rgba(255,255,255,.1)',s=(ILS*sc).toFixed(2)+'px';cv.style.backgroundColor=IK.pc||'';cv.parentNode.style.background=IK.pc||'';
   cv.style.backgroundImage=IK.bg==='b'?'none':IK.bg==='g'?'linear-gradient(to bottom,transparent calc(100% - 1px),'+ln+' 0),linear-gradient(to right,transparent calc(100% - 1px),'+ln+' 0)':'linear-gradient(to bottom,transparent calc(100% - 1px),'+ln+' 0)';
   cv.style.backgroundSize=IK.bg==='g'?s+' '+s:'100% '+s;cv.style.backgroundPosition='0 '+(IK.bg==='l'?(ILS*sc*2).toFixed(2)+'px':'0')}
@@ -997,7 +997,7 @@ function inkBind(){if(!IK.pages)return;if(IKO)IKO.disconnect();IKO=null;IKV.clea
 function inkT(e){if(IKD||IK.f){e.preventDefault();return}for(const t of e.touches)if(t.touchType==='stylus'){e.preventDefault();return}}
 function inkOk(e){return e.pointerType==='pen'||e.pointerType==='mouse'||(IK.f&&e.pointerType==='touch')}
 function inkPt(r,e){const sc=IW/r.width,pr=e.pointerType==='pen'&&e.pressure>0?Math.pow(e.pressure,.8):.5;return[(e.clientX-r.left)*sc,(e.clientY-r.top)*sc,Math.max(0,Math.min(1,pr))]}
-function inkDown(e){if(!inkOk(e)||IKD||e.button>0)return;if(e.pointerType==='touch'&&!IK.f)return;e.preventDefault();const cv=e.currentTarget,i=+cv.dataset.p;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+function inkDown(e){if(IK.zw){if(e.pointerType!=='touch')e.preventDefault();return}if(!inkOk(e)||IKD||e.button>0)return;if(e.pointerType==='touch'&&!IK.f)return;e.preventDefault();const cv=e.currentTarget,i=+cv.dataset.p;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(IK.pop){IK.pop='';inkTbRef()}
   const r=cv.getBoundingClientRect(),p=inkPt(r,e);if(IK.t==='l'){inkLassoDown(cv,r,i,e,p);return}if(IK.t==='e'){IKD={cv,r,i,id:e.pointerId,e:1,del:[],lp:p};inkErase(IKD,p);return}
   IKD={cv,r,i,id:e.pointerId,ov:cv.parentNode.querySelector('canvas.ov'),pr:[],k:{t:IK.t,c:IK.t==='h'?IK.hc:IK.c,s:IK.t==='h'?IK.hs:IK.s,y:IK.y,pts:[p]}};inkLive()}
