@@ -246,6 +246,7 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .inkm .izw{position:static;margin:8px 0 0;box-shadow:none;border:1px solid var(--line);border-radius:12px;padding:4px 10px 10px}
 .ivp .isb{position:absolute}
 .sheet.inkm>.ivp~*:not(.izw){display:none!important}
+.itb{z-index:10}.itb .ipop{z-index:11}
 .ipn{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--mut);pointer-events:none}
 .nmenu{position:absolute;right:20px;top:calc(env(safe-area-inset-top) + 56px);z-index:8;min-width:230px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);overflow:hidden}
 .nmenu .mi{padding:13px 16px;font-size:15px;border-bottom:1px solid var(--line);cursor:pointer}.nmenu .mi:last-child{border-bottom:0}.nmenu .mi.d{color:var(--r)}
@@ -449,7 +450,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v70',ROLL=4;
+const VER='v71',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1079,6 +1080,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ik]');if(!
   else if(k==='z'){IK.zw=IK.zw?0:1;IK.pop='';if(IK.zw){inkSelClear();if(IK.zr&&IK.zr.i!==ivCur())IK.zr=null}render();return}
   else if(k==='zm'||k==='zp'){IZ.W=Math.max(110,Math.min(700,IZ.W*(k==='zp'?.8:1.25)));izGeo();izClamp();izSave();izPaint();ivShow();return}
   else if(k==='zl'||k==='zr'||k==='zu'||k==='zd'||k==='zn'){const z=IK.zr;if(!z)return;if(k==='zl')z.x-=IZ.W*.5;else if(k==='zr')z.x+=IZ.W*.5;else if(k==='zu')z.y-=ILS;else if(k==='zd')z.y+=ILS;else{izNL(1);izPaint();return}izClamp();izPaint();ivShow();return}
+  else if(k==='y'){IK.y=v;IK.pop=''}
+  else if(k==='c'){const i=+v,h=IK.t==='h',c=(h?IK.hfav:IK.fav)[i];if(h){if(IK.hfi===i&&IK.hc===c){IK.pop=IK.pop==='c'?'':'c';inkTbRef();return}IK.hfi=i;IK.hc=c}else{if(IK.fi===i&&String(IK.c)===String(c)){IK.pop=IK.pop==='c'?'':'c';inkTbRef();return}IK.fi=i;IK.c=c}}
   else if(k==='pc'){IK.pop=IK.pop==='c'?'':'c';inkTbRef();return}
   else if(k==='pk'){inkSetCol(v==='0'?0:v);inkTbRef();return}
   else if(k==='pg'){IK.bg=v;inkSave();ivReq();if(IK.zw)izPaint();inkTbRef();return}
