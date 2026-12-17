@@ -230,10 +230,12 @@ select{width:100%;background:var(--panel);border:1px solid var(--line);color:var
 .isb{position:absolute;z-index:3;display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .isb button{border:0;background:none;color:var(--txt);font-size:13px;font-weight:600;padding:8px 10px;border-radius:8px}.isb button.d{color:var(--r)}
 .itb{gap:2px}.itb button{min-width:34px;padding:0 6px}.itb .sw{min-width:28px}.itb .sz{min-width:30px}
-.izr{position:absolute;border:2px solid #5B8CFF;border-radius:4px;background:rgba(91,140,255,.08);pointer-events:none;z-index:2}
+.izr{position:absolute;border:2px solid #5B8CFF;border-radius:4px;background:rgba(91,140,255,.08);z-index:2;touch-action:none;cursor:move}
+.izh{position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;background:#5B8CFF;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:nwse-resize}.izh:before{content:'';position:absolute;inset:-12px}
+.izg{height:22px;margin:-6px -10px 2px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize}.izg i{width:44px;height:5px;border-radius:3px;background:var(--line)}
 .izw{position:sticky;bottom:-110px;z-index:4;margin:8px -20px 0;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.3);padding:6px 10px 10px}
 .izb{display:flex;gap:4px;align-items:center;margin-bottom:6px}.izb button{border:0;background:var(--bg);color:var(--m2);height:36px;min-width:40px;border-radius:9px;font-size:13px;font-weight:600;padding:0 10px}.izb .gr{flex:1}
-.izc{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.izc canvas{display:block;width:100%;height:210px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#izo{position:absolute;left:0;top:0;pointer-events:none}
+.izc{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.izc canvas{display:block;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#izo{position:absolute;left:0;top:0;pointer-events:none}
 .ipn{position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--mut);pointer-events:none}
 .nmenu{position:absolute;right:20px;top:calc(env(safe-area-inset-top) + 56px);z-index:8;min-width:230px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);overflow:hidden}
 .nmenu .mi{padding:13px 16px;font-size:15px;border-bottom:1px solid var(--line);cursor:pointer}.nmenu .mi:last-child{border-bottom:0}.nmenu .mi.d{color:var(--r)}
@@ -437,7 +439,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v65',ROLL=4;
+const VER='v66',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -883,7 +885,13 @@ function inkTb(){const h=IK.t==='h',fv=h?IK.hfav:IK.fav,fi=h?IK.hfi:IK.fi,cur=h?
   (IK.pop==='c'?'<div class="ipop ipc"><div class="ipt">'+(h?'Cor do marca-texto':'Cor da caneta')+'</div><div class="ipg2">'+(h?[]:[0]).concat(IPRE).map(c=>'<button class="sw'+on(String(cur)===String(c))+'" data-ik="pk" data-v="'+c+'" aria-label="'+(c===0?'Automática (contrasta com o papel)':c)+'"><i style="background:'+iswc(c)+'"></i></button>').join('')+'</div><div class="ipt">Espectro</div><canvas id="isv" width="264" height="140"></canvas><canvas id="ihu" width="264" height="18"></canvas><div class="ipv"><i id="ipvw" style="background:'+iswc(cur)+'"></i><span id="ipvt">'+(cur===0?'Automática':cur)+'</span></div></div>':'')+
   (IK.pop==='g'?'<div class="ipop ipp"><div class="ipt">Modelo</div><div class="ipr">'+Object.keys(IBG).map(k=>'<button data-ik="pg" data-v="'+k+'" class="'+on(IK.bg===k)+'">'+IBG[k]+'</button>').join('')+'</div><div class="ipt">Escrever com o dedo</div><div class="ipr"><button data-ik="f" data-v="0" class="'+on(!IK.f)+'">Só a Pencil</button><button data-ik="f" data-v="1" class="'+on(IK.f)+'">Dedo também</button></div><div class="ipt">Cor do papel</div><div class="ipg2">'+IPAP.map((c,i)=>'<button class="sw'+on(IK.pc===c)+'" data-ik="pp" data-v="'+c+'" aria-label="'+IPAPN[i]+'"><i style="background:'+(c||'var(--panel)')+';border:1px solid var(--line)"></i></button>').join('')+'</div></div>':'')}
 /* janela de ampliação (v65): escreve grande embaixo, entra pequeno na página */
-const IZ={W:330,H:210,Z:2,RH:100,LM:60};
+const IZ={W:330,H:210,Z:2,RH:100,LM:60};try{const w=+localStorage.getItem('eco.izw'),h=+localStorage.getItem('eco.izh');if(w>=110&&w<=700)IZ.W=w;if(h>=120&&h<=460)IZ.H=h}catch(e){}
+function izSave(){try{localStorage.setItem('eco.izw',Math.round(IZ.W));localStorage.setItem('eco.izh',Math.round(IZ.H))}catch(e){}}
+function izDrag(el,f,end){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId)}catch(_){}const st=f(e,null);const mv=ev=>{ev.preventDefault();f(ev,st)},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);if(end)end()};el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
+function izBind(){const bx=document.querySelector('.izr');if(bx&&!bx._b){bx._b=1;bx.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+  izDrag(bx,(e,st)=>{const cv=bx.parentNode.querySelector('canvas[data-p]'),z=IK.zr;if(!st){const r=cv.getBoundingClientRect();return{sc:IW/r.width,x:z.x,y:z.y,w:IZ.W,cx:e.clientX,cy:e.clientY,rs:!!e.target.closest('.izh')}}
+    const dx=(e.clientX-st.cx)*st.sc,dy=(e.clientY-st.cy)*st.sc;if(st.rs){IZ.W=Math.max(110,Math.min(700,st.w+dx));izGeo()}else{z.x=st.x+dx;z.y=st.y+dy}izClamp();izPaint()},izSave)}
+  const gb=document.querySelector('.izg');if(gb&&!gb._b){gb._b=1;izDrag(gb,(e,st)=>{if(!st)return{y:e.clientY,h:IZ.H};IZ.H=Math.max(120,Math.min(Math.min(460,innerHeight*.6),st.h-(e.clientY-st.y)));izGeo();izClamp();izPaint()},izSave)}}
 function izGeo(){const c=document.getElementById('izc');if(c&&c.clientWidth){IZ.Z=c.clientWidth/IZ.W;IZ.RH=IZ.H/IZ.Z}return c}
 function izInit(i){izGeo();const ri=i!=null?i:0;IK.zr={i:ri,x:IZ.LM,y:Math.max(0,3*ILS-IZ.RH*.72)}}
 function izClamp(){const z=IK.zr;if(z.x<0)z.x=0;if(z.x>IW-IZ.W)z.x=IW-IZ.W;if(z.y<0)z.y=0;if(z.y>IH-IZ.RH)z.y=IH-IZ.RH}
@@ -945,8 +953,8 @@ function inkPick(){const sv=document.getElementById('isv'),hu=document.getElemen
   drag(sv,e=>{const [x,y]=rel(sv,e);Sa=x;V=1-y});drag(hu,e=>{H=rel(hu,e)[0]*359.9});draw()}
 function inkHtml(f){inkOpen(f.id);const ed=INKDEV;
   return(ed?'<div class="itb" id="itb">'+inkTb()+'</div>':'<div class="note">Para escrever à mão, abra esta nota no iPad.</div>')+
-  IK.pages.map((p,i)=>'<div class="ipg"><canvas data-p="'+i+'"></canvas><canvas class="ov"></canvas>'+(ed&&IK.zw&&IK.zr&&IK.zr.i===i?'<div class="izr"></div>':'')+'<span class="ipn">'+(i+1)+'</span></div>').join('')+
-  (ed?(IK.pages.length<IMAXP?'<button class="btn s" data-ik="add">+ Página</button>':'<div class="note">Limite de '+IMAXP+' páginas por nota.</div>'):'')+(ed&&IK.zw?'<div class="izw" id="izw"><div class="izb"><button data-ik="zl" aria-label="Voltar trecho">◀</button><button data-ik="zr" aria-label="Avançar trecho">▶</button><button data-ik="zu" aria-label="Linha de cima">▲</button><button data-ik="zd" aria-label="Linha de baixo">▼</button><button data-ik="zn">↵ Nova linha</button><span class="gr"></span><button data-ik="z">Fechar</button></div><div class="izc"><canvas id="izc"></canvas><canvas id="izo"></canvas></div></div>':'')+'<div class="note" id="nst">'+(ed?(IK.f?'Dedo ligado: um dedo escreve; role a página fora do papel.':'Só a Apple Pencil escreve; o dedo rola a página.'):'')+'</div>'}
+  IK.pages.map((p,i)=>'<div class="ipg"><canvas data-p="'+i+'"></canvas><canvas class="ov"></canvas>'+(ed&&IK.zw&&IK.zr&&IK.zr.i===i?'<div class="izr"><i class="izh"></i></div>':'')+'<span class="ipn">'+(i+1)+'</span></div>').join('')+
+  (ed?(IK.pages.length<IMAXP?'<button class="btn s" data-ik="add">+ Página</button>':'<div class="note">Limite de '+IMAXP+' páginas por nota.</div>'):'')+(ed&&IK.zw?'<div class="izw" id="izw"><div class="izg" aria-label="Arraste para mudar a altura"><i></i></div><div class="izb"><button data-ik="zl" aria-label="Voltar trecho">◀</button><button data-ik="zr" aria-label="Avançar trecho">▶</button><button data-ik="zu" aria-label="Linha de cima">▲</button><button data-ik="zd" aria-label="Linha de baixo">▼</button><button data-ik="zn">↵ Nova linha</button><span class="gr"></span><button data-ik="zm" aria-label="Menos ampliação">−</button><button data-ik="zp" aria-label="Mais ampliação">+</button><button data-ik="z">Fechar</button></div><div class="izc"><canvas id="izc"></canvas><canvas id="izo"></canvas></div></div>':'')+'<div class="note" id="nst">'+(ed?(IK.f?'Dedo ligado: um dedo escreve; role a página fora do papel.':'Só a Apple Pencil escreve; o dedo rola a página.'):'')+'</div>'}
 function inkPaper(cv,sc){const cs=getComputedStyle(document.documentElement),L=hexL(IK.pc),ln=L===null?(cs.getPropertyValue('--line').trim()||'#272B33'):L>.35?'rgba(0,0,0,.13)':'rgba(255,255,255,.1)',s=(ILS*sc).toFixed(2)+'px';cv.style.backgroundColor=IK.pc||'';cv.parentNode.style.background=IK.pc||'';
   cv.style.backgroundImage=IK.bg==='b'?'none':IK.bg==='g'?'linear-gradient(to bottom,transparent calc(100% - 1px),'+ln+' 0),linear-gradient(to right,transparent calc(100% - 1px),'+ln+' 0)':'linear-gradient(to bottom,transparent calc(100% - 1px),'+ln+' 0)';
   cv.style.backgroundSize=IK.bg==='g'?s+' '+s:'100% '+s;cv.style.backgroundPosition='0 '+(IK.bg==='l'?(ILS*sc*2).toFixed(2)+'px':'0')}
@@ -968,7 +976,7 @@ function inkPaint(i){const cv=document.querySelector('.ipg canvas[data-p="'+i+'"
 function inkBind(){if(!IK.pages)return;document.querySelectorAll('.ipg canvas[data-p]').forEach(cv=>{inkPaint(+cv.dataset.p);if(!INKDEV||cv._b)return;cv._b=1;
   cv.addEventListener('touchstart',inkT,{passive:false});cv.addEventListener('touchmove',inkT,{passive:false});
   cv.addEventListener('pointerdown',inkDown);cv.addEventListener('pointermove',inkMove);cv.addEventListener('pointerup',inkUp);cv.addEventListener('pointercancel',inkUp);cv.addEventListener('pointerdown',izTapDown);cv.addEventListener('pointerup',izTapUp)});
-  const zc=document.getElementById('izc');if(zc&&INKDEV){if(!IK.zr)izInit();izPaint();if(!zc._b){zc._b=1;zc.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});zc.addEventListener('pointerdown',izDown);zc.addEventListener('pointermove',inkMove);zc.addEventListener('pointerup',inkUp);zc.addEventListener('pointercancel',inkUp)}}}
+  const zc=document.getElementById('izc');if(zc&&INKDEV){if(!IK.zr)izInit();izPaint();izBind();if(!zc._b){zc._b=1;zc.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});zc.addEventListener('pointerdown',izDown);zc.addEventListener('pointermove',inkMove);zc.addEventListener('pointerup',inkUp);zc.addEventListener('pointercancel',inkUp)}}}
 function inkT(e){if(IKD||IK.f){e.preventDefault();return}for(const t of e.touches)if(t.touchType==='stylus'){e.preventDefault();return}}
 function inkOk(e){return e.pointerType==='pen'||e.pointerType==='mouse'||(IK.f&&e.pointerType==='touch')}
 function inkPt(r,e){const sc=IW/r.width,pr=e.pointerType==='pen'&&e.pressure>0?e.pressure:.5;return[(e.clientX-r.left)*sc,(e.clientY-r.top)*sc,Math.max(0,Math.min(1,pr))]}
@@ -997,6 +1005,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ik]');if(!
   if(k==='t'){IK.pop=v==='p'&&IK.t==='p'&&IK.pop!=='y'?'y':'';if(v!=='l')inkSelClear();IK.t=v}
   else if(k==='lx'){inkSelAct(v);return}
   else if(k==='z'){IK.zw=IK.zw?0:1;IK.pop='';if(IK.zw){inkSelClear();if(!IK.zr||IK.zr.i>=IK.pages.length){const vs=[...document.querySelectorAll('.ipg canvas[data-p]')].find(c=>c.getBoundingClientRect().bottom>140);izInit(vs?+vs.dataset.p:0)}}render();if(IK.zw){const c=document.querySelector('.ipg canvas[data-p="'+IK.zr.i+'"]');if(c){const b=c.parentNode.querySelector('.izr');if(b)b.scrollIntoView({block:'center'})}}return}
+  else if(k==='zm'||k==='zp'){IZ.W=Math.max(110,Math.min(700,IZ.W*(k==='zp'?.8:1.25)));izGeo();izClamp();izSave();izPaint();return}
   else if(k==='zl'||k==='zr'||k==='zu'||k==='zd'||k==='zn'){const z=IK.zr;if(!z)return;if(k==='zl')z.x-=IZ.W*.5;else if(k==='zr')z.x+=IZ.W*.5;else if(k==='zu')z.y-=ILS;else if(k==='zd')z.y+=ILS;else{izNL(1);izPaint();return}izClamp();izPaint();return}else if(k==='y'){IK.y=v;IK.pop=''}else if(k==='c'){const i=+v,h=IK.t==='h',c=(h?IK.hfav:IK.fav)[i];if(h){if(IK.hfi===i&&IK.hc===c){IK.pop=IK.pop==='c'?'':'c';inkTbRef();return}IK.hfi=i;IK.hc=c}else{if(IK.fi===i&&String(IK.c)===String(c)){IK.pop=IK.pop==='c'?'':'c';inkTbRef();return}IK.fi=i;IK.c=c}}
   else if(k==='pc'){IK.pop=IK.pop==='c'?'':'c';inkTbRef();return}
   else if(k==='pk'){inkSetCol(v==='0'?0:v);inkTbRef();return}
