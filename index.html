@@ -442,7 +442,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 .hg i.l1 em,.hg i.l2 em{color:var(--m2)}.hg i.l3 em,.hg i.l4 em{color:var(--bg)}
 .hg i.f{background:color-mix(in srgb,var(--bg) 60%,var(--panel))}.hg i.f em{opacity:.6}.hg i.f.v em{opacity:1;color:var(--m2)}
 .hg i b{position:absolute;top:-5px;right:-4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:color-mix(in srgb,var(--ac) 32%,var(--panel));color:var(--txt);font:600 10px/16px 'Inter',system-ui,sans-serif;text-align:center}
-@media (min-width:768px) and (min-height:560px){.hg{gap:8px}.hg i{border-radius:10px;height:auto;aspect-ratio:2/1}.hg i em{font-size:13px}.hgl{justify-content:flex-end}.pgw{max-width:640px}.pgch{margin:4px 0 6px}.tab[data-v=dados]::after{content:'Progresso'}}
+@media (min-width:768px) and (min-height:560px){.hg{gap:8px}.hg i{border-radius:10px;height:auto;aspect-ratio:2/1}.hg i em{font-size:13px}.hgl{justify-content:flex-end}/* v81: no Mac a tela Progresso (coluna de 640) ficava colada à esquerda com vazio à direita; título e conteúdo passam a ficar centralizados na mesma coluna */#app[data-t=dados]>header,#app[data-t=dados]>main{padding-left:max(36px,calc((100% - 640px)/2));padding-right:max(36px,calc((100% - 640px)/2))}.pgw{max-width:640px}.pgch{margin:4px 0 6px}.tab[data-v=dados]::after{content:'Progresso'}}
 </style>
 </head>
 <body>
@@ -453,7 +453,7 @@ svg.nbg{width:100%;height:78px;display:block;overflow:visible}svg.nbg.big{height
 <input type="file" id="fsrc" accept=".md,.markdown,.txt,.pdf,text/plain,text/markdown,application/pdf" hidden>
 <script>
 'use strict';
-const VER='v80',ROLL=4;
+const VER='v81',ROLL=4;
 /* ---------- datas (o dia de estudo vira às 4h) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const dkey=ts=>{const d=new Date(ts-ROLL*36e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
